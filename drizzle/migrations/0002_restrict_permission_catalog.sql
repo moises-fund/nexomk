@@ -1,0 +1,2 @@
+drop policy permissions_read on public.permissoes;
+create policy permissions_read on public.permissoes for select to authenticated using (exists (select 1 from public.allowed_companies('permissoes','visualizar')));
