@@ -10,33 +10,471 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedMinhaContaRouteImport } from './routes/_authenticated/minha-conta'
+import { Route as AuthenticatedUsuariosRouteImport } from './routes/_authenticated/usuarios'
+import { Route as AuthenticatedAdministracaoAuditoriaRouteImport } from './routes/_authenticated/administracao.auditoria'
+import { Route as AuthenticatedAdministracaoConfiguracoesRouteImport } from './routes/_authenticated/administracao.configuracoes'
+import { Route as AuthenticatedAdministracaoEmpresaRouteImport } from './routes/_authenticated/administracao.empresa'
+import { Route as AuthenticatedAdministracaoPerfisRouteImport } from './routes/_authenticated/administracao.perfis'
+import { Route as AuthenticatedAdministracaoPermissoesRouteImport } from './routes/_authenticated/administracao.permissoes'
+import { Route as AuthenticatedCadastrosCategoriasRouteImport } from './routes/_authenticated/cadastros.categorias'
+import { Route as AuthenticatedCadastrosClientesRouteImport } from './routes/_authenticated/cadastros.clientes'
+import { Route as AuthenticatedCadastrosContasBancariasRouteImport } from './routes/_authenticated/cadastros.contas-bancarias'
+import { Route as AuthenticatedCadastrosFormasPagamentoRouteImport } from './routes/_authenticated/cadastros.formas-pagamento'
+import { Route as AuthenticatedCadastrosFornecedoresRouteImport } from './routes/_authenticated/cadastros.fornecedores'
+import { Route as AuthenticatedCadastrosProdutosRouteImport } from './routes/_authenticated/cadastros.produtos'
+import { Route as AuthenticatedCadastrosUnidadesRouteImport } from './routes/_authenticated/cadastros.unidades'
+import { Route as AuthenticatedEstoqueAtualRouteImport } from './routes/_authenticated/estoque.atual'
+import { Route as AuthenticatedEstoqueInventarioRouteImport } from './routes/_authenticated/estoque.inventario'
+import { Route as AuthenticatedEstoqueMovimentacoesRouteImport } from './routes/_authenticated/estoque.movimentacoes'
+import { Route as AuthenticatedEstoqueTransferenciasRouteImport } from './routes/_authenticated/estoque.transferencias'
+import { Route as AuthenticatedFinanceiroBaixaDocumentosRouteImport } from './routes/_authenticated/financeiro.baixa-documentos'
+import { Route as AuthenticatedFinanceiroContasBancariasRouteImport } from './routes/_authenticated/financeiro.contas-bancarias'
+import { Route as AuthenticatedFinanceiroContasPagarRouteImport } from './routes/_authenticated/financeiro.contas-pagar'
+import { Route as AuthenticatedFinanceiroContasReceberRouteImport } from './routes/_authenticated/financeiro.contas-receber'
+import { Route as AuthenticatedFinanceiroFluxoCaixaRouteImport } from './routes/_authenticated/financeiro.fluxo-caixa'
+import { Route as AuthenticatedPedidosEntradaRouteImport } from './routes/_authenticated/pedidos.entrada'
+import { Route as AuthenticatedPedidosSaidaRouteImport } from './routes/_authenticated/pedidos.saida'
+import { Route as AuthenticatedRelatoriosComprasRouteImport } from './routes/_authenticated/relatorios.compras'
+import { Route as AuthenticatedRelatoriosEstoqueRouteImport } from './routes/_authenticated/relatorios.estoque'
+import { Route as AuthenticatedRelatoriosFinanceiroRouteImport } from './routes/_authenticated/relatorios.financeiro'
+import { Route as AuthenticatedRelatoriosFluxoCaixaRouteImport } from './routes/_authenticated/relatorios.fluxo-caixa'
+import { Route as AuthenticatedRelatoriosVendasRouteImport } from './routes/_authenticated/relatorios.vendas'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMinhaContaRoute = AuthenticatedMinhaContaRouteImport.update({
+  id: '/minha-conta',
+  path: '/minha-conta',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedUsuariosRoute = AuthenticatedUsuariosRouteImport.update({
+  id: '/usuarios',
+  path: '/usuarios',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdministracaoAuditoriaRoute =
+  AuthenticatedAdministracaoAuditoriaRouteImport.update({
+    id: '/administracao/auditoria',
+    path: '/administracao/auditoria',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdministracaoConfiguracoesRoute =
+  AuthenticatedAdministracaoConfiguracoesRouteImport.update({
+    id: '/administracao/configuracoes',
+    path: '/administracao/configuracoes',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdministracaoEmpresaRoute =
+  AuthenticatedAdministracaoEmpresaRouteImport.update({
+    id: '/administracao/empresa',
+    path: '/administracao/empresa',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdministracaoPerfisRoute =
+  AuthenticatedAdministracaoPerfisRouteImport.update({
+    id: '/administracao/perfis',
+    path: '/administracao/perfis',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdministracaoPermissoesRoute =
+  AuthenticatedAdministracaoPermissoesRouteImport.update({
+    id: '/administracao/permissoes',
+    path: '/administracao/permissoes',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCadastrosCategoriasRoute =
+  AuthenticatedCadastrosCategoriasRouteImport.update({
+    id: '/cadastros/categorias',
+    path: '/cadastros/categorias',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCadastrosClientesRoute =
+  AuthenticatedCadastrosClientesRouteImport.update({
+    id: '/cadastros/clientes',
+    path: '/cadastros/clientes',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCadastrosContasBancariasRoute =
+  AuthenticatedCadastrosContasBancariasRouteImport.update({
+    id: '/cadastros/contas-bancarias',
+    path: '/cadastros/contas-bancarias',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCadastrosFormasPagamentoRoute =
+  AuthenticatedCadastrosFormasPagamentoRouteImport.update({
+    id: '/cadastros/formas-pagamento',
+    path: '/cadastros/formas-pagamento',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCadastrosFornecedoresRoute =
+  AuthenticatedCadastrosFornecedoresRouteImport.update({
+    id: '/cadastros/fornecedores',
+    path: '/cadastros/fornecedores',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCadastrosProdutosRoute =
+  AuthenticatedCadastrosProdutosRouteImport.update({
+    id: '/cadastros/produtos',
+    path: '/cadastros/produtos',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCadastrosUnidadesRoute =
+  AuthenticatedCadastrosUnidadesRouteImport.update({
+    id: '/cadastros/unidades',
+    path: '/cadastros/unidades',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedEstoqueAtualRoute =
+  AuthenticatedEstoqueAtualRouteImport.update({
+    id: '/estoque/atual',
+    path: '/estoque/atual',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedEstoqueInventarioRoute =
+  AuthenticatedEstoqueInventarioRouteImport.update({
+    id: '/estoque/inventario',
+    path: '/estoque/inventario',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedEstoqueMovimentacoesRoute =
+  AuthenticatedEstoqueMovimentacoesRouteImport.update({
+    id: '/estoque/movimentacoes',
+    path: '/estoque/movimentacoes',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedEstoqueTransferenciasRoute =
+  AuthenticatedEstoqueTransferenciasRouteImport.update({
+    id: '/estoque/transferencias',
+    path: '/estoque/transferencias',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedFinanceiroBaixaDocumentosRoute =
+  AuthenticatedFinanceiroBaixaDocumentosRouteImport.update({
+    id: '/financeiro/baixa-documentos',
+    path: '/financeiro/baixa-documentos',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedFinanceiroContasBancariasRoute =
+  AuthenticatedFinanceiroContasBancariasRouteImport.update({
+    id: '/financeiro/contas-bancarias',
+    path: '/financeiro/contas-bancarias',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedFinanceiroContasPagarRoute =
+  AuthenticatedFinanceiroContasPagarRouteImport.update({
+    id: '/financeiro/contas-pagar',
+    path: '/financeiro/contas-pagar',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedFinanceiroContasReceberRoute =
+  AuthenticatedFinanceiroContasReceberRouteImport.update({
+    id: '/financeiro/contas-receber',
+    path: '/financeiro/contas-receber',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedFinanceiroFluxoCaixaRoute =
+  AuthenticatedFinanceiroFluxoCaixaRouteImport.update({
+    id: '/financeiro/fluxo-caixa',
+    path: '/financeiro/fluxo-caixa',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPedidosEntradaRoute =
+  AuthenticatedPedidosEntradaRouteImport.update({
+    id: '/pedidos/entrada',
+    path: '/pedidos/entrada',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPedidosSaidaRoute =
+  AuthenticatedPedidosSaidaRouteImport.update({
+    id: '/pedidos/saida',
+    path: '/pedidos/saida',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRelatoriosComprasRoute =
+  AuthenticatedRelatoriosComprasRouteImport.update({
+    id: '/relatorios/compras',
+    path: '/relatorios/compras',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRelatoriosEstoqueRoute =
+  AuthenticatedRelatoriosEstoqueRouteImport.update({
+    id: '/relatorios/estoque',
+    path: '/relatorios/estoque',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRelatoriosFinanceiroRoute =
+  AuthenticatedRelatoriosFinanceiroRouteImport.update({
+    id: '/relatorios/financeiro',
+    path: '/relatorios/financeiro',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRelatoriosFluxoCaixaRoute =
+  AuthenticatedRelatoriosFluxoCaixaRouteImport.update({
+    id: '/relatorios/fluxo-caixa',
+    path: '/relatorios/fluxo-caixa',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRelatoriosVendasRoute =
+  AuthenticatedRelatoriosVendasRouteImport.update({
+    id: '/relatorios/vendas',
+    path: '/relatorios/vendas',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/minha-conta': typeof AuthenticatedMinhaContaRoute
+  '/usuarios': typeof AuthenticatedUsuariosRoute
+  '/administracao/auditoria': typeof AuthenticatedAdministracaoAuditoriaRoute
+  '/administracao/configuracoes': typeof AuthenticatedAdministracaoConfiguracoesRoute
+  '/administracao/empresa': typeof AuthenticatedAdministracaoEmpresaRoute
+  '/administracao/perfis': typeof AuthenticatedAdministracaoPerfisRoute
+  '/administracao/permissoes': typeof AuthenticatedAdministracaoPermissoesRoute
+  '/cadastros/categorias': typeof AuthenticatedCadastrosCategoriasRoute
+  '/cadastros/clientes': typeof AuthenticatedCadastrosClientesRoute
+  '/cadastros/contas-bancarias': typeof AuthenticatedCadastrosContasBancariasRoute
+  '/cadastros/formas-pagamento': typeof AuthenticatedCadastrosFormasPagamentoRoute
+  '/cadastros/fornecedores': typeof AuthenticatedCadastrosFornecedoresRoute
+  '/cadastros/produtos': typeof AuthenticatedCadastrosProdutosRoute
+  '/cadastros/unidades': typeof AuthenticatedCadastrosUnidadesRoute
+  '/estoque/atual': typeof AuthenticatedEstoqueAtualRoute
+  '/estoque/inventario': typeof AuthenticatedEstoqueInventarioRoute
+  '/estoque/movimentacoes': typeof AuthenticatedEstoqueMovimentacoesRoute
+  '/estoque/transferencias': typeof AuthenticatedEstoqueTransferenciasRoute
+  '/financeiro/baixa-documentos': typeof AuthenticatedFinanceiroBaixaDocumentosRoute
+  '/financeiro/contas-bancarias': typeof AuthenticatedFinanceiroContasBancariasRoute
+  '/financeiro/contas-pagar': typeof AuthenticatedFinanceiroContasPagarRoute
+  '/financeiro/contas-receber': typeof AuthenticatedFinanceiroContasReceberRoute
+  '/financeiro/fluxo-caixa': typeof AuthenticatedFinanceiroFluxoCaixaRoute
+  '/pedidos/entrada': typeof AuthenticatedPedidosEntradaRoute
+  '/pedidos/saida': typeof AuthenticatedPedidosSaidaRoute
+  '/relatorios/compras': typeof AuthenticatedRelatoriosComprasRoute
+  '/relatorios/estoque': typeof AuthenticatedRelatoriosEstoqueRoute
+  '/relatorios/financeiro': typeof AuthenticatedRelatoriosFinanceiroRoute
+  '/relatorios/fluxo-caixa': typeof AuthenticatedRelatoriosFluxoCaixaRoute
+  '/relatorios/vendas': typeof AuthenticatedRelatoriosVendasRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/minha-conta': typeof AuthenticatedMinhaContaRoute
+  '/usuarios': typeof AuthenticatedUsuariosRoute
+  '/administracao/auditoria': typeof AuthenticatedAdministracaoAuditoriaRoute
+  '/administracao/configuracoes': typeof AuthenticatedAdministracaoConfiguracoesRoute
+  '/administracao/empresa': typeof AuthenticatedAdministracaoEmpresaRoute
+  '/administracao/perfis': typeof AuthenticatedAdministracaoPerfisRoute
+  '/administracao/permissoes': typeof AuthenticatedAdministracaoPermissoesRoute
+  '/cadastros/categorias': typeof AuthenticatedCadastrosCategoriasRoute
+  '/cadastros/clientes': typeof AuthenticatedCadastrosClientesRoute
+  '/cadastros/contas-bancarias': typeof AuthenticatedCadastrosContasBancariasRoute
+  '/cadastros/formas-pagamento': typeof AuthenticatedCadastrosFormasPagamentoRoute
+  '/cadastros/fornecedores': typeof AuthenticatedCadastrosFornecedoresRoute
+  '/cadastros/produtos': typeof AuthenticatedCadastrosProdutosRoute
+  '/cadastros/unidades': typeof AuthenticatedCadastrosUnidadesRoute
+  '/estoque/atual': typeof AuthenticatedEstoqueAtualRoute
+  '/estoque/inventario': typeof AuthenticatedEstoqueInventarioRoute
+  '/estoque/movimentacoes': typeof AuthenticatedEstoqueMovimentacoesRoute
+  '/estoque/transferencias': typeof AuthenticatedEstoqueTransferenciasRoute
+  '/financeiro/baixa-documentos': typeof AuthenticatedFinanceiroBaixaDocumentosRoute
+  '/financeiro/contas-bancarias': typeof AuthenticatedFinanceiroContasBancariasRoute
+  '/financeiro/contas-pagar': typeof AuthenticatedFinanceiroContasPagarRoute
+  '/financeiro/contas-receber': typeof AuthenticatedFinanceiroContasReceberRoute
+  '/financeiro/fluxo-caixa': typeof AuthenticatedFinanceiroFluxoCaixaRoute
+  '/pedidos/entrada': typeof AuthenticatedPedidosEntradaRoute
+  '/pedidos/saida': typeof AuthenticatedPedidosSaidaRoute
+  '/relatorios/compras': typeof AuthenticatedRelatoriosComprasRoute
+  '/relatorios/estoque': typeof AuthenticatedRelatoriosEstoqueRoute
+  '/relatorios/financeiro': typeof AuthenticatedRelatoriosFinanceiroRoute
+  '/relatorios/fluxo-caixa': typeof AuthenticatedRelatoriosFluxoCaixaRoute
+  '/relatorios/vendas': typeof AuthenticatedRelatoriosVendasRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/minha-conta': typeof AuthenticatedMinhaContaRoute
+  '/_authenticated/usuarios': typeof AuthenticatedUsuariosRoute
+  '/_authenticated/administracao/auditoria': typeof AuthenticatedAdministracaoAuditoriaRoute
+  '/_authenticated/administracao/configuracoes': typeof AuthenticatedAdministracaoConfiguracoesRoute
+  '/_authenticated/administracao/empresa': typeof AuthenticatedAdministracaoEmpresaRoute
+  '/_authenticated/administracao/perfis': typeof AuthenticatedAdministracaoPerfisRoute
+  '/_authenticated/administracao/permissoes': typeof AuthenticatedAdministracaoPermissoesRoute
+  '/_authenticated/cadastros/categorias': typeof AuthenticatedCadastrosCategoriasRoute
+  '/_authenticated/cadastros/clientes': typeof AuthenticatedCadastrosClientesRoute
+  '/_authenticated/cadastros/contas-bancarias': typeof AuthenticatedCadastrosContasBancariasRoute
+  '/_authenticated/cadastros/formas-pagamento': typeof AuthenticatedCadastrosFormasPagamentoRoute
+  '/_authenticated/cadastros/fornecedores': typeof AuthenticatedCadastrosFornecedoresRoute
+  '/_authenticated/cadastros/produtos': typeof AuthenticatedCadastrosProdutosRoute
+  '/_authenticated/cadastros/unidades': typeof AuthenticatedCadastrosUnidadesRoute
+  '/_authenticated/estoque/atual': typeof AuthenticatedEstoqueAtualRoute
+  '/_authenticated/estoque/inventario': typeof AuthenticatedEstoqueInventarioRoute
+  '/_authenticated/estoque/movimentacoes': typeof AuthenticatedEstoqueMovimentacoesRoute
+  '/_authenticated/estoque/transferencias': typeof AuthenticatedEstoqueTransferenciasRoute
+  '/_authenticated/financeiro/baixa-documentos': typeof AuthenticatedFinanceiroBaixaDocumentosRoute
+  '/_authenticated/financeiro/contas-bancarias': typeof AuthenticatedFinanceiroContasBancariasRoute
+  '/_authenticated/financeiro/contas-pagar': typeof AuthenticatedFinanceiroContasPagarRoute
+  '/_authenticated/financeiro/contas-receber': typeof AuthenticatedFinanceiroContasReceberRoute
+  '/_authenticated/financeiro/fluxo-caixa': typeof AuthenticatedFinanceiroFluxoCaixaRoute
+  '/_authenticated/pedidos/entrada': typeof AuthenticatedPedidosEntradaRoute
+  '/_authenticated/pedidos/saida': typeof AuthenticatedPedidosSaidaRoute
+  '/_authenticated/relatorios/compras': typeof AuthenticatedRelatoriosComprasRoute
+  '/_authenticated/relatorios/estoque': typeof AuthenticatedRelatoriosEstoqueRoute
+  '/_authenticated/relatorios/financeiro': typeof AuthenticatedRelatoriosFinanceiroRoute
+  '/_authenticated/relatorios/fluxo-caixa': typeof AuthenticatedRelatoriosFluxoCaixaRoute
+  '/_authenticated/relatorios/vendas': typeof AuthenticatedRelatoriosVendasRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/dashboard'
+    | '/minha-conta'
+    | '/usuarios'
+    | '/administracao/auditoria'
+    | '/administracao/configuracoes'
+    | '/administracao/empresa'
+    | '/administracao/perfis'
+    | '/administracao/permissoes'
+    | '/cadastros/categorias'
+    | '/cadastros/clientes'
+    | '/cadastros/contas-bancarias'
+    | '/cadastros/formas-pagamento'
+    | '/cadastros/fornecedores'
+    | '/cadastros/produtos'
+    | '/cadastros/unidades'
+    | '/estoque/atual'
+    | '/estoque/inventario'
+    | '/estoque/movimentacoes'
+    | '/estoque/transferencias'
+    | '/financeiro/baixa-documentos'
+    | '/financeiro/contas-bancarias'
+    | '/financeiro/contas-pagar'
+    | '/financeiro/contas-receber'
+    | '/financeiro/fluxo-caixa'
+    | '/pedidos/entrada'
+    | '/pedidos/saida'
+    | '/relatorios/compras'
+    | '/relatorios/estoque'
+    | '/relatorios/financeiro'
+    | '/relatorios/fluxo-caixa'
+    | '/relatorios/vendas'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/dashboard'
+    | '/minha-conta'
+    | '/usuarios'
+    | '/administracao/auditoria'
+    | '/administracao/configuracoes'
+    | '/administracao/empresa'
+    | '/administracao/perfis'
+    | '/administracao/permissoes'
+    | '/cadastros/categorias'
+    | '/cadastros/clientes'
+    | '/cadastros/contas-bancarias'
+    | '/cadastros/formas-pagamento'
+    | '/cadastros/fornecedores'
+    | '/cadastros/produtos'
+    | '/cadastros/unidades'
+    | '/estoque/atual'
+    | '/estoque/inventario'
+    | '/estoque/movimentacoes'
+    | '/estoque/transferencias'
+    | '/financeiro/baixa-documentos'
+    | '/financeiro/contas-bancarias'
+    | '/financeiro/contas-pagar'
+    | '/financeiro/contas-receber'
+    | '/financeiro/fluxo-caixa'
+    | '/pedidos/entrada'
+    | '/pedidos/saida'
+    | '/relatorios/compras'
+    | '/relatorios/estoque'
+    | '/relatorios/financeiro'
+    | '/relatorios/fluxo-caixa'
+    | '/relatorios/vendas'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/reset-password'
+    | '/_authenticated/dashboard'
+    | '/_authenticated/minha-conta'
+    | '/_authenticated/usuarios'
+    | '/_authenticated/administracao/auditoria'
+    | '/_authenticated/administracao/configuracoes'
+    | '/_authenticated/administracao/empresa'
+    | '/_authenticated/administracao/perfis'
+    | '/_authenticated/administracao/permissoes'
+    | '/_authenticated/cadastros/categorias'
+    | '/_authenticated/cadastros/clientes'
+    | '/_authenticated/cadastros/contas-bancarias'
+    | '/_authenticated/cadastros/formas-pagamento'
+    | '/_authenticated/cadastros/fornecedores'
+    | '/_authenticated/cadastros/produtos'
+    | '/_authenticated/cadastros/unidades'
+    | '/_authenticated/estoque/atual'
+    | '/_authenticated/estoque/inventario'
+    | '/_authenticated/estoque/movimentacoes'
+    | '/_authenticated/estoque/transferencias'
+    | '/_authenticated/financeiro/baixa-documentos'
+    | '/_authenticated/financeiro/contas-bancarias'
+    | '/_authenticated/financeiro/contas-pagar'
+    | '/_authenticated/financeiro/contas-receber'
+    | '/_authenticated/financeiro/fluxo-caixa'
+    | '/_authenticated/pedidos/entrada'
+    | '/_authenticated/pedidos/saida'
+    | '/_authenticated/relatorios/compras'
+    | '/_authenticated/relatorios/estoque'
+    | '/_authenticated/relatorios/financeiro'
+    | '/_authenticated/relatorios/fluxo-caixa'
+    | '/_authenticated/relatorios/vendas'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +486,339 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/minha-conta': {
+      id: '/_authenticated/minha-conta'
+      path: '/minha-conta'
+      fullPath: '/minha-conta'
+      preLoaderRoute: typeof AuthenticatedMinhaContaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/usuarios': {
+      id: '/_authenticated/usuarios'
+      path: '/usuarios'
+      fullPath: '/usuarios'
+      preLoaderRoute: typeof AuthenticatedUsuariosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/administracao/auditoria': {
+      id: '/_authenticated/administracao/auditoria'
+      path: '/administracao/auditoria'
+      fullPath: '/administracao/auditoria'
+      preLoaderRoute: typeof AuthenticatedAdministracaoAuditoriaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/administracao/configuracoes': {
+      id: '/_authenticated/administracao/configuracoes'
+      path: '/administracao/configuracoes'
+      fullPath: '/administracao/configuracoes'
+      preLoaderRoute: typeof AuthenticatedAdministracaoConfiguracoesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/administracao/empresa': {
+      id: '/_authenticated/administracao/empresa'
+      path: '/administracao/empresa'
+      fullPath: '/administracao/empresa'
+      preLoaderRoute: typeof AuthenticatedAdministracaoEmpresaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/administracao/perfis': {
+      id: '/_authenticated/administracao/perfis'
+      path: '/administracao/perfis'
+      fullPath: '/administracao/perfis'
+      preLoaderRoute: typeof AuthenticatedAdministracaoPerfisRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/administracao/permissoes': {
+      id: '/_authenticated/administracao/permissoes'
+      path: '/administracao/permissoes'
+      fullPath: '/administracao/permissoes'
+      preLoaderRoute: typeof AuthenticatedAdministracaoPermissoesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cadastros/categorias': {
+      id: '/_authenticated/cadastros/categorias'
+      path: '/cadastros/categorias'
+      fullPath: '/cadastros/categorias'
+      preLoaderRoute: typeof AuthenticatedCadastrosCategoriasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cadastros/clientes': {
+      id: '/_authenticated/cadastros/clientes'
+      path: '/cadastros/clientes'
+      fullPath: '/cadastros/clientes'
+      preLoaderRoute: typeof AuthenticatedCadastrosClientesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cadastros/contas-bancarias': {
+      id: '/_authenticated/cadastros/contas-bancarias'
+      path: '/cadastros/contas-bancarias'
+      fullPath: '/cadastros/contas-bancarias'
+      preLoaderRoute: typeof AuthenticatedCadastrosContasBancariasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cadastros/formas-pagamento': {
+      id: '/_authenticated/cadastros/formas-pagamento'
+      path: '/cadastros/formas-pagamento'
+      fullPath: '/cadastros/formas-pagamento'
+      preLoaderRoute: typeof AuthenticatedCadastrosFormasPagamentoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cadastros/fornecedores': {
+      id: '/_authenticated/cadastros/fornecedores'
+      path: '/cadastros/fornecedores'
+      fullPath: '/cadastros/fornecedores'
+      preLoaderRoute: typeof AuthenticatedCadastrosFornecedoresRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cadastros/produtos': {
+      id: '/_authenticated/cadastros/produtos'
+      path: '/cadastros/produtos'
+      fullPath: '/cadastros/produtos'
+      preLoaderRoute: typeof AuthenticatedCadastrosProdutosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cadastros/unidades': {
+      id: '/_authenticated/cadastros/unidades'
+      path: '/cadastros/unidades'
+      fullPath: '/cadastros/unidades'
+      preLoaderRoute: typeof AuthenticatedCadastrosUnidadesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/estoque/atual': {
+      id: '/_authenticated/estoque/atual'
+      path: '/estoque/atual'
+      fullPath: '/estoque/atual'
+      preLoaderRoute: typeof AuthenticatedEstoqueAtualRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/estoque/inventario': {
+      id: '/_authenticated/estoque/inventario'
+      path: '/estoque/inventario'
+      fullPath: '/estoque/inventario'
+      preLoaderRoute: typeof AuthenticatedEstoqueInventarioRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/estoque/movimentacoes': {
+      id: '/_authenticated/estoque/movimentacoes'
+      path: '/estoque/movimentacoes'
+      fullPath: '/estoque/movimentacoes'
+      preLoaderRoute: typeof AuthenticatedEstoqueMovimentacoesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/estoque/transferencias': {
+      id: '/_authenticated/estoque/transferencias'
+      path: '/estoque/transferencias'
+      fullPath: '/estoque/transferencias'
+      preLoaderRoute: typeof AuthenticatedEstoqueTransferenciasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/financeiro/baixa-documentos': {
+      id: '/_authenticated/financeiro/baixa-documentos'
+      path: '/financeiro/baixa-documentos'
+      fullPath: '/financeiro/baixa-documentos'
+      preLoaderRoute: typeof AuthenticatedFinanceiroBaixaDocumentosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/financeiro/contas-bancarias': {
+      id: '/_authenticated/financeiro/contas-bancarias'
+      path: '/financeiro/contas-bancarias'
+      fullPath: '/financeiro/contas-bancarias'
+      preLoaderRoute: typeof AuthenticatedFinanceiroContasBancariasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/financeiro/contas-pagar': {
+      id: '/_authenticated/financeiro/contas-pagar'
+      path: '/financeiro/contas-pagar'
+      fullPath: '/financeiro/contas-pagar'
+      preLoaderRoute: typeof AuthenticatedFinanceiroContasPagarRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/financeiro/contas-receber': {
+      id: '/_authenticated/financeiro/contas-receber'
+      path: '/financeiro/contas-receber'
+      fullPath: '/financeiro/contas-receber'
+      preLoaderRoute: typeof AuthenticatedFinanceiroContasReceberRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/financeiro/fluxo-caixa': {
+      id: '/_authenticated/financeiro/fluxo-caixa'
+      path: '/financeiro/fluxo-caixa'
+      fullPath: '/financeiro/fluxo-caixa'
+      preLoaderRoute: typeof AuthenticatedFinanceiroFluxoCaixaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/pedidos/entrada': {
+      id: '/_authenticated/pedidos/entrada'
+      path: '/pedidos/entrada'
+      fullPath: '/pedidos/entrada'
+      preLoaderRoute: typeof AuthenticatedPedidosEntradaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/pedidos/saida': {
+      id: '/_authenticated/pedidos/saida'
+      path: '/pedidos/saida'
+      fullPath: '/pedidos/saida'
+      preLoaderRoute: typeof AuthenticatedPedidosSaidaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/relatorios/compras': {
+      id: '/_authenticated/relatorios/compras'
+      path: '/relatorios/compras'
+      fullPath: '/relatorios/compras'
+      preLoaderRoute: typeof AuthenticatedRelatoriosComprasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/relatorios/estoque': {
+      id: '/_authenticated/relatorios/estoque'
+      path: '/relatorios/estoque'
+      fullPath: '/relatorios/estoque'
+      preLoaderRoute: typeof AuthenticatedRelatoriosEstoqueRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/relatorios/financeiro': {
+      id: '/_authenticated/relatorios/financeiro'
+      path: '/relatorios/financeiro'
+      fullPath: '/relatorios/financeiro'
+      preLoaderRoute: typeof AuthenticatedRelatoriosFinanceiroRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/relatorios/fluxo-caixa': {
+      id: '/_authenticated/relatorios/fluxo-caixa'
+      path: '/relatorios/fluxo-caixa'
+      fullPath: '/relatorios/fluxo-caixa'
+      preLoaderRoute: typeof AuthenticatedRelatoriosFluxoCaixaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/relatorios/vendas': {
+      id: '/_authenticated/relatorios/vendas'
+      path: '/relatorios/vendas'
+      fullPath: '/relatorios/vendas'
+      preLoaderRoute: typeof AuthenticatedRelatoriosVendasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedMinhaContaRoute: typeof AuthenticatedMinhaContaRoute
+  AuthenticatedUsuariosRoute: typeof AuthenticatedUsuariosRoute
+  AuthenticatedAdministracaoAuditoriaRoute: typeof AuthenticatedAdministracaoAuditoriaRoute
+  AuthenticatedAdministracaoConfiguracoesRoute: typeof AuthenticatedAdministracaoConfiguracoesRoute
+  AuthenticatedAdministracaoEmpresaRoute: typeof AuthenticatedAdministracaoEmpresaRoute
+  AuthenticatedAdministracaoPerfisRoute: typeof AuthenticatedAdministracaoPerfisRoute
+  AuthenticatedAdministracaoPermissoesRoute: typeof AuthenticatedAdministracaoPermissoesRoute
+  AuthenticatedCadastrosCategoriasRoute: typeof AuthenticatedCadastrosCategoriasRoute
+  AuthenticatedCadastrosClientesRoute: typeof AuthenticatedCadastrosClientesRoute
+  AuthenticatedCadastrosContasBancariasRoute: typeof AuthenticatedCadastrosContasBancariasRoute
+  AuthenticatedCadastrosFormasPagamentoRoute: typeof AuthenticatedCadastrosFormasPagamentoRoute
+  AuthenticatedCadastrosFornecedoresRoute: typeof AuthenticatedCadastrosFornecedoresRoute
+  AuthenticatedCadastrosProdutosRoute: typeof AuthenticatedCadastrosProdutosRoute
+  AuthenticatedCadastrosUnidadesRoute: typeof AuthenticatedCadastrosUnidadesRoute
+  AuthenticatedEstoqueAtualRoute: typeof AuthenticatedEstoqueAtualRoute
+  AuthenticatedEstoqueInventarioRoute: typeof AuthenticatedEstoqueInventarioRoute
+  AuthenticatedEstoqueMovimentacoesRoute: typeof AuthenticatedEstoqueMovimentacoesRoute
+  AuthenticatedEstoqueTransferenciasRoute: typeof AuthenticatedEstoqueTransferenciasRoute
+  AuthenticatedFinanceiroBaixaDocumentosRoute: typeof AuthenticatedFinanceiroBaixaDocumentosRoute
+  AuthenticatedFinanceiroContasBancariasRoute: typeof AuthenticatedFinanceiroContasBancariasRoute
+  AuthenticatedFinanceiroContasPagarRoute: typeof AuthenticatedFinanceiroContasPagarRoute
+  AuthenticatedFinanceiroContasReceberRoute: typeof AuthenticatedFinanceiroContasReceberRoute
+  AuthenticatedFinanceiroFluxoCaixaRoute: typeof AuthenticatedFinanceiroFluxoCaixaRoute
+  AuthenticatedPedidosEntradaRoute: typeof AuthenticatedPedidosEntradaRoute
+  AuthenticatedPedidosSaidaRoute: typeof AuthenticatedPedidosSaidaRoute
+  AuthenticatedRelatoriosComprasRoute: typeof AuthenticatedRelatoriosComprasRoute
+  AuthenticatedRelatoriosEstoqueRoute: typeof AuthenticatedRelatoriosEstoqueRoute
+  AuthenticatedRelatoriosFinanceiroRoute: typeof AuthenticatedRelatoriosFinanceiroRoute
+  AuthenticatedRelatoriosFluxoCaixaRoute: typeof AuthenticatedRelatoriosFluxoCaixaRoute
+  AuthenticatedRelatoriosVendasRoute: typeof AuthenticatedRelatoriosVendasRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedMinhaContaRoute: AuthenticatedMinhaContaRoute,
+  AuthenticatedUsuariosRoute: AuthenticatedUsuariosRoute,
+  AuthenticatedAdministracaoAuditoriaRoute:
+    AuthenticatedAdministracaoAuditoriaRoute,
+  AuthenticatedAdministracaoConfiguracoesRoute:
+    AuthenticatedAdministracaoConfiguracoesRoute,
+  AuthenticatedAdministracaoEmpresaRoute:
+    AuthenticatedAdministracaoEmpresaRoute,
+  AuthenticatedAdministracaoPerfisRoute: AuthenticatedAdministracaoPerfisRoute,
+  AuthenticatedAdministracaoPermissoesRoute:
+    AuthenticatedAdministracaoPermissoesRoute,
+  AuthenticatedCadastrosCategoriasRoute: AuthenticatedCadastrosCategoriasRoute,
+  AuthenticatedCadastrosClientesRoute: AuthenticatedCadastrosClientesRoute,
+  AuthenticatedCadastrosContasBancariasRoute:
+    AuthenticatedCadastrosContasBancariasRoute,
+  AuthenticatedCadastrosFormasPagamentoRoute:
+    AuthenticatedCadastrosFormasPagamentoRoute,
+  AuthenticatedCadastrosFornecedoresRoute:
+    AuthenticatedCadastrosFornecedoresRoute,
+  AuthenticatedCadastrosProdutosRoute: AuthenticatedCadastrosProdutosRoute,
+  AuthenticatedCadastrosUnidadesRoute: AuthenticatedCadastrosUnidadesRoute,
+  AuthenticatedEstoqueAtualRoute: AuthenticatedEstoqueAtualRoute,
+  AuthenticatedEstoqueInventarioRoute: AuthenticatedEstoqueInventarioRoute,
+  AuthenticatedEstoqueMovimentacoesRoute:
+    AuthenticatedEstoqueMovimentacoesRoute,
+  AuthenticatedEstoqueTransferenciasRoute:
+    AuthenticatedEstoqueTransferenciasRoute,
+  AuthenticatedFinanceiroBaixaDocumentosRoute:
+    AuthenticatedFinanceiroBaixaDocumentosRoute,
+  AuthenticatedFinanceiroContasBancariasRoute:
+    AuthenticatedFinanceiroContasBancariasRoute,
+  AuthenticatedFinanceiroContasPagarRoute:
+    AuthenticatedFinanceiroContasPagarRoute,
+  AuthenticatedFinanceiroContasReceberRoute:
+    AuthenticatedFinanceiroContasReceberRoute,
+  AuthenticatedFinanceiroFluxoCaixaRoute:
+    AuthenticatedFinanceiroFluxoCaixaRoute,
+  AuthenticatedPedidosEntradaRoute: AuthenticatedPedidosEntradaRoute,
+  AuthenticatedPedidosSaidaRoute: AuthenticatedPedidosSaidaRoute,
+  AuthenticatedRelatoriosComprasRoute: AuthenticatedRelatoriosComprasRoute,
+  AuthenticatedRelatoriosEstoqueRoute: AuthenticatedRelatoriosEstoqueRoute,
+  AuthenticatedRelatoriosFinanceiroRoute:
+    AuthenticatedRelatoriosFinanceiroRoute,
+  AuthenticatedRelatoriosFluxoCaixaRoute:
+    AuthenticatedRelatoriosFluxoCaixaRoute,
+  AuthenticatedRelatoriosVendasRoute: AuthenticatedRelatoriosVendasRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

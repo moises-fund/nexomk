@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,4 +28,16 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
+
+## Application architecture
+
+- Keep routable screens in TanStack file routes and reusable domain code under `src/modules`; this preserves the existing SSR and routing foundation.
+- All operational routes live under the client-only authenticated layout; every protected server function additionally uses `requireSupabaseAuth` and an RLS-scoped client.
+- Use `profiles` only for personal data and `user_roles` for company-scoped access-profile memberships; do not duplicate Auth identities in a separate users table.
+- Evaluate permissions by company, module and action in PostgreSQL helpers and mirror them in navigation; authenticated identity alone grants no business access.
+- Create the first company and its explicit administrator membership transactionally through authenticated PostgreSQL RPC; never grant global admin from user-editable metadata.
+- Use query options with protected route loaders for initial reads; invalidate account and company caches after writes and clear all protected caches before sign-out.
+- Keep database audit writes in protected triggers and expose read-only audit access; future critical business transitions must add transaction-scoped audit records.
+- New internal server logic uses TanStack server functions, not new Edge Functions, because the existing application targets the managed Worker runtime.
