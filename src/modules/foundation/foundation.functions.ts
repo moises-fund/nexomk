@@ -43,21 +43,11 @@ export const saveCompany = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     if (!data.id) {
-      const created = await context.supabase.rpc("create_company", {
-        _razao_social: data.company.razao_social,
-        _nome_fantasia: data.company.nome_fantasia,
-        _cnpj: data.company.cnpj,
+      const created = await context.supabase.rpc("initialize_company", {
+        _fields: { ...data.company, cnpj: data.company.cnpj },
       });
       if (created.error || !created.data)
-        throw new Error("Não foi possível criar a empresa. Verifique o CNPJ e seu vínculo.");
-      const updated = await context.supabase
-        .from("empresas")
-        .update({ ...data.company, cnpj: data.company.cnpj || null })
-        .eq("id", created.data)
-        .select("id")
-        .single();
-      if (updated.error)
-        throw new Error("Empresa criada, mas os dados complementares não foram salvos.");
+        throw new Error("Não foi possível criar a empresa. Verifique os dados e seu vínculo.");
       return created.data;
     }
     const result = await context.supabase

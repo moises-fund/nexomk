@@ -55,7 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       queryClient.clear();
       const result = await supabase.auth.signOut();
       if (result.error) throw result.error;
-      await navigate({ to: "/auth", replace: true });
+      await navigate({ to: "/auth", search: { redirect: "/dashboard" }, replace: true });
     } catch {
       toast.error("Não foi possível sair. Tente novamente.");
     } finally {

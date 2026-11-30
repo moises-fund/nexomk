@@ -292,6 +292,7 @@ export type Database = {
         Args: { _cnpj: string; _nome_fantasia: string; _razao_social: string }
         Returns: string
       }
+      initialize_company: { Args: { _fields: Json }; Returns: string }
       my_companies: { Args: never; Returns: string[] }
       my_permissions: {
         Args: { _empresa: string }
