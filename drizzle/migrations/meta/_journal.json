@@ -22,6 +22,20 @@
       "when": 1796061249342,
       "tag": "0002_restrict_permission_catalog",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796135215253,
+      "tag": "0003_create_company_catalogs",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796135591353,
+      "tag": "0004_isolate_catalog_search_extension",
+      "breakpoints": true
     }
   ]
 }

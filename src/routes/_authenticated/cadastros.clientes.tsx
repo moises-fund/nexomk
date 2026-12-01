@@ -1,7 +1,27 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ModulePage } from "@/modules/foundation/module-page";
+import { CatalogPage, CatalogRouteError } from "@/modules/catalogs/catalog-page";
+import { listSearchSchema, loadCatalog } from "@/modules/catalogs/queries";
+import { LoadingState } from "@/components/shared/states";
 import { pageHead } from "@/modules/foundation/metadata";
 export const Route = createFileRoute("/_authenticated/cadastros/clientes")({
-  head: () => pageHead("Clientes", "Clientes no ambiente de gestão empresarial Nexo MK."),
-  component: () => <ModulePage title="Clientes" module="clientes" />,
+  validateSearch: (search) => listSearchSchema.parse(search),
+  loaderDeps: ({ search }) => search,
+  loader: ({ context, deps }) => loadCatalog(context.queryClient, "clientes", deps),
+  head: () => pageHead("Clientes", "Cadastro de clientes por empresa no Nexo MK."),
+  pendingComponent: LoadingState,
+  errorComponent: CatalogRouteError,
+  component: Page,
 });
+function Page() {
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  return (
+    <CatalogPage
+      kind="clientes"
+      search={search}
+      onSearch={(next) => {
+        void navigate({ search: next, replace: true });
+      }}
+    />
+  );
+}

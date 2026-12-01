@@ -27,6 +27,7 @@ export type Database = {
           valores_anteriores: Json | null
           valores_posteriores: Json | null
         }
+        ComputedFields: never
         Insert: {
           acao: string
           created_at?: string
@@ -61,6 +62,193 @@ export type Database = {
           },
         ]
       }
+      categorias: {
+        Row: {
+          categoria_pai_id: string | null
+          created_at: string
+          descricao: string
+          empresa_id: string
+          id: string
+          nome: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          categoria_pai_id?: string | null
+          created_at?: string
+          descricao?: string
+          empresa_id: string
+          id?: string
+          nome: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          categoria_pai_id?: string | null
+          created_at?: string
+          descricao?: string
+          empresa_id?: string
+          id?: string
+          nome?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "categorias_categoria_pai_id_empresa_id_fkey"
+            columns: ["categoria_pai_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "categorias"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "categorias_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clientes: {
+        Row: {
+          bairro: string
+          cep: string
+          cidade: string
+          complemento: string
+          cpf_cnpj: string
+          created_at: string
+          dados_fiscais: NonNullable<Json>
+          email: string
+          empresa_id: string
+          endereco: string
+          id: string
+          inscricao_estadual: string
+          nome: string
+          nome_fantasia: string
+          numero: string
+          observacoes: string
+          status: string
+          telefone: string
+          tipo_pessoa: string
+          uf: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          bairro?: string
+          cep?: string
+          cidade?: string
+          complemento?: string
+          cpf_cnpj?: string
+          created_at?: string
+          dados_fiscais?: NonNullable<Json>
+          email?: string
+          empresa_id: string
+          endereco?: string
+          id?: string
+          inscricao_estadual?: string
+          nome: string
+          nome_fantasia?: string
+          numero?: string
+          observacoes?: string
+          status?: string
+          telefone?: string
+          tipo_pessoa?: string
+          uf?: string
+          updated_at?: string
+        }
+        Update: {
+          bairro?: string
+          cep?: string
+          cidade?: string
+          complemento?: string
+          cpf_cnpj?: string
+          created_at?: string
+          dados_fiscais?: NonNullable<Json>
+          email?: string
+          empresa_id?: string
+          endereco?: string
+          id?: string
+          inscricao_estadual?: string
+          nome?: string
+          nome_fantasia?: string
+          numero?: string
+          observacoes?: string
+          status?: string
+          telefone?: string
+          tipo_pessoa?: string
+          uf?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clientes_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contas_bancarias: {
+        Row: {
+          agencia: string
+          banco: string
+          conta: string
+          created_at: string
+          data_saldo_inicial: string | null
+          descricao: string
+          digito: string
+          empresa_id: string
+          id: string
+          saldo_inicial: number
+          status: string
+          tipo: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          agencia?: string
+          banco?: string
+          conta?: string
+          created_at?: string
+          data_saldo_inicial?: string | null
+          descricao: string
+          digito?: string
+          empresa_id: string
+          id?: string
+          saldo_inicial?: number
+          status?: string
+          tipo?: string
+          updated_at?: string
+        }
+        Update: {
+          agencia?: string
+          banco?: string
+          conta?: string
+          created_at?: string
+          data_saldo_inicial?: string | null
+          descricao?: string
+          digito?: string
+          empresa_id?: string
+          id?: string
+          saldo_inicial?: number
+          status?: string
+          tipo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contas_bancarias_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       empresas: {
         Row: {
           cep: string
@@ -78,6 +266,7 @@ export type Database = {
           uf: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cep?: string
           cidade?: string
@@ -112,6 +301,129 @@ export type Database = {
         }
         Relationships: []
       }
+      formas_pagamento: {
+        Row: {
+          created_at: string
+          empresa_id: string
+          gera_movimento_financeiro: boolean
+          id: string
+          nome: string
+          status: string
+          tipo: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          empresa_id: string
+          gera_movimento_financeiro?: boolean
+          id?: string
+          nome: string
+          status?: string
+          tipo?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          empresa_id?: string
+          gera_movimento_financeiro?: boolean
+          id?: string
+          nome?: string
+          status?: string
+          tipo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "formas_pagamento_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fornecedores: {
+        Row: {
+          bairro: string
+          cep: string
+          cidade: string
+          complemento: string
+          cpf_cnpj: string
+          created_at: string
+          dados_fiscais: NonNullable<Json>
+          email: string
+          empresa_id: string
+          endereco: string
+          id: string
+          inscricao_estadual: string
+          nome: string
+          nome_fantasia: string
+          numero: string
+          observacoes: string
+          status: string
+          telefone: string
+          tipo_pessoa: string
+          uf: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          bairro?: string
+          cep?: string
+          cidade?: string
+          complemento?: string
+          cpf_cnpj?: string
+          created_at?: string
+          dados_fiscais?: NonNullable<Json>
+          email?: string
+          empresa_id: string
+          endereco?: string
+          id?: string
+          inscricao_estadual?: string
+          nome: string
+          nome_fantasia?: string
+          numero?: string
+          observacoes?: string
+          status?: string
+          telefone?: string
+          tipo_pessoa?: string
+          uf?: string
+          updated_at?: string
+        }
+        Update: {
+          bairro?: string
+          cep?: string
+          cidade?: string
+          complemento?: string
+          cpf_cnpj?: string
+          created_at?: string
+          dados_fiscais?: NonNullable<Json>
+          email?: string
+          empresa_id?: string
+          endereco?: string
+          id?: string
+          inscricao_estadual?: string
+          nome?: string
+          nome_fantasia?: string
+          numero?: string
+          observacoes?: string
+          status?: string
+          telefone?: string
+          tipo_pessoa?: string
+          uf?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fornecedores_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       perfil_permissoes: {
         Row: {
           created_at: string
@@ -119,6 +431,7 @@ export type Database = {
           permissao_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           perfil_id: string
@@ -157,6 +470,7 @@ export type Database = {
           nome: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           descricao?: string
@@ -191,6 +505,7 @@ export type Database = {
           modulo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           acao: string
           created_at?: string
@@ -207,21 +522,105 @@ export type Database = {
         }
         Relationships: []
       }
+      produtos: {
+        Row: {
+          categoria_id: string | null
+          codigo_barras: string
+          codigo_interno: string
+          created_at: string
+          dados_fiscais: NonNullable<Json>
+          descricao: string
+          descricao_reduzida: string
+          empresa_id: string
+          estoque_maximo: number
+          estoque_minimo: number
+          id: string
+          observacoes: string
+          preco_custo: number
+          preco_venda: number
+          status: string
+          unidade_medida_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          categoria_id?: string | null
+          codigo_barras?: string
+          codigo_interno: string
+          created_at?: string
+          dados_fiscais?: NonNullable<Json>
+          descricao: string
+          descricao_reduzida?: string
+          empresa_id: string
+          estoque_maximo?: number
+          estoque_minimo?: number
+          id?: string
+          observacoes?: string
+          preco_custo?: number
+          preco_venda?: number
+          status?: string
+          unidade_medida_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          categoria_id?: string | null
+          codigo_barras?: string
+          codigo_interno?: string
+          created_at?: string
+          dados_fiscais?: NonNullable<Json>
+          descricao?: string
+          descricao_reduzida?: string
+          empresa_id?: string
+          estoque_maximo?: number
+          estoque_minimo?: number
+          id?: string
+          observacoes?: string
+          preco_custo?: number
+          preco_venda?: number
+          status?: string
+          unidade_medida_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "produtos_categoria_id_empresa_id_fkey"
+            columns: ["categoria_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "categorias"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "produtos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_unidade_medida_id_empresa_id_fkey"
+            columns: ["unidade_medida_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "unidades_medida"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
           created_at: string
           display_name: string
           id: string
-          preferences: Json
+          preferences: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
           display_name?: string
           id: string
-          preferences?: Json
+          preferences?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
@@ -229,10 +628,52 @@ export type Database = {
           created_at?: string
           display_name?: string
           id?: string
-          preferences?: Json
+          preferences?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: []
+      }
+      unidades_medida: {
+        Row: {
+          created_at: string
+          descricao: string
+          empresa_id: string
+          id: string
+          simbolo: string
+          status: string
+          unidade: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          descricao: string
+          empresa_id: string
+          id?: string
+          simbolo?: string
+          status?: string
+          unidade: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          descricao?: string
+          empresa_id?: string
+          id?: string
+          simbolo?: string
+          status?: string
+          unidade?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "unidades_medida_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
@@ -244,6 +685,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           empresa_id: string
@@ -288,12 +730,16 @@ export type Database = {
         Args: { _acao: string; _modulo: string }
         Returns: string[]
       }
+      catalog_document_valid: {
+        Args: { kind: string; v: string }
+        Returns: boolean
+      }
       create_company: {
         Args: { _cnpj: string; _nome_fantasia: string; _razao_social: string }
         Returns: string
       }
       initialize_company: { Args: { _fields: Json }; Returns: string }
-      my_companies: { Args: never; Returns: string[] }
+      my_companies: { Args: Record<PropertyKey, never>; Returns: string[] }
       my_permissions: {
         Args: { _empresa: string }
         Returns: {

@@ -41,3 +41,8 @@ use the editor.
 - Use query options with protected route loaders for initial reads; invalidate account and company caches after writes and clear all protected caches before sign-out.
 - Keep database audit writes in protected triggers and expose read-only audit access; future critical business transitions must add transaction-scoped audit records.
 - New internal server logic uses TanStack server functions, not new Edge Functions, because the existing application targets the managed Worker runtime.
+- Catalog screens share typed field definitions, validation and protected query/mutation functions under `src/modules/catalogs`; this keeps all seven registries consistent without recreating the foundation.
+- Catalog references use `(id, empresa_id)` foreign keys with RESTRICT and immutable company ownership; this prevents cross-company links and preserves referenced history.
+- Category hierarchy validation and catalog audit logging run in database triggers; this protects integrity even when writes bypass the screen.
+- Financial accounts store opening balances only; future balances must be derived from posted movements instead of manually overwriting an account balance.
+- Fiscal placeholders remain excluded from catalog queries and writes; future fiscal, lot and multi-unit concepts are separate extensions rather than active catalog behavior.

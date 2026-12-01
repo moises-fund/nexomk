@@ -1,8 +1,28 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ModulePage } from "@/modules/foundation/module-page";
+import { CatalogPage, CatalogRouteError } from "@/modules/catalogs/catalog-page";
+import { listSearchSchema, loadCatalog } from "@/modules/catalogs/queries";
+import { LoadingState } from "@/components/shared/states";
 import { pageHead } from "@/modules/foundation/metadata";
 export const Route = createFileRoute("/_authenticated/cadastros/unidades")({
+  validateSearch: (search) => listSearchSchema.parse(search),
+  loaderDeps: ({ search }) => search,
+  loader: ({ context, deps }) => loadCatalog(context.queryClient, "unidades", deps),
   head: () =>
-    pageHead("Unidades de medida", "Unidades de medida no ambiente de gestão empresarial Nexo MK."),
-  component: () => <ModulePage title="Unidades de medida" module="unidades" />,
+    pageHead("Unidades de medida", "Cadastro de unidades de medida por empresa no Nexo MK."),
+  pendingComponent: LoadingState,
+  errorComponent: CatalogRouteError,
+  component: Page,
 });
+function Page() {
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  return (
+    <CatalogPage
+      kind="unidades"
+      search={search}
+      onSearch={(next) => {
+        void navigate({ search: next, replace: true });
+      }}
+    />
+  );
+}
