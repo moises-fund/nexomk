@@ -7,6 +7,6 @@
 
 ## Cadastros
 
-- [ ] Criar sete cadastros com vínculos por empresa, validação, RLS e auditoria.
-- [ ] Implementar listas, pesquisa, filtros, ordenação, paginação e formulários com permissões.
-- [ ] Verificar os fluxos autenticados, testar regras e documentar decisões e limites.
+- [x] Criar sete cadastros com vínculos por empresa, validação, RLS e auditoria.
+- [x] Implementar listas, pesquisa, filtros, ordenação, paginação e formulários com permissões.
+- [x] Verificar os fluxos autenticados, testar regras e documentar decisões e limites.

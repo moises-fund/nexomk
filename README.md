@@ -27,3 +27,7 @@ npm run dev
 - TypeScript
 - React
 - Tailwind CSS
+
+## Nexo MK — Cadastros
+
+Consulte [a documentação do módulo](docs/cadastros.md) para tabelas, relacionamentos, RLS, rotas, componentes, regras, verificações e limites desta etapa.
