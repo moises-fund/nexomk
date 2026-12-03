@@ -56,6 +56,7 @@ import { orderDetailOptions, paymentMethodOptions } from "./queries";
 import { saveOrderSchema, statusSchema } from "./validation";
 import { OrderPicker } from "./order-picker";
 import { OrderListLink } from "./order-links";
+import { OrderStock } from "@/modules/stock/order-stock";
 type Detail = Awaited<ReturnType<typeof getOrder>>;
 type NextStatus = Exclude<OrderStatus, "rascunho">;
 type ItemDraft = {
@@ -213,6 +214,8 @@ function OrderDocument({
     Promise.all([
       client.invalidateQueries({ queryKey: ["orders", companyId] }),
       client.invalidateQueries({ queryKey: ["admin", companyId, "auditoria"] }),
+      // Concluding or cancelling an order may post or reverse stock.
+      client.invalidateQueries({ queryKey: ["stock", companyId] }),
     ]);
   const save = useServerFn(saveOrder);
   const saving = useMutation({
@@ -848,6 +851,16 @@ function OrderDocument({
             ))}
         </div>
       </form>
+      {order && order.status !== "rascunho" && (
+        <OrderStock
+          companyId={companyId}
+          kind={kind}
+          orderId={order.id}
+          status={order.status}
+          stock={order.estoque}
+          canPost={can(permissions, "movimentacoes", "criar")}
+        />
+      )}
       {order && (
         <section className="order-section">
           <h2>Histórico</h2>

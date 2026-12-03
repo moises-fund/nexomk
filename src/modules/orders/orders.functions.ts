@@ -122,7 +122,7 @@ export const getOrder = createServerFn({ method: "POST" })
     const parcelColumns =
       "id,numero,vencimento,valor::text,forma_pagamento_id,forma_pagamento_nome";
     const historyColumns = "id,evento,status_anterior,status_novo,motivo,usuario_nome,created_at";
-    const [header, items, parcels, history] = await Promise.all([
+    const [header, items, parcels, history, stock] = await Promise.all([
       db
         .from("pedidos")
         .select(headerColumns)
@@ -137,12 +137,24 @@ export const getOrder = createServerFn({ method: "POST" })
         .select(historyColumns)
         .eq("pedido_id", data.id)
         .order("created_at", { ascending: false }),
+      // Stock posting of this order (at most one), read through a permission-checked function.
+      db.rpc("order_stock_state", { _empresa: data.companyId, _pedido: data.id }),
     ]);
     if (header.error || items.error || parcels.error || history.error)
       throw new Error("Não foi possível carregar o pedido.");
     if (!header.data) throw new Error("Pedido não encontrado.");
     const row = header.data as unknown as Row;
+    const posting = (stock.data ?? null) as Row | null;
     return {
+      estoque: posting
+        ? {
+            numero: text(posting, "numero"),
+            lancado_em: text(posting, "lancado_em"),
+            usuario_nome: text(posting, "usuario_nome"),
+            estornado: posting["estornado"] === true,
+            estornado_em: nullable(posting, "estornado_em"),
+          }
+        : null,
       id: text(row, "id"),
       numero: text(row, "numero"),
       status: text(row, "status") as OrderStatus,

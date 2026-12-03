@@ -1616,3 +1616,23 @@
 .order-actions:empty {
   display: none;
 }
+
+/* Estoque */
+.status-tag.stock-normal {
+  color: var(--success);
+  background: var(--success-bg);
+}
+.status-tag.stock-estoque_baixo {
+  color: var(--amber);
+  background: var(--amber-bg);
+}
+.status-tag.stock-sem_estoque {
+  color: var(--destructive);
+  background: color-mix(in oklab, var(--destructive) 9%, var(--card));
+}
+.order-lines.stock-lines {
+  min-width: 520px;
+}
+.stock-count-cell {
+  width: 160px;
+}

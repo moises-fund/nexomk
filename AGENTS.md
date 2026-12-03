@@ -49,5 +49,11 @@ use the editor.
 - Order writes go only through the transactional PostgreSQL functions `save_order` and `change_order_status`; order tables are read-only for users, so a document is never partially saved.
 - Order status rules, draft-only editing and installment-sum checks are enforced by database triggers and mirrored in `src/modules/orders/config.ts`; the screen never decides a transition alone.
 - Monetary and quantity values stay NUMERIC in the database, travel as decimal strings and are computed with BigInt in `src/modules/orders/money.ts`; JavaScript floats must not carry money.
-- Orders are commercial documents only; stock movements and payables/receivables must be separate modules that reference `pedido_itens`/`pedido_parcelas` and post inside `change_order_status`.
+- Orders are commercial documents only; payables/receivables must be a separate module that references `pedido_parcelas` and posts inside `change_order_status`, as stock already does.
 - Orders snapshot partner, product, unit and payment-method names at save time; this keeps past documents readable after registry edits.
+- Stock is a ledger: `stock_post` is the only writer of `estoque_documentos`/`estoque_movimentacoes` and of the derived balances; never add a manually editable balance or another write path.
+- Posted stock movements are immutable (guard triggers); corrections are reversal documents created by `stock_reverse`, so history is never rewritten.
+- Stock tables are read-only for users; every operation is a permission-checked SECURITY DEFINER function under one per-company advisory lock, so balance and movement commit together.
+- Stock idempotency relies on the unique `(empresa_id, origem, origem_id)` index plus a client `chave_idempotencia`; any new source document must post through it rather than check-then-insert in the app.
+- Orders post stock on conclusion and reverse it on cancellation inside `change_order_status`; the order screen only triggers early posting through `post_order_stock`.
+- Stock screens and rules live in `src/modules/stock`, with quantities as decimal strings and BigInt math like order money; details are in `docs/estoque.md`.

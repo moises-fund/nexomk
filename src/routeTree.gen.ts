@@ -29,7 +29,6 @@ import { Route as AuthenticatedCadastrosFornecedoresRouteImport } from './routes
 import { Route as AuthenticatedCadastrosProdutosRouteImport } from './routes/_authenticated/cadastros.produtos'
 import { Route as AuthenticatedCadastrosUnidadesRouteImport } from './routes/_authenticated/cadastros.unidades'
 import { Route as AuthenticatedEstoqueAtualRouteImport } from './routes/_authenticated/estoque.atual'
-import { Route as AuthenticatedEstoqueInventarioRouteImport } from './routes/_authenticated/estoque.inventario'
 import { Route as AuthenticatedEstoqueMovimentacoesRouteImport } from './routes/_authenticated/estoque.movimentacoes'
 import { Route as AuthenticatedEstoqueTransferenciasRouteImport } from './routes/_authenticated/estoque.transferencias'
 import { Route as AuthenticatedFinanceiroBaixaDocumentosRouteImport } from './routes/_authenticated/financeiro.baixa-documentos'
@@ -42,6 +41,9 @@ import { Route as AuthenticatedRelatoriosEstoqueRouteImport } from './routes/_au
 import { Route as AuthenticatedRelatoriosFinanceiroRouteImport } from './routes/_authenticated/relatorios.financeiro'
 import { Route as AuthenticatedRelatoriosFluxoCaixaRouteImport } from './routes/_authenticated/relatorios.fluxo-caixa'
 import { Route as AuthenticatedRelatoriosVendasRouteImport } from './routes/_authenticated/relatorios.vendas'
+import { Route as AuthenticatedEstoqueInventarioIndexRouteImport } from './routes/_authenticated/estoque.inventario.index'
+import { Route as AuthenticatedEstoqueInventarioIdRouteImport } from './routes/_authenticated/estoque.inventario.$id'
+import { Route as AuthenticatedEstoqueKardexIdRouteImport } from './routes/_authenticated/estoque.kardex.$id'
 import { Route as AuthenticatedPedidosEntradaIndexRouteImport } from './routes/_authenticated/pedidos.entrada.index'
 import { Route as AuthenticatedPedidosEntradaIdRouteImport } from './routes/_authenticated/pedidos.entrada.$id'
 import { Route as AuthenticatedPedidosSaidaIndexRouteImport } from './routes/_authenticated/pedidos.saida.index'
@@ -159,12 +161,6 @@ const AuthenticatedEstoqueAtualRoute =
     path: '/estoque/atual',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedEstoqueInventarioRoute =
-  AuthenticatedEstoqueInventarioRouteImport.update({
-    id: '/estoque/inventario',
-    path: '/estoque/inventario',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedEstoqueMovimentacoesRoute =
   AuthenticatedEstoqueMovimentacoesRouteImport.update({
     id: '/estoque/movimentacoes',
@@ -237,6 +233,24 @@ const AuthenticatedRelatoriosVendasRoute =
     path: '/relatorios/vendas',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedEstoqueInventarioIndexRoute =
+  AuthenticatedEstoqueInventarioIndexRouteImport.update({
+    id: '/estoque/inventario/',
+    path: '/estoque/inventario/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedEstoqueInventarioIdRoute =
+  AuthenticatedEstoqueInventarioIdRouteImport.update({
+    id: '/estoque/inventario/$id',
+    path: '/estoque/inventario/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedEstoqueKardexIdRoute =
+  AuthenticatedEstoqueKardexIdRouteImport.update({
+    id: '/estoque/kardex/$id',
+    path: '/estoque/kardex/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPedidosEntradaIndexRoute =
   AuthenticatedPedidosEntradaIndexRouteImport.update({
     id: '/pedidos/entrada/',
@@ -282,7 +296,6 @@ export interface FileRoutesByFullPath {
   '/cadastros/produtos': typeof AuthenticatedCadastrosProdutosRoute
   '/cadastros/unidades': typeof AuthenticatedCadastrosUnidadesRoute
   '/estoque/atual': typeof AuthenticatedEstoqueAtualRoute
-  '/estoque/inventario': typeof AuthenticatedEstoqueInventarioRoute
   '/estoque/movimentacoes': typeof AuthenticatedEstoqueMovimentacoesRoute
   '/estoque/transferencias': typeof AuthenticatedEstoqueTransferenciasRoute
   '/financeiro/baixa-documentos': typeof AuthenticatedFinanceiroBaixaDocumentosRoute
@@ -295,8 +308,11 @@ export interface FileRoutesByFullPath {
   '/relatorios/financeiro': typeof AuthenticatedRelatoriosFinanceiroRoute
   '/relatorios/fluxo-caixa': typeof AuthenticatedRelatoriosFluxoCaixaRoute
   '/relatorios/vendas': typeof AuthenticatedRelatoriosVendasRoute
+  '/estoque/inventario/$id': typeof AuthenticatedEstoqueInventarioIdRoute
+  '/estoque/kardex/$id': typeof AuthenticatedEstoqueKardexIdRoute
   '/pedidos/entrada/$id': typeof AuthenticatedPedidosEntradaIdRoute
   '/pedidos/saida/$id': typeof AuthenticatedPedidosSaidaIdRoute
+  '/estoque/inventario/': typeof AuthenticatedEstoqueInventarioIndexRoute
   '/pedidos/entrada/': typeof AuthenticatedPedidosEntradaIndexRoute
   '/pedidos/saida/': typeof AuthenticatedPedidosSaidaIndexRoute
 }
@@ -320,7 +336,6 @@ export interface FileRoutesByTo {
   '/cadastros/produtos': typeof AuthenticatedCadastrosProdutosRoute
   '/cadastros/unidades': typeof AuthenticatedCadastrosUnidadesRoute
   '/estoque/atual': typeof AuthenticatedEstoqueAtualRoute
-  '/estoque/inventario': typeof AuthenticatedEstoqueInventarioRoute
   '/estoque/movimentacoes': typeof AuthenticatedEstoqueMovimentacoesRoute
   '/estoque/transferencias': typeof AuthenticatedEstoqueTransferenciasRoute
   '/financeiro/baixa-documentos': typeof AuthenticatedFinanceiroBaixaDocumentosRoute
@@ -333,8 +348,11 @@ export interface FileRoutesByTo {
   '/relatorios/financeiro': typeof AuthenticatedRelatoriosFinanceiroRoute
   '/relatorios/fluxo-caixa': typeof AuthenticatedRelatoriosFluxoCaixaRoute
   '/relatorios/vendas': typeof AuthenticatedRelatoriosVendasRoute
+  '/estoque/inventario/$id': typeof AuthenticatedEstoqueInventarioIdRoute
+  '/estoque/kardex/$id': typeof AuthenticatedEstoqueKardexIdRoute
   '/pedidos/entrada/$id': typeof AuthenticatedPedidosEntradaIdRoute
   '/pedidos/saida/$id': typeof AuthenticatedPedidosSaidaIdRoute
+  '/estoque/inventario': typeof AuthenticatedEstoqueInventarioIndexRoute
   '/pedidos/entrada': typeof AuthenticatedPedidosEntradaIndexRoute
   '/pedidos/saida': typeof AuthenticatedPedidosSaidaIndexRoute
 }
@@ -360,7 +378,6 @@ export interface FileRoutesById {
   '/_authenticated/cadastros/produtos': typeof AuthenticatedCadastrosProdutosRoute
   '/_authenticated/cadastros/unidades': typeof AuthenticatedCadastrosUnidadesRoute
   '/_authenticated/estoque/atual': typeof AuthenticatedEstoqueAtualRoute
-  '/_authenticated/estoque/inventario': typeof AuthenticatedEstoqueInventarioRoute
   '/_authenticated/estoque/movimentacoes': typeof AuthenticatedEstoqueMovimentacoesRoute
   '/_authenticated/estoque/transferencias': typeof AuthenticatedEstoqueTransferenciasRoute
   '/_authenticated/financeiro/baixa-documentos': typeof AuthenticatedFinanceiroBaixaDocumentosRoute
@@ -373,8 +390,11 @@ export interface FileRoutesById {
   '/_authenticated/relatorios/financeiro': typeof AuthenticatedRelatoriosFinanceiroRoute
   '/_authenticated/relatorios/fluxo-caixa': typeof AuthenticatedRelatoriosFluxoCaixaRoute
   '/_authenticated/relatorios/vendas': typeof AuthenticatedRelatoriosVendasRoute
+  '/_authenticated/estoque/inventario/$id': typeof AuthenticatedEstoqueInventarioIdRoute
+  '/_authenticated/estoque/kardex/$id': typeof AuthenticatedEstoqueKardexIdRoute
   '/_authenticated/pedidos/entrada/$id': typeof AuthenticatedPedidosEntradaIdRoute
   '/_authenticated/pedidos/saida/$id': typeof AuthenticatedPedidosSaidaIdRoute
+  '/_authenticated/estoque/inventario/': typeof AuthenticatedEstoqueInventarioIndexRoute
   '/_authenticated/pedidos/entrada/': typeof AuthenticatedPedidosEntradaIndexRoute
   '/_authenticated/pedidos/saida/': typeof AuthenticatedPedidosSaidaIndexRoute
 }
@@ -400,7 +420,6 @@ export interface FileRouteTypes {
     | '/cadastros/produtos'
     | '/cadastros/unidades'
     | '/estoque/atual'
-    | '/estoque/inventario'
     | '/estoque/movimentacoes'
     | '/estoque/transferencias'
     | '/financeiro/baixa-documentos'
@@ -413,8 +432,11 @@ export interface FileRouteTypes {
     | '/relatorios/financeiro'
     | '/relatorios/fluxo-caixa'
     | '/relatorios/vendas'
+    | '/estoque/inventario/$id'
+    | '/estoque/kardex/$id'
     | '/pedidos/entrada/$id'
     | '/pedidos/saida/$id'
+    | '/estoque/inventario/'
     | '/pedidos/entrada/'
     | '/pedidos/saida/'
   fileRoutesByTo: FileRoutesByTo
@@ -438,7 +460,6 @@ export interface FileRouteTypes {
     | '/cadastros/produtos'
     | '/cadastros/unidades'
     | '/estoque/atual'
-    | '/estoque/inventario'
     | '/estoque/movimentacoes'
     | '/estoque/transferencias'
     | '/financeiro/baixa-documentos'
@@ -451,8 +472,11 @@ export interface FileRouteTypes {
     | '/relatorios/financeiro'
     | '/relatorios/fluxo-caixa'
     | '/relatorios/vendas'
+    | '/estoque/inventario/$id'
+    | '/estoque/kardex/$id'
     | '/pedidos/entrada/$id'
     | '/pedidos/saida/$id'
+    | '/estoque/inventario'
     | '/pedidos/entrada'
     | '/pedidos/saida'
   id:
@@ -477,7 +501,6 @@ export interface FileRouteTypes {
     | '/_authenticated/cadastros/produtos'
     | '/_authenticated/cadastros/unidades'
     | '/_authenticated/estoque/atual'
-    | '/_authenticated/estoque/inventario'
     | '/_authenticated/estoque/movimentacoes'
     | '/_authenticated/estoque/transferencias'
     | '/_authenticated/financeiro/baixa-documentos'
@@ -490,8 +513,11 @@ export interface FileRouteTypes {
     | '/_authenticated/relatorios/financeiro'
     | '/_authenticated/relatorios/fluxo-caixa'
     | '/_authenticated/relatorios/vendas'
+    | '/_authenticated/estoque/inventario/$id'
+    | '/_authenticated/estoque/kardex/$id'
     | '/_authenticated/pedidos/entrada/$id'
     | '/_authenticated/pedidos/saida/$id'
+    | '/_authenticated/estoque/inventario/'
     | '/_authenticated/pedidos/entrada/'
     | '/_authenticated/pedidos/saida/'
   fileRoutesById: FileRoutesById
@@ -645,13 +671,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEstoqueAtualRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/estoque/inventario': {
-      id: '/_authenticated/estoque/inventario'
-      path: '/estoque/inventario'
-      fullPath: '/estoque/inventario'
-      preLoaderRoute: typeof AuthenticatedEstoqueInventarioRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/estoque/movimentacoes': {
       id: '/_authenticated/estoque/movimentacoes'
       path: '/estoque/movimentacoes'
@@ -736,6 +755,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRelatoriosVendasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/estoque/inventario/': {
+      id: '/_authenticated/estoque/inventario/'
+      path: '/estoque/inventario'
+      fullPath: '/estoque/inventario/'
+      preLoaderRoute: typeof AuthenticatedEstoqueInventarioIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/estoque/inventario/$id': {
+      id: '/_authenticated/estoque/inventario/$id'
+      path: '/estoque/inventario/$id'
+      fullPath: '/estoque/inventario/$id'
+      preLoaderRoute: typeof AuthenticatedEstoqueInventarioIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/estoque/kardex/$id': {
+      id: '/_authenticated/estoque/kardex/$id'
+      path: '/estoque/kardex/$id'
+      fullPath: '/estoque/kardex/$id'
+      preLoaderRoute: typeof AuthenticatedEstoqueKardexIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/pedidos/entrada/': {
       id: '/_authenticated/pedidos/entrada/'
       path: '/pedidos/entrada'
@@ -784,7 +824,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCadastrosProdutosRoute: typeof AuthenticatedCadastrosProdutosRoute
   AuthenticatedCadastrosUnidadesRoute: typeof AuthenticatedCadastrosUnidadesRoute
   AuthenticatedEstoqueAtualRoute: typeof AuthenticatedEstoqueAtualRoute
-  AuthenticatedEstoqueInventarioRoute: typeof AuthenticatedEstoqueInventarioRoute
   AuthenticatedEstoqueMovimentacoesRoute: typeof AuthenticatedEstoqueMovimentacoesRoute
   AuthenticatedEstoqueTransferenciasRoute: typeof AuthenticatedEstoqueTransferenciasRoute
   AuthenticatedFinanceiroBaixaDocumentosRoute: typeof AuthenticatedFinanceiroBaixaDocumentosRoute
@@ -797,8 +836,11 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedRelatoriosFinanceiroRoute: typeof AuthenticatedRelatoriosFinanceiroRoute
   AuthenticatedRelatoriosFluxoCaixaRoute: typeof AuthenticatedRelatoriosFluxoCaixaRoute
   AuthenticatedRelatoriosVendasRoute: typeof AuthenticatedRelatoriosVendasRoute
+  AuthenticatedEstoqueInventarioIdRoute: typeof AuthenticatedEstoqueInventarioIdRoute
+  AuthenticatedEstoqueKardexIdRoute: typeof AuthenticatedEstoqueKardexIdRoute
   AuthenticatedPedidosEntradaIdRoute: typeof AuthenticatedPedidosEntradaIdRoute
   AuthenticatedPedidosSaidaIdRoute: typeof AuthenticatedPedidosSaidaIdRoute
+  AuthenticatedEstoqueInventarioIndexRoute: typeof AuthenticatedEstoqueInventarioIndexRoute
   AuthenticatedPedidosEntradaIndexRoute: typeof AuthenticatedPedidosEntradaIndexRoute
   AuthenticatedPedidosSaidaIndexRoute: typeof AuthenticatedPedidosSaidaIndexRoute
 }
@@ -827,7 +869,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCadastrosProdutosRoute: AuthenticatedCadastrosProdutosRoute,
   AuthenticatedCadastrosUnidadesRoute: AuthenticatedCadastrosUnidadesRoute,
   AuthenticatedEstoqueAtualRoute: AuthenticatedEstoqueAtualRoute,
-  AuthenticatedEstoqueInventarioRoute: AuthenticatedEstoqueInventarioRoute,
   AuthenticatedEstoqueMovimentacoesRoute:
     AuthenticatedEstoqueMovimentacoesRoute,
   AuthenticatedEstoqueTransferenciasRoute:
@@ -849,8 +890,12 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedRelatoriosFluxoCaixaRoute:
     AuthenticatedRelatoriosFluxoCaixaRoute,
   AuthenticatedRelatoriosVendasRoute: AuthenticatedRelatoriosVendasRoute,
+  AuthenticatedEstoqueInventarioIdRoute: AuthenticatedEstoqueInventarioIdRoute,
+  AuthenticatedEstoqueKardexIdRoute: AuthenticatedEstoqueKardexIdRoute,
   AuthenticatedPedidosEntradaIdRoute: AuthenticatedPedidosEntradaIdRoute,
   AuthenticatedPedidosSaidaIdRoute: AuthenticatedPedidosSaidaIdRoute,
+  AuthenticatedEstoqueInventarioIndexRoute:
+    AuthenticatedEstoqueInventarioIndexRoute,
   AuthenticatedPedidosEntradaIndexRoute: AuthenticatedPedidosEntradaIndexRoute,
   AuthenticatedPedidosSaidaIndexRoute: AuthenticatedPedidosSaidaIndexRoute,
 }

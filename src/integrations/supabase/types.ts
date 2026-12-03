@@ -301,6 +301,667 @@ export type Database = {
         }
         Relationships: []
       }
+      estoque_configuracoes: {
+        Row: {
+          created_at: string
+          empresa_id: string
+          permitir_estoque_negativo: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          empresa_id: string
+          permitir_estoque_negativo?: boolean
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          empresa_id?: string
+          permitir_estoque_negativo?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "estoque_configuracoes_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: true
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      estoque_documentos: {
+        Row: {
+          chave_idempotencia: string | null
+          created_at: string
+          data_movimento: string
+          documento: string
+          empresa_id: string
+          estornado_em: string | null
+          estornado_por: string | null
+          estorno_de: string | null
+          id: string
+          motivo: string
+          numero: number
+          observacao: string
+          origem: string
+          origem_id: string | null
+          quantidade_itens: number
+          tipo: string
+          user_id: string | null
+          usuario_nome: string
+        }
+        ComputedFields: never
+        Insert: {
+          chave_idempotencia?: string | null
+          created_at?: string
+          data_movimento?: string
+          documento?: string
+          empresa_id: string
+          estornado_em?: string | null
+          estornado_por?: string | null
+          estorno_de?: string | null
+          id?: string
+          motivo?: string
+          numero: number
+          observacao?: string
+          origem: string
+          origem_id?: string | null
+          quantidade_itens?: number
+          tipo: string
+          user_id?: string | null
+          usuario_nome?: string
+        }
+        Update: {
+          chave_idempotencia?: string | null
+          created_at?: string
+          data_movimento?: string
+          documento?: string
+          empresa_id?: string
+          estornado_em?: string | null
+          estornado_por?: string | null
+          estorno_de?: string | null
+          id?: string
+          motivo?: string
+          numero?: number
+          observacao?: string
+          origem?: string
+          origem_id?: string | null
+          quantidade_itens?: number
+          tipo?: string
+          user_id?: string | null
+          usuario_nome?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "estoque_documentos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_documentos_estornado_por_fk"
+            columns: ["estornado_por", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_documentos"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "estoque_documentos_estorno_de_fk"
+            columns: ["estorno_de", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_documentos"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      estoque_inventario_itens: {
+        Row: {
+          contado_em: string | null
+          contado_por: string | null
+          created_at: string
+          diferenca: number | null
+          empresa_id: string
+          id: string
+          inventario_id: string
+          produto_codigo: string
+          produto_descricao: string
+          produto_id: string
+          quantidade_contada: number | null
+          quantidade_sistema: number
+          unidade: string
+        }
+        ComputedFields: never
+        Insert: {
+          contado_em?: string | null
+          contado_por?: string | null
+          created_at?: string
+          diferenca?: number | null
+          empresa_id: string
+          id?: string
+          inventario_id: string
+          produto_codigo?: string
+          produto_descricao?: string
+          produto_id: string
+          quantidade_contada?: number | null
+          quantidade_sistema?: number
+          unidade?: string
+        }
+        Update: {
+          contado_em?: string | null
+          contado_por?: string | null
+          created_at?: string
+          diferenca?: number | null
+          empresa_id?: string
+          id?: string
+          inventario_id?: string
+          produto_codigo?: string
+          produto_descricao?: string
+          produto_id?: string
+          quantidade_contada?: number | null
+          quantidade_sistema?: number
+          unidade?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "estoque_inventario_itens_inventario_fk"
+            columns: ["inventario_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_inventarios"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "estoque_inventario_itens_produto_fk"
+            columns: ["produto_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      estoque_inventarios: {
+        Row: {
+          aprovado_em: string | null
+          aprovado_por: string | null
+          aprovado_por_nome: string
+          cancelado_em: string | null
+          cancelado_por: string | null
+          cancelado_por_nome: string
+          created_at: string
+          documento_id: string | null
+          empresa_id: string
+          id: string
+          iniciado_em: string
+          iniciado_por: string | null
+          iniciado_por_nome: string
+          local_id: string
+          local_nome: string
+          numero: number
+          observacao: string
+          quantidade_itens: number
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          aprovado_em?: string | null
+          aprovado_por?: string | null
+          aprovado_por_nome?: string
+          cancelado_em?: string | null
+          cancelado_por?: string | null
+          cancelado_por_nome?: string
+          created_at?: string
+          documento_id?: string | null
+          empresa_id: string
+          id?: string
+          iniciado_em?: string
+          iniciado_por?: string | null
+          iniciado_por_nome?: string
+          local_id: string
+          local_nome?: string
+          numero: number
+          observacao?: string
+          quantidade_itens?: number
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          aprovado_em?: string | null
+          aprovado_por?: string | null
+          aprovado_por_nome?: string
+          cancelado_em?: string | null
+          cancelado_por?: string | null
+          cancelado_por_nome?: string
+          created_at?: string
+          documento_id?: string | null
+          empresa_id?: string
+          id?: string
+          iniciado_em?: string
+          iniciado_por?: string | null
+          iniciado_por_nome?: string
+          local_id?: string
+          local_nome?: string
+          numero?: number
+          observacao?: string
+          quantidade_itens?: number
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "estoque_inventarios_documento_fk"
+            columns: ["documento_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_documentos"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "estoque_inventarios_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_inventarios_local_fk"
+            columns: ["local_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_locais"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      estoque_locais: {
+        Row: {
+          created_at: string
+          descricao: string
+          empresa_id: string
+          id: string
+          nome: string
+          padrao: boolean
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          descricao?: string
+          empresa_id: string
+          id?: string
+          nome: string
+          padrao?: boolean
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          descricao?: string
+          empresa_id?: string
+          id?: string
+          nome?: string
+          padrao?: boolean
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "estoque_locais_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      estoque_movimentacoes: {
+        Row: {
+          created_at: string
+          custo_medio: number
+          custo_unitario: number
+          data_movimento: string
+          documento: string
+          documento_id: string
+          documento_numero: number
+          empresa_id: string
+          id: string
+          local_id: string
+          local_nome: string
+          ordem: number
+          origem: string
+          pedido_item_id: string | null
+          produto_codigo: string
+          produto_descricao: string
+          produto_id: string
+          quantidade: number
+          saldo_local: number
+          saldo_produto: number
+          sentido: number
+          sequencia: number
+          tipo: string
+          unidade: string
+          user_id: string | null
+          usuario_nome: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          custo_medio?: number
+          custo_unitario?: number
+          data_movimento: string
+          documento?: string
+          documento_id: string
+          documento_numero: number
+          empresa_id: string
+          id?: string
+          local_id: string
+          local_nome?: string
+          ordem?: never
+          origem: string
+          pedido_item_id?: string | null
+          produto_codigo?: string
+          produto_descricao?: string
+          produto_id: string
+          quantidade: number
+          saldo_local: number
+          saldo_produto: number
+          sentido: number
+          sequencia: number
+          tipo: string
+          unidade?: string
+          user_id?: string | null
+          usuario_nome?: string
+        }
+        Update: {
+          created_at?: string
+          custo_medio?: number
+          custo_unitario?: number
+          data_movimento?: string
+          documento?: string
+          documento_id?: string
+          documento_numero?: number
+          empresa_id?: string
+          id?: string
+          local_id?: string
+          local_nome?: string
+          ordem?: never
+          origem?: string
+          pedido_item_id?: string | null
+          produto_codigo?: string
+          produto_descricao?: string
+          produto_id?: string
+          quantidade?: number
+          saldo_local?: number
+          saldo_produto?: number
+          sentido?: number
+          sequencia?: number
+          tipo?: string
+          unidade?: string
+          user_id?: string | null
+          usuario_nome?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "estoque_movimentacoes_documento_fk"
+            columns: ["documento_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_documentos"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "estoque_movimentacoes_local_fk"
+            columns: ["local_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_locais"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "estoque_movimentacoes_pedido_item_id_fkey"
+            columns: ["pedido_item_id"]
+            isOneToOne: false
+            referencedRelation: "pedido_itens"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_movimentacoes_produto_fk"
+            columns: ["produto_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      estoque_produtos: {
+        Row: {
+          custo_medio: number
+          empresa_id: string
+          produto_id: string
+          quantidade: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          custo_medio?: number
+          empresa_id: string
+          produto_id: string
+          quantidade?: number
+          updated_at?: string
+        }
+        Update: {
+          custo_medio?: number
+          empresa_id?: string
+          produto_id?: string
+          quantidade?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "estoque_produtos_produto_fk"
+            columns: ["produto_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      estoque_saldos: {
+        Row: {
+          empresa_id: string
+          local_id: string
+          produto_id: string
+          quantidade: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          empresa_id: string
+          local_id: string
+          produto_id: string
+          quantidade?: number
+          updated_at?: string
+        }
+        Update: {
+          empresa_id?: string
+          local_id?: string
+          produto_id?: string
+          quantidade?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "estoque_saldos_local_fk"
+            columns: ["local_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_locais"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "estoque_saldos_produto_fk"
+            columns: ["produto_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      estoque_transferencia_itens: {
+        Row: {
+          created_at: string
+          empresa_id: string
+          id: string
+          produto_codigo: string
+          produto_descricao: string
+          produto_id: string
+          quantidade: number
+          sequencia: number
+          transferencia_id: string
+          unidade: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          empresa_id: string
+          id?: string
+          produto_codigo?: string
+          produto_descricao?: string
+          produto_id: string
+          quantidade: number
+          sequencia: number
+          transferencia_id: string
+          unidade?: string
+        }
+        Update: {
+          created_at?: string
+          empresa_id?: string
+          id?: string
+          produto_codigo?: string
+          produto_descricao?: string
+          produto_id?: string
+          quantidade?: number
+          sequencia?: number
+          transferencia_id?: string
+          unidade?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "estoque_transferencia_itens_produto_fk"
+            columns: ["produto_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "estoque_transferencia_itens_transferencia_fk"
+            columns: ["transferencia_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_transferencias"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      estoque_transferencias: {
+        Row: {
+          cancelado_em: string | null
+          cancelado_por: string | null
+          created_at: string
+          criado_por: string | null
+          criado_por_nome: string
+          data_transferencia: string
+          documento_id: string | null
+          efetivado_em: string | null
+          efetivado_por: string | null
+          efetivado_por_nome: string
+          empresa_id: string
+          id: string
+          local_destino_id: string
+          local_destino_nome: string
+          local_origem_id: string
+          local_origem_nome: string
+          numero: number
+          observacao: string
+          quantidade_itens: number
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cancelado_em?: string | null
+          cancelado_por?: string | null
+          created_at?: string
+          criado_por?: string | null
+          criado_por_nome?: string
+          data_transferencia?: string
+          documento_id?: string | null
+          efetivado_em?: string | null
+          efetivado_por?: string | null
+          efetivado_por_nome?: string
+          empresa_id: string
+          id?: string
+          local_destino_id: string
+          local_destino_nome?: string
+          local_origem_id: string
+          local_origem_nome?: string
+          numero: number
+          observacao?: string
+          quantidade_itens?: number
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          cancelado_em?: string | null
+          cancelado_por?: string | null
+          created_at?: string
+          criado_por?: string | null
+          criado_por_nome?: string
+          data_transferencia?: string
+          documento_id?: string | null
+          efetivado_em?: string | null
+          efetivado_por?: string | null
+          efetivado_por_nome?: string
+          empresa_id?: string
+          id?: string
+          local_destino_id?: string
+          local_destino_nome?: string
+          local_origem_id?: string
+          local_origem_nome?: string
+          numero?: number
+          observacao?: string
+          quantidade_itens?: number
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "estoque_transferencias_destino_fk"
+            columns: ["local_destino_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_locais"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "estoque_transferencias_documento_fk"
+            columns: ["documento_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_documentos"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "estoque_transferencias_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_transferencias_origem_fk"
+            columns: ["local_origem_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "estoque_locais"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
       formas_pagamento: {
         Row: {
           created_at: string
@@ -1045,6 +1706,18 @@ export type Database = {
         }
         Returns: string
       }
+      change_stock_transfer: {
+        Args: { _acao: string; _empresa: string; _id: string }
+        Returns: string
+      }
+      close_stock_inventory: {
+        Args: { _acao: string; _empresa: string; _id: string }
+        Returns: string
+      }
+      count_stock_inventory: {
+        Args: { _contagens: Json; _empresa: string; _id: string }
+        Returns: number
+      }
       create_company: {
         Args: { _cnpj: string; _nome_fantasia: string; _razao_social: string }
         Returns: string
@@ -1062,10 +1735,105 @@ export type Database = {
         Args: { _scale: number; _value: string }
         Returns: number
       }
+      order_stock_state: {
+        Args: { _empresa: string; _pedido: string }
+        Returns: Json
+      }
+      post_order_stock: {
+        Args: { _empresa: string; _pedido: string }
+        Returns: string
+      }
       save_order: {
         Args: { _dados: Json; _empresa: string; _id: string; _tipo: string }
         Returns: string
       }
+      save_stock_location: {
+        Args: { _dados: Json; _empresa: string; _id: string }
+        Returns: string
+      }
+      save_stock_transfer: {
+        Args: { _dados: Json; _empresa: string }
+        Returns: string
+      }
+      start_stock_inventory: {
+        Args: { _dados: Json; _empresa: string }
+        Returns: string
+      }
+      stock_audit: {
+        Args: {
+          _acao: string
+          _antes: Json
+          _depois: Json
+          _empresa: string
+          _id: string
+          _modulo: string
+          _tabela: string
+        }
+        Returns: undefined
+      }
+      stock_companies: { Args: Record<PropertyKey, never>; Returns: string[] }
+      stock_default_location: { Args: { _empresa: string }; Returns: string }
+      stock_inventory_detail: {
+        Args: { _empresa: string; _id: string }
+        Returns: Json
+      }
+      stock_lock: { Args: { _empresa: string }; Returns: undefined }
+      stock_manual: {
+        Args: { _dados: Json; _empresa: string }
+        Returns: string
+      }
+      stock_position: {
+        Args: {
+          _categoria: string
+          _empresa: string
+          _limit: number
+          _local: string
+          _offset: number
+          _q: string
+          _situacao: string
+        }
+        Returns: {
+          categoria: string
+          codigo: string
+          custo_medio: string
+          descricao: string
+          estoque_maximo: string
+          estoque_minimo: string
+          produto_id: string
+          quantidade: string
+          situacao: string
+          total: number
+          unidade: string
+        }[]
+      }
+      stock_post: {
+        Args: {
+          _chave: string
+          _documento: string
+          _empresa: string
+          _estorno_de: string
+          _linhas: Json
+          _motivo: string
+          _observacao: string
+          _origem: string
+          _origem_id: string
+          _tipo: string
+        }
+        Returns: string
+      }
+      stock_post_order: {
+        Args: { _empresa: string; _pedido: string }
+        Returns: string
+      }
+      stock_reverse: {
+        Args: { _documento: string; _empresa: string; _motivo: string }
+        Returns: string
+      }
+      stock_reverse_internal: {
+        Args: { _documento: string; _empresa: string; _motivo: string }
+        Returns: string
+      }
+      stock_user_name: { Args: Record<PropertyKey, never>; Returns: string }
     }
     Enums: {
       [_ in never]: never

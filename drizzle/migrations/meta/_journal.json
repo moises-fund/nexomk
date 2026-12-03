@@ -64,6 +64,13 @@
       "when": 1796256277288,
       "tag": "0008_restrict_order_table_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796266474300,
+      "tag": "0009_create_stock_module",
+      "breakpoints": true
     }
   ]
 }

@@ -4,16 +4,16 @@
 
 Pedidos de entrada (fornecedor) e de saída (cliente) com itens, totais automáticos, condição de pagamento, parcelas, fluxo de status, histórico e cancelamento com motivo. Empresa, permissões, cadastros e auditoria existentes foram reaproveitados; nada foi recriado.
 
-O pedido é um documento comercial. Nesta etapa ele **não** movimenta estoque, **não** gera contas a pagar/receber e **não** emite NF-e.
+O pedido é um documento comercial. Desde o módulo de Estoque ele movimenta o estoque ao ser concluído (ver `docs/estoque.md`); ele **não** gera contas a pagar/receber e **não** emite NF-e.
 
 ## Tabelas criadas
 
-| Tabela | Conteúdo |
-| --- | --- |
-| `pedidos` | Tipo (`entrada`/`saida`), número sequencial por empresa e tipo, cliente ou fornecedor, data, previsão de entrega, condição de pagamento, observações, status, quantidade de itens, valor total, desconto, acréscimo, valor líquido, responsáveis e datas de confirmação, conclusão e cancelamento, motivo e status anterior ao cancelamento |
-| `pedido_itens` | Sequência, produto, unidade, quantidade, preço unitário, desconto, acréscimo e subtotal |
-| `pedido_parcelas` | Número, vencimento, valor e forma de pagamento |
-| `pedido_historico` | Evento, status anterior e novo, motivo, resumo de valores, usuário e data/hora (somente inclusão) |
+| Tabela             | Conteúdo                                                                                                                                                                                                                                                                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pedidos`          | Tipo (`entrada`/`saida`), número sequencial por empresa e tipo, cliente ou fornecedor, data, previsão de entrega, condição de pagamento, observações, status, quantidade de itens, valor total, desconto, acréscimo, valor líquido, responsáveis e datas de confirmação, conclusão e cancelamento, motivo e status anterior ao cancelamento |
+| `pedido_itens`     | Sequência, produto, unidade, quantidade, preço unitário, desconto, acréscimo e subtotal                                                                                                                                                                                                                                                     |
+| `pedido_parcelas`  | Número, vencimento, valor e forma de pagamento                                                                                                                                                                                                                                                                                              |
+| `pedido_historico` | Evento, status anterior e novo, motivo, resumo de valores, usuário e data/hora (somente inclusão)                                                                                                                                                                                                                                           |
 
 Nome e documento do cliente/fornecedor, código e descrição do produto, unidade e nome da forma de pagamento são copiados para o pedido no momento da gravação. O documento permanece legível mesmo que o cadastro seja alterado depois.
 
@@ -52,13 +52,13 @@ Vínculos com cliente, fornecedor, produto, unidade e forma de pagamento usam `(
 
 Módulos `pedidos-entrada` e `pedidos-saida`, com as ações já existentes:
 
-| Ação | Permite |
-| --- | --- |
-| `visualizar` | Listar e abrir pedidos (RLS) |
-| `criar` | Criar rascunho |
-| `editar` | Editar rascunho |
-| `aprovar` | Confirmar, iniciar processamento e concluir |
-| `cancelar` | Cancelar |
+| Ação         | Permite                                     |
+| ------------ | ------------------------------------------- |
+| `visualizar` | Listar e abrir pedidos (RLS)                |
+| `criar`      | Criar rascunho                              |
+| `editar`     | Editar rascunho                             |
+| `aprovar`    | Confirmar, iniciar processamento e concluir |
+| `cancelar`   | Cancelar                                    |
 
 As permissões são conferidas no banco, por empresa ativa e vínculo ativo; os botões apenas espelham essas regras. A ação `excluir` não é usada: pedidos não são apagados.
 
@@ -75,7 +75,7 @@ Em `src/modules/orders`: `config.ts` (status, transições, permissões), `money
 
 ## Integração futura
 
-**Estoque.** A confirmação (ou a conclusão, conforme a política escolhida) é o ponto para gerar movimentações. O módulo deverá criar sua própria tabela de movimentos referenciando `pedido_itens (id, empresa_id)` — entrada soma, saída subtrai — dentro da mesma transação de `change_order_status`. O cancelamento deverá gerar movimentos de estorno, nunca apagar os originais. O saldo será sempre derivado dos movimentos.
+**Estoque.** Implementado: `change_order_status` lança o estoque na conclusão e estorna no cancelamento, uma única vez por pedido; os detalhes estão em `docs/estoque.md`.
 
 **Financeiro.** Cada linha de `pedido_parcelas` já contém vencimento, valor e forma de pagamento: pedido de entrada origina contas a pagar, pedido de saída origina contas a receber, uma por parcela, referenciando `pedido_parcelas (id, empresa_id)`. Como a soma das parcelas é garantida igual ao valor líquido, os títulos fecham com o pedido. A opção "gera movimento financeiro" da forma de pagamento poderá decidir a baixa automática. O cancelamento deverá cancelar/estornar os títulos em aberto.
 
@@ -90,4 +90,4 @@ Em `src/modules/orders`: `config.ts` (status, transições, permissões), `money
 
 ## Limites desta etapa
 
-Sem movimentação de estoque, contas a pagar/receber, NF-e ou dados fiscais. Sem cadastro reutilizável de condições de pagamento: a condição é um texto do pedido e as parcelas são geradas na própria tela. A unidade do item é a unidade do produto (múltiplas unidades permanecem como extensão futura). Não há impressão/PDF do pedido.
+Sem contas a pagar/receber, NF-e ou dados fiscais. Sem cadastro reutilizável de condições de pagamento: a condição é um texto do pedido e as parcelas são geradas na própria tela. A unidade do item é a unidade do produto (múltiplas unidades permanecem como extensão futura). Não há impressão/PDF do pedido.

@@ -16,3 +16,9 @@
 - [x] Criar pedidos de entrada e saída com itens, parcelas, histórico, status e cancelamento, com gravação transacional e auditoria.
 - [x] Implementar listagem com filtros e tela do pedido com ações por status e permissão.
 - [x] Verificar os fluxos, testar regras de valores, parcelas e transições e documentar a integração futura com estoque e financeiro.
+
+## Estoque
+
+- [x] Criar a base do estoque por movimentações: locais, documentos, saldos, custo médio, transferências, inventário e integração com pedidos.
+- [x] Implementar telas de estoque atual, kardex, movimentações, transferências e inventário, e o lançamento de estoque no pedido.
+- [x] Verificar os fluxos, testar regras e documentar tabelas, transações, RLS e idempotência.
