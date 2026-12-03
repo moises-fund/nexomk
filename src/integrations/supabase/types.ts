@@ -111,6 +111,58 @@ export type Database = {
           },
         ]
       }
+      categorias_financeiras: {
+        Row: {
+          categoria_pai_id: string | null
+          created_at: string
+          descricao: string
+          empresa_id: string
+          id: string
+          nome: string
+          status: string
+          tipo: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          categoria_pai_id?: string | null
+          created_at?: string
+          descricao?: string
+          empresa_id: string
+          id?: string
+          nome: string
+          status?: string
+          tipo: string
+          updated_at?: string
+        }
+        Update: {
+          categoria_pai_id?: string | null
+          created_at?: string
+          descricao?: string
+          empresa_id?: string
+          id?: string
+          nome?: string
+          status?: string
+          tipo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "categorias_financeiras_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "categorias_financeiras_pai_fk"
+            columns: ["categoria_pai_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "categorias_financeiras"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
       clientes: {
         Row: {
           bairro: string
@@ -962,6 +1014,564 @@ export type Database = {
           },
         ]
       }
+      financeiro_baixas: {
+        Row: {
+          chave_idempotencia: string
+          conta_bancaria_id: string
+          conta_nome: string
+          created_at: string
+          data_baixa: string
+          desconto: number
+          empresa_id: string
+          estornada_em: string | null
+          estornada_por: string | null
+          estornada_por_nome: string
+          forma_pagamento_id: string | null
+          forma_pagamento_nome: string
+          id: string
+          juros: number
+          motivo_estorno: string
+          multa: number
+          numero: number
+          observacao: string
+          parceiro_nome: string
+          parcela_id: string
+          parcela_numero: number
+          tipo: string
+          titulo_id: string
+          titulo_numero: number
+          user_id: string | null
+          usuario_nome: string
+          valor: number
+          valor_movimento: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          chave_idempotencia: string
+          conta_bancaria_id: string
+          conta_nome?: string
+          created_at?: string
+          data_baixa: string
+          desconto?: number
+          empresa_id: string
+          estornada_em?: string | null
+          estornada_por?: string | null
+          estornada_por_nome?: string
+          forma_pagamento_id?: string | null
+          forma_pagamento_nome?: string
+          id?: string
+          juros?: number
+          motivo_estorno?: string
+          multa?: number
+          numero: number
+          observacao?: string
+          parceiro_nome?: string
+          parcela_id: string
+          parcela_numero: number
+          tipo: string
+          titulo_id: string
+          titulo_numero: number
+          user_id?: string | null
+          usuario_nome?: string
+          valor: number
+          valor_movimento?: never
+        }
+        Update: {
+          chave_idempotencia?: string
+          conta_bancaria_id?: string
+          conta_nome?: string
+          created_at?: string
+          data_baixa?: string
+          desconto?: number
+          empresa_id?: string
+          estornada_em?: string | null
+          estornada_por?: string | null
+          estornada_por_nome?: string
+          forma_pagamento_id?: string | null
+          forma_pagamento_nome?: string
+          id?: string
+          juros?: number
+          motivo_estorno?: string
+          multa?: number
+          numero?: number
+          observacao?: string
+          parceiro_nome?: string
+          parcela_id?: string
+          parcela_numero?: number
+          tipo?: string
+          titulo_id?: string
+          titulo_numero?: number
+          user_id?: string | null
+          usuario_nome?: string
+          valor?: number
+          valor_movimento?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "financeiro_baixas_conta_fk"
+            columns: ["conta_bancaria_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "contas_bancarias"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "financeiro_baixas_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "financeiro_baixas_forma_fk"
+            columns: ["forma_pagamento_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "formas_pagamento"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "financeiro_baixas_parcela_fk"
+            columns: ["parcela_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "financeiro_parcelas"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "financeiro_baixas_titulo_fk"
+            columns: ["titulo_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "financeiro_titulos"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      financeiro_movimentos: {
+        Row: {
+          baixa_id: string | null
+          categoria_id: string | null
+          conta_bancaria_id: string
+          created_at: string
+          data_movimento: string
+          descricao: string
+          empresa_id: string
+          estorno_de: string | null
+          id: string
+          ordem: number
+          origem: string
+          sentido: number
+          transferencia_id: string | null
+          user_id: string | null
+          usuario_nome: string
+          valor: number
+        }
+        ComputedFields: never
+        Insert: {
+          baixa_id?: string | null
+          categoria_id?: string | null
+          conta_bancaria_id: string
+          created_at?: string
+          data_movimento: string
+          descricao?: string
+          empresa_id: string
+          estorno_de?: string | null
+          id?: string
+          ordem?: never
+          origem: string
+          sentido: number
+          transferencia_id?: string | null
+          user_id?: string | null
+          usuario_nome?: string
+          valor: number
+        }
+        Update: {
+          baixa_id?: string | null
+          categoria_id?: string | null
+          conta_bancaria_id?: string
+          created_at?: string
+          data_movimento?: string
+          descricao?: string
+          empresa_id?: string
+          estorno_de?: string | null
+          id?: string
+          ordem?: never
+          origem?: string
+          sentido?: number
+          transferencia_id?: string | null
+          user_id?: string | null
+          usuario_nome?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "financeiro_movimentos_baixa_fk"
+            columns: ["baixa_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "financeiro_baixas"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "financeiro_movimentos_categoria_fk"
+            columns: ["categoria_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "categorias_financeiras"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "financeiro_movimentos_conta_fk"
+            columns: ["conta_bancaria_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "contas_bancarias"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "financeiro_movimentos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "financeiro_movimentos_estorno_de_fkey"
+            columns: ["estorno_de"]
+            isOneToOne: false
+            referencedRelation: "financeiro_movimentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "financeiro_movimentos_transferencia_fk"
+            columns: ["transferencia_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "financeiro_transferencias"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      financeiro_parcelas: {
+        Row: {
+          created_at: string
+          desconto: number
+          empresa_id: string
+          forma_pagamento_id: string | null
+          forma_pagamento_nome: string
+          id: string
+          juros: number
+          multa: number
+          numero: number
+          pedido_parcela_id: string | null
+          saldo: number | null
+          status: string
+          tipo: string
+          titulo_id: string
+          updated_at: string
+          valor_atualizado: number | null
+          valor_baixado: number
+          valor_original: number
+          vencimento: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          desconto?: number
+          empresa_id: string
+          forma_pagamento_id?: string | null
+          forma_pagamento_nome?: string
+          id?: string
+          juros?: number
+          multa?: number
+          numero: number
+          pedido_parcela_id?: string | null
+          saldo?: never
+          status?: string
+          tipo: string
+          titulo_id: string
+          updated_at?: string
+          valor_atualizado?: never
+          valor_baixado?: number
+          valor_original: number
+          vencimento: string
+        }
+        Update: {
+          created_at?: string
+          desconto?: number
+          empresa_id?: string
+          forma_pagamento_id?: string | null
+          forma_pagamento_nome?: string
+          id?: string
+          juros?: number
+          multa?: number
+          numero?: number
+          pedido_parcela_id?: string | null
+          saldo?: never
+          status?: string
+          tipo?: string
+          titulo_id?: string
+          updated_at?: string
+          valor_atualizado?: never
+          valor_baixado?: number
+          valor_original?: number
+          vencimento?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "financeiro_parcelas_forma_fk"
+            columns: ["forma_pagamento_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "formas_pagamento"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "financeiro_parcelas_pedido_parcela_id_fkey"
+            columns: ["pedido_parcela_id"]
+            isOneToOne: false
+            referencedRelation: "pedido_parcelas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "financeiro_parcelas_titulo_fk"
+            columns: ["titulo_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "financeiro_titulos"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      financeiro_titulos: {
+        Row: {
+          atualizado_por: string | null
+          cancelado_em: string | null
+          cancelado_por: string | null
+          categoria_id: string | null
+          cliente_id: string | null
+          created_at: string
+          criado_por: string | null
+          criado_por_nome: string
+          data_emissao: string
+          desconto: number
+          descricao: string
+          documento: string
+          empresa_id: string
+          fornecedor_id: string | null
+          id: string
+          juros: number
+          motivo_cancelamento: string
+          multa: number
+          numero: number
+          observacoes: string
+          origem: string
+          origem_id: string | null
+          parceiro_documento: string
+          parceiro_nome: string
+          quantidade_parcelas: number
+          saldo: number | null
+          status: string
+          tipo: string
+          updated_at: string
+          valor_atualizado: number | null
+          valor_baixado: number
+          valor_original: number
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_por?: string | null
+          cancelado_em?: string | null
+          cancelado_por?: string | null
+          categoria_id?: string | null
+          cliente_id?: string | null
+          created_at?: string
+          criado_por?: string | null
+          criado_por_nome?: string
+          data_emissao: string
+          desconto?: number
+          descricao: string
+          documento?: string
+          empresa_id: string
+          fornecedor_id?: string | null
+          id?: string
+          juros?: number
+          motivo_cancelamento?: string
+          multa?: number
+          numero: number
+          observacoes?: string
+          origem?: string
+          origem_id?: string | null
+          parceiro_documento?: string
+          parceiro_nome?: string
+          quantidade_parcelas: number
+          saldo?: never
+          status?: string
+          tipo: string
+          updated_at?: string
+          valor_atualizado?: never
+          valor_baixado?: number
+          valor_original: number
+        }
+        Update: {
+          atualizado_por?: string | null
+          cancelado_em?: string | null
+          cancelado_por?: string | null
+          categoria_id?: string | null
+          cliente_id?: string | null
+          created_at?: string
+          criado_por?: string | null
+          criado_por_nome?: string
+          data_emissao?: string
+          desconto?: number
+          descricao?: string
+          documento?: string
+          empresa_id?: string
+          fornecedor_id?: string | null
+          id?: string
+          juros?: number
+          motivo_cancelamento?: string
+          multa?: number
+          numero?: number
+          observacoes?: string
+          origem?: string
+          origem_id?: string | null
+          parceiro_documento?: string
+          parceiro_nome?: string
+          quantidade_parcelas?: number
+          saldo?: never
+          status?: string
+          tipo?: string
+          updated_at?: string
+          valor_atualizado?: never
+          valor_baixado?: number
+          valor_original?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "financeiro_titulos_categoria_fk"
+            columns: ["categoria_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "categorias_financeiras"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "financeiro_titulos_cliente_fk"
+            columns: ["cliente_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "financeiro_titulos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "financeiro_titulos_fornecedor_fk"
+            columns: ["fornecedor_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "fornecedores"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "financeiro_titulos_pedido_fk"
+            columns: ["origem_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "pedidos"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      financeiro_transferencias: {
+        Row: {
+          categoria_id: string | null
+          chave_idempotencia: string
+          conta_destino_id: string
+          conta_destino_nome: string
+          conta_origem_id: string
+          conta_origem_nome: string
+          created_at: string
+          data_transferencia: string
+          descricao: string
+          empresa_id: string
+          estornada_em: string | null
+          estornada_por: string | null
+          estornada_por_nome: string
+          id: string
+          motivo_estorno: string
+          numero: number
+          user_id: string | null
+          usuario_nome: string
+          valor: number
+        }
+        ComputedFields: never
+        Insert: {
+          categoria_id?: string | null
+          chave_idempotencia: string
+          conta_destino_id: string
+          conta_destino_nome?: string
+          conta_origem_id: string
+          conta_origem_nome?: string
+          created_at?: string
+          data_transferencia: string
+          descricao?: string
+          empresa_id: string
+          estornada_em?: string | null
+          estornada_por?: string | null
+          estornada_por_nome?: string
+          id?: string
+          motivo_estorno?: string
+          numero: number
+          user_id?: string | null
+          usuario_nome?: string
+          valor: number
+        }
+        Update: {
+          categoria_id?: string | null
+          chave_idempotencia?: string
+          conta_destino_id?: string
+          conta_destino_nome?: string
+          conta_origem_id?: string
+          conta_origem_nome?: string
+          created_at?: string
+          data_transferencia?: string
+          descricao?: string
+          empresa_id?: string
+          estornada_em?: string | null
+          estornada_por?: string | null
+          estornada_por_nome?: string
+          id?: string
+          motivo_estorno?: string
+          numero?: number
+          user_id?: string | null
+          usuario_nome?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "financeiro_transferencias_categoria_fk"
+            columns: ["categoria_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "categorias_financeiras"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "financeiro_transferencias_destino_fk"
+            columns: ["conta_destino_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "contas_bancarias"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "financeiro_transferencias_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "financeiro_transferencias_origem_fk"
+            columns: ["conta_origem_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "contas_bancarias"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
       formas_pagamento: {
         Row: {
           created_at: string
@@ -1693,6 +2303,10 @@ export type Database = {
         Args: { _acao: string; _modulo: string }
         Returns: string[]
       }
+      cancel_finance_title: {
+        Args: { _empresa: string; _id: string; _motivo: string }
+        Returns: string
+      }
       catalog_document_valid: {
         Args: { kind: string; v: string }
         Returns: boolean
@@ -1722,6 +2336,128 @@ export type Database = {
         Args: { _cnpj: string; _nome_fantasia: string; _razao_social: string }
         Returns: string
       }
+      finance_accounts: {
+        Args: { _empresa: string }
+        Returns: {
+          banco: string
+          data_saldo_inicial: string
+          descricao: string
+          entradas: string
+          id: string
+          saidas: string
+          saldo: string
+          saldo_inicial: string
+          status: string
+          tipo: string
+        }[]
+      }
+      finance_cancel_title_internal: {
+        Args: { _empresa: string; _motivo: string; _titulo: string }
+        Returns: undefined
+      }
+      finance_cash_flow: {
+        Args: {
+          _ate: string
+          _categoria: string
+          _conta: string
+          _de: string
+          _empresa: string
+          _tipo: string
+          _visao: string
+        }
+        Returns: Json
+      }
+      finance_companies: { Args: Record<PropertyKey, never>; Returns: string[] }
+      finance_insert_installments: {
+        Args: {
+          _empresa: string
+          _parcelas: Json
+          _tipo: string
+          _titulo: string
+        }
+        Returns: number
+      }
+      finance_installments: {
+        Args: {
+          _ate: string
+          _categoria: string
+          _de: string
+          _empresa: string
+          _limit: number
+          _offset: number
+          _parceiro: string
+          _q: string
+          _situacao: string
+          _tipo: string
+        }
+        Returns: {
+          categoria: string
+          desconto: string
+          descricao: string
+          documento: string
+          juros: string
+          multa: string
+          origem: string
+          parceiro_nome: string
+          parcela_id: string
+          parcela_numero: number
+          quantidade_parcelas: number
+          saldo: string
+          situacao: string
+          soma_saldo: string
+          tipo: string
+          titulo_id: string
+          titulo_numero: number
+          total: number
+          valor_atualizado: string
+          valor_baixado: string
+          valor_original: string
+          vencimento: string
+        }[]
+      }
+      finance_lock: { Args: { _empresa: string }; Returns: undefined }
+      finance_money: { Args: { _value: string }; Returns: number }
+      finance_post_order: {
+        Args: { _empresa: string; _pedido: string }
+        Returns: string
+      }
+      finance_refresh_title: { Args: { _titulo: string }; Returns: undefined }
+      finance_require: {
+        Args: { _acao: string; _empresa: string; _modulo: string }
+        Returns: undefined
+      }
+      finance_reverse_settlement: {
+        Args: { _baixa: string; _empresa: string; _motivo: string }
+        Returns: string
+      }
+      finance_reverse_transfer: {
+        Args: { _empresa: string; _id: string; _motivo: string }
+        Returns: string
+      }
+      finance_settle: {
+        Args: { _dados: Json; _empresa: string; _parcela: string }
+        Returns: string
+      }
+      finance_statement: {
+        Args: {
+          _ate: string
+          _conta: string
+          _de: string
+          _empresa: string
+          _limit: number
+          _offset: number
+        }
+        Returns: Json
+      }
+      finance_title_detail: {
+        Args: { _empresa: string; _id: string }
+        Returns: Json
+      }
+      finance_today: { Args: Record<PropertyKey, never>; Returns: string }
+      finance_transfer: {
+        Args: { _dados: Json; _empresa: string }
+        Returns: string
+      }
       initialize_company: { Args: { _fields: Json }; Returns: string }
       my_companies: { Args: Record<PropertyKey, never>; Returns: string[] }
       my_permissions: {
@@ -1735,12 +2471,28 @@ export type Database = {
         Args: { _scale: number; _value: string }
         Returns: number
       }
+      order_finance_state: {
+        Args: { _empresa: string; _pedido: string }
+        Returns: Json
+      }
       order_stock_state: {
         Args: { _empresa: string; _pedido: string }
         Returns: Json
       }
+      post_order_finance: {
+        Args: { _empresa: string; _pedido: string }
+        Returns: string
+      }
       post_order_stock: {
         Args: { _empresa: string; _pedido: string }
+        Returns: string
+      }
+      save_finance_category: {
+        Args: { _dados: Json; _empresa: string; _id: string }
+        Returns: string
+      }
+      save_finance_title: {
+        Args: { _dados: Json; _empresa: string; _id: string; _tipo: string }
         Returns: string
       }
       save_order: {

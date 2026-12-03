@@ -71,6 +71,13 @@
       "when": 1796266474300,
       "tag": "0009_create_stock_module",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796305846724,
+      "tag": "0010_financeiro",
+      "breakpoints": true
     }
   ]
 }
