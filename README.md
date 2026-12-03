@@ -31,3 +31,7 @@ npm run dev
 ## Nexo MK — Cadastros
 
 Consulte [a documentação do módulo](docs/cadastros.md) para tabelas, relacionamentos, RLS, rotas, componentes, regras, verificações e limites desta etapa.
+
+## Nexo MK — Pedidos
+
+Consulte [a documentação do módulo](docs/pedidos.md) para tabelas, valores, fluxo de status, transações, permissões, auditoria, verificações e a integração futura com estoque e financeiro.

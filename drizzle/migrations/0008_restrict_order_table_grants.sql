@@ -1,0 +1,2 @@
+REVOKE ALL ON public.pedidos, public.pedido_itens, public.pedido_parcelas, public.pedido_historico FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON public.pedidos, public.pedido_itens, public.pedido_parcelas, public.pedido_historico TO authenticated;

@@ -37,13 +37,15 @@ import { Route as AuthenticatedFinanceiroContasBancariasRouteImport } from './ro
 import { Route as AuthenticatedFinanceiroContasPagarRouteImport } from './routes/_authenticated/financeiro.contas-pagar'
 import { Route as AuthenticatedFinanceiroContasReceberRouteImport } from './routes/_authenticated/financeiro.contas-receber'
 import { Route as AuthenticatedFinanceiroFluxoCaixaRouteImport } from './routes/_authenticated/financeiro.fluxo-caixa'
-import { Route as AuthenticatedPedidosEntradaRouteImport } from './routes/_authenticated/pedidos.entrada'
-import { Route as AuthenticatedPedidosSaidaRouteImport } from './routes/_authenticated/pedidos.saida'
 import { Route as AuthenticatedRelatoriosComprasRouteImport } from './routes/_authenticated/relatorios.compras'
 import { Route as AuthenticatedRelatoriosEstoqueRouteImport } from './routes/_authenticated/relatorios.estoque'
 import { Route as AuthenticatedRelatoriosFinanceiroRouteImport } from './routes/_authenticated/relatorios.financeiro'
 import { Route as AuthenticatedRelatoriosFluxoCaixaRouteImport } from './routes/_authenticated/relatorios.fluxo-caixa'
 import { Route as AuthenticatedRelatoriosVendasRouteImport } from './routes/_authenticated/relatorios.vendas'
+import { Route as AuthenticatedPedidosEntradaIndexRouteImport } from './routes/_authenticated/pedidos.entrada.index'
+import { Route as AuthenticatedPedidosEntradaIdRouteImport } from './routes/_authenticated/pedidos.entrada.$id'
+import { Route as AuthenticatedPedidosSaidaIndexRouteImport } from './routes/_authenticated/pedidos.saida.index'
+import { Route as AuthenticatedPedidosSaidaIdRouteImport } from './routes/_authenticated/pedidos.saida.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -205,18 +207,6 @@ const AuthenticatedFinanceiroFluxoCaixaRoute =
     path: '/financeiro/fluxo-caixa',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedPedidosEntradaRoute =
-  AuthenticatedPedidosEntradaRouteImport.update({
-    id: '/pedidos/entrada',
-    path: '/pedidos/entrada',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedPedidosSaidaRoute =
-  AuthenticatedPedidosSaidaRouteImport.update({
-    id: '/pedidos/saida',
-    path: '/pedidos/saida',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedRelatoriosComprasRoute =
   AuthenticatedRelatoriosComprasRouteImport.update({
     id: '/relatorios/compras',
@@ -245,6 +235,30 @@ const AuthenticatedRelatoriosVendasRoute =
   AuthenticatedRelatoriosVendasRouteImport.update({
     id: '/relatorios/vendas',
     path: '/relatorios/vendas',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPedidosEntradaIndexRoute =
+  AuthenticatedPedidosEntradaIndexRouteImport.update({
+    id: '/pedidos/entrada/',
+    path: '/pedidos/entrada/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPedidosEntradaIdRoute =
+  AuthenticatedPedidosEntradaIdRouteImport.update({
+    id: '/pedidos/entrada/$id',
+    path: '/pedidos/entrada/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPedidosSaidaIndexRoute =
+  AuthenticatedPedidosSaidaIndexRouteImport.update({
+    id: '/pedidos/saida/',
+    path: '/pedidos/saida/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPedidosSaidaIdRoute =
+  AuthenticatedPedidosSaidaIdRouteImport.update({
+    id: '/pedidos/saida/$id',
+    path: '/pedidos/saida/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 
@@ -276,13 +290,15 @@ export interface FileRoutesByFullPath {
   '/financeiro/contas-pagar': typeof AuthenticatedFinanceiroContasPagarRoute
   '/financeiro/contas-receber': typeof AuthenticatedFinanceiroContasReceberRoute
   '/financeiro/fluxo-caixa': typeof AuthenticatedFinanceiroFluxoCaixaRoute
-  '/pedidos/entrada': typeof AuthenticatedPedidosEntradaRoute
-  '/pedidos/saida': typeof AuthenticatedPedidosSaidaRoute
   '/relatorios/compras': typeof AuthenticatedRelatoriosComprasRoute
   '/relatorios/estoque': typeof AuthenticatedRelatoriosEstoqueRoute
   '/relatorios/financeiro': typeof AuthenticatedRelatoriosFinanceiroRoute
   '/relatorios/fluxo-caixa': typeof AuthenticatedRelatoriosFluxoCaixaRoute
   '/relatorios/vendas': typeof AuthenticatedRelatoriosVendasRoute
+  '/pedidos/entrada/$id': typeof AuthenticatedPedidosEntradaIdRoute
+  '/pedidos/saida/$id': typeof AuthenticatedPedidosSaidaIdRoute
+  '/pedidos/entrada/': typeof AuthenticatedPedidosEntradaIndexRoute
+  '/pedidos/saida/': typeof AuthenticatedPedidosSaidaIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -312,13 +328,15 @@ export interface FileRoutesByTo {
   '/financeiro/contas-pagar': typeof AuthenticatedFinanceiroContasPagarRoute
   '/financeiro/contas-receber': typeof AuthenticatedFinanceiroContasReceberRoute
   '/financeiro/fluxo-caixa': typeof AuthenticatedFinanceiroFluxoCaixaRoute
-  '/pedidos/entrada': typeof AuthenticatedPedidosEntradaRoute
-  '/pedidos/saida': typeof AuthenticatedPedidosSaidaRoute
   '/relatorios/compras': typeof AuthenticatedRelatoriosComprasRoute
   '/relatorios/estoque': typeof AuthenticatedRelatoriosEstoqueRoute
   '/relatorios/financeiro': typeof AuthenticatedRelatoriosFinanceiroRoute
   '/relatorios/fluxo-caixa': typeof AuthenticatedRelatoriosFluxoCaixaRoute
   '/relatorios/vendas': typeof AuthenticatedRelatoriosVendasRoute
+  '/pedidos/entrada/$id': typeof AuthenticatedPedidosEntradaIdRoute
+  '/pedidos/saida/$id': typeof AuthenticatedPedidosSaidaIdRoute
+  '/pedidos/entrada': typeof AuthenticatedPedidosEntradaIndexRoute
+  '/pedidos/saida': typeof AuthenticatedPedidosSaidaIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -350,13 +368,15 @@ export interface FileRoutesById {
   '/_authenticated/financeiro/contas-pagar': typeof AuthenticatedFinanceiroContasPagarRoute
   '/_authenticated/financeiro/contas-receber': typeof AuthenticatedFinanceiroContasReceberRoute
   '/_authenticated/financeiro/fluxo-caixa': typeof AuthenticatedFinanceiroFluxoCaixaRoute
-  '/_authenticated/pedidos/entrada': typeof AuthenticatedPedidosEntradaRoute
-  '/_authenticated/pedidos/saida': typeof AuthenticatedPedidosSaidaRoute
   '/_authenticated/relatorios/compras': typeof AuthenticatedRelatoriosComprasRoute
   '/_authenticated/relatorios/estoque': typeof AuthenticatedRelatoriosEstoqueRoute
   '/_authenticated/relatorios/financeiro': typeof AuthenticatedRelatoriosFinanceiroRoute
   '/_authenticated/relatorios/fluxo-caixa': typeof AuthenticatedRelatoriosFluxoCaixaRoute
   '/_authenticated/relatorios/vendas': typeof AuthenticatedRelatoriosVendasRoute
+  '/_authenticated/pedidos/entrada/$id': typeof AuthenticatedPedidosEntradaIdRoute
+  '/_authenticated/pedidos/saida/$id': typeof AuthenticatedPedidosSaidaIdRoute
+  '/_authenticated/pedidos/entrada/': typeof AuthenticatedPedidosEntradaIndexRoute
+  '/_authenticated/pedidos/saida/': typeof AuthenticatedPedidosSaidaIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -388,13 +408,15 @@ export interface FileRouteTypes {
     | '/financeiro/contas-pagar'
     | '/financeiro/contas-receber'
     | '/financeiro/fluxo-caixa'
-    | '/pedidos/entrada'
-    | '/pedidos/saida'
     | '/relatorios/compras'
     | '/relatorios/estoque'
     | '/relatorios/financeiro'
     | '/relatorios/fluxo-caixa'
     | '/relatorios/vendas'
+    | '/pedidos/entrada/$id'
+    | '/pedidos/saida/$id'
+    | '/pedidos/entrada/'
+    | '/pedidos/saida/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -424,13 +446,15 @@ export interface FileRouteTypes {
     | '/financeiro/contas-pagar'
     | '/financeiro/contas-receber'
     | '/financeiro/fluxo-caixa'
-    | '/pedidos/entrada'
-    | '/pedidos/saida'
     | '/relatorios/compras'
     | '/relatorios/estoque'
     | '/relatorios/financeiro'
     | '/relatorios/fluxo-caixa'
     | '/relatorios/vendas'
+    | '/pedidos/entrada/$id'
+    | '/pedidos/saida/$id'
+    | '/pedidos/entrada'
+    | '/pedidos/saida'
   id:
     | '__root__'
     | '/'
@@ -461,13 +485,15 @@ export interface FileRouteTypes {
     | '/_authenticated/financeiro/contas-pagar'
     | '/_authenticated/financeiro/contas-receber'
     | '/_authenticated/financeiro/fluxo-caixa'
-    | '/_authenticated/pedidos/entrada'
-    | '/_authenticated/pedidos/saida'
     | '/_authenticated/relatorios/compras'
     | '/_authenticated/relatorios/estoque'
     | '/_authenticated/relatorios/financeiro'
     | '/_authenticated/relatorios/fluxo-caixa'
     | '/_authenticated/relatorios/vendas'
+    | '/_authenticated/pedidos/entrada/$id'
+    | '/_authenticated/pedidos/saida/$id'
+    | '/_authenticated/pedidos/entrada/'
+    | '/_authenticated/pedidos/saida/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -675,20 +701,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFinanceiroFluxoCaixaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/pedidos/entrada': {
-      id: '/_authenticated/pedidos/entrada'
-      path: '/pedidos/entrada'
-      fullPath: '/pedidos/entrada'
-      preLoaderRoute: typeof AuthenticatedPedidosEntradaRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/pedidos/saida': {
-      id: '/_authenticated/pedidos/saida'
-      path: '/pedidos/saida'
-      fullPath: '/pedidos/saida'
-      preLoaderRoute: typeof AuthenticatedPedidosSaidaRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/relatorios/compras': {
       id: '/_authenticated/relatorios/compras'
       path: '/relatorios/compras'
@@ -724,6 +736,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRelatoriosVendasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/pedidos/entrada/': {
+      id: '/_authenticated/pedidos/entrada/'
+      path: '/pedidos/entrada'
+      fullPath: '/pedidos/entrada/'
+      preLoaderRoute: typeof AuthenticatedPedidosEntradaIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/pedidos/entrada/$id': {
+      id: '/_authenticated/pedidos/entrada/$id'
+      path: '/pedidos/entrada/$id'
+      fullPath: '/pedidos/entrada/$id'
+      preLoaderRoute: typeof AuthenticatedPedidosEntradaIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/pedidos/saida/': {
+      id: '/_authenticated/pedidos/saida/'
+      path: '/pedidos/saida'
+      fullPath: '/pedidos/saida/'
+      preLoaderRoute: typeof AuthenticatedPedidosSaidaIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/pedidos/saida/$id': {
+      id: '/_authenticated/pedidos/saida/$id'
+      path: '/pedidos/saida/$id'
+      fullPath: '/pedidos/saida/$id'
+      preLoaderRoute: typeof AuthenticatedPedidosSaidaIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -752,13 +792,15 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedFinanceiroContasPagarRoute: typeof AuthenticatedFinanceiroContasPagarRoute
   AuthenticatedFinanceiroContasReceberRoute: typeof AuthenticatedFinanceiroContasReceberRoute
   AuthenticatedFinanceiroFluxoCaixaRoute: typeof AuthenticatedFinanceiroFluxoCaixaRoute
-  AuthenticatedPedidosEntradaRoute: typeof AuthenticatedPedidosEntradaRoute
-  AuthenticatedPedidosSaidaRoute: typeof AuthenticatedPedidosSaidaRoute
   AuthenticatedRelatoriosComprasRoute: typeof AuthenticatedRelatoriosComprasRoute
   AuthenticatedRelatoriosEstoqueRoute: typeof AuthenticatedRelatoriosEstoqueRoute
   AuthenticatedRelatoriosFinanceiroRoute: typeof AuthenticatedRelatoriosFinanceiroRoute
   AuthenticatedRelatoriosFluxoCaixaRoute: typeof AuthenticatedRelatoriosFluxoCaixaRoute
   AuthenticatedRelatoriosVendasRoute: typeof AuthenticatedRelatoriosVendasRoute
+  AuthenticatedPedidosEntradaIdRoute: typeof AuthenticatedPedidosEntradaIdRoute
+  AuthenticatedPedidosSaidaIdRoute: typeof AuthenticatedPedidosSaidaIdRoute
+  AuthenticatedPedidosEntradaIndexRoute: typeof AuthenticatedPedidosEntradaIndexRoute
+  AuthenticatedPedidosSaidaIndexRoute: typeof AuthenticatedPedidosSaidaIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -800,8 +842,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedFinanceiroContasReceberRoute,
   AuthenticatedFinanceiroFluxoCaixaRoute:
     AuthenticatedFinanceiroFluxoCaixaRoute,
-  AuthenticatedPedidosEntradaRoute: AuthenticatedPedidosEntradaRoute,
-  AuthenticatedPedidosSaidaRoute: AuthenticatedPedidosSaidaRoute,
   AuthenticatedRelatoriosComprasRoute: AuthenticatedRelatoriosComprasRoute,
   AuthenticatedRelatoriosEstoqueRoute: AuthenticatedRelatoriosEstoqueRoute,
   AuthenticatedRelatoriosFinanceiroRoute:
@@ -809,6 +849,10 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedRelatoriosFluxoCaixaRoute:
     AuthenticatedRelatoriosFluxoCaixaRoute,
   AuthenticatedRelatoriosVendasRoute: AuthenticatedRelatoriosVendasRoute,
+  AuthenticatedPedidosEntradaIdRoute: AuthenticatedPedidosEntradaIdRoute,
+  AuthenticatedPedidosSaidaIdRoute: AuthenticatedPedidosSaidaIdRoute,
+  AuthenticatedPedidosEntradaIndexRoute: AuthenticatedPedidosEntradaIndexRoute,
+  AuthenticatedPedidosSaidaIndexRoute: AuthenticatedPedidosSaidaIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

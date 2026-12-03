@@ -1,0 +1,931 @@
+import { useMemo, useRef, useState, type FormEvent } from "react";
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useNavigate } from "@tanstack/react-router";
+import {
+  ArrowLeft,
+  Ban,
+  Check,
+  LoaderCircle,
+  Plus,
+  Save,
+  Trash2,
+  WandSparkles,
+} from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { foundationOptions } from "@/modules/foundation/queries";
+import { can, type Permission } from "@/modules/foundation/navigation";
+import { CompanyPage } from "@/modules/foundation/company-page";
+import { AccessDenied } from "@/components/shared/states";
+import {
+  eventLabels,
+  intervalOptions,
+  isEditable,
+  orderMeta,
+  statusLabels,
+  transitionLabels,
+  transitionPermission,
+  transitions,
+  type OrderKind,
+  type OrderStatus,
+} from "./config";
+import {
+  addMonths,
+  buildInstallments,
+  dateText,
+  formatMoney,
+  inputText,
+  moneyText,
+  orderTotals,
+  quantityText,
+  todayIso,
+  type Interval,
+} from "./money";
+import { changeOrderStatus, saveOrder, type getOrder } from "./orders.functions";
+import { orderDetailOptions, paymentMethodOptions } from "./queries";
+import { saveOrderSchema, statusSchema } from "./validation";
+import { OrderPicker } from "./order-picker";
+import { OrderListLink } from "./order-links";
+type Detail = Awaited<ReturnType<typeof getOrder>>;
+type NextStatus = Exclude<OrderStatus, "rascunho">;
+type ItemDraft = {
+  key: string;
+  produto_id: string;
+  label: string;
+  unidade: string;
+  quantidade: string;
+  preco_unitario: string;
+  desconto: string;
+  acrescimo: string;
+};
+type ParcelDraft = { key: string; vencimento: string; valor: string; forma_pagamento_id: string };
+type Draft = {
+  parceiro_id: string;
+  parceiro_label: string;
+  data_pedido: string;
+  previsao_entrega: string;
+  condicao_pagamento: string;
+  observacoes: string;
+  desconto: string;
+  acrescimo: string;
+  itens: ItemDraft[];
+  parcelas: ParcelDraft[];
+};
+const emptyItem = (key: string): ItemDraft => ({
+  key,
+  produto_id: "",
+  label: "",
+  unidade: "",
+  quantidade: "1",
+  preco_unitario: "0,00",
+  desconto: "0,00",
+  acrescimo: "0,00",
+});
+function initialDraft(order: Detail | null): Draft {
+  if (!order)
+    return {
+      parceiro_id: "",
+      parceiro_label: "",
+      data_pedido: todayIso(),
+      previsao_entrega: "",
+      condicao_pagamento: "",
+      observacoes: "",
+      desconto: "0,00",
+      acrescimo: "0,00",
+      itens: [emptyItem("i0")],
+      parcelas: [],
+    };
+  return {
+    parceiro_id: order.parceiro_id,
+    parceiro_label: order.parceiro_nome,
+    data_pedido: order.data_pedido,
+    previsao_entrega: order.previsao_entrega ?? "",
+    condicao_pagamento: order.condicao_pagamento,
+    observacoes: order.observacoes,
+    desconto: inputText(order.desconto),
+    acrescimo: inputText(order.acrescimo),
+    itens: order.itens.map((item, index) => ({
+      key: `i${index}`,
+      produto_id: item.produto_id,
+      label: `${item.produto_codigo} — ${item.produto_descricao}`,
+      unidade: item.unidade,
+      quantidade: quantityText(item.quantidade),
+      preco_unitario: inputText(item.preco_unitario),
+      desconto: inputText(item.desconto),
+      acrescimo: inputText(item.acrescimo),
+    })),
+    parcelas: order.parcelas.map((parcel, index) => ({
+      key: `p${index}`,
+      vencimento: parcel.vencimento,
+      valor: inputText(parcel.valor),
+      forma_pagamento_id: parcel.forma_pagamento_id ?? "",
+    })),
+  };
+}
+export function OrderPage({ kind, id }: { kind: OrderKind; id: string }) {
+  const { data } = useSuspenseQuery(foundationOptions());
+  const module = orderMeta[kind].module;
+  if (!data.company) return <CompanyPage />;
+  if (!can(data.permissions, module)) return <AccessDenied />;
+  if (id === "novo")
+    return can(data.permissions, module, "criar") ? (
+      <OrderDocument
+        key="novo"
+        kind={kind}
+        companyId={data.company.id}
+        permissions={data.permissions}
+        order={null}
+      />
+    ) : (
+      <AccessDenied />
+    );
+  return (
+    <LoadedOrder kind={kind} id={id} companyId={data.company.id} permissions={data.permissions} />
+  );
+}
+function LoadedOrder({
+  kind,
+  id,
+  companyId,
+  permissions,
+}: {
+  kind: OrderKind;
+  id: string;
+  companyId: string;
+  permissions: readonly Permission[];
+}) {
+  const { data } = useSuspenseQuery(orderDetailOptions(companyId, kind, id));
+  return (
+    <OrderDocument
+      key={`${data.id}-${data.updated_at}`}
+      kind={kind}
+      companyId={companyId}
+      permissions={permissions}
+      order={data}
+    />
+  );
+}
+function OrderDocument({
+  kind,
+  companyId,
+  permissions,
+  order,
+}: {
+  kind: OrderKind;
+  companyId: string;
+  permissions: readonly Permission[];
+  order: Detail | null;
+}) {
+  const meta = orderMeta[kind];
+  const status: OrderStatus = order?.status ?? "rascunho";
+  const editable = order
+    ? isEditable(status) && can(permissions, meta.module, "editar")
+    : can(permissions, meta.module, "criar");
+  const initial = useMemo(() => initialDraft(order), [order]);
+  const [draft, setDraft] = useState(initial);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [pending, setPending] = useState<NextStatus | null>(null);
+  const [reason, setReason] = useState("");
+  const [generator, setGenerator] = useState({
+    count: "1",
+    firstDue: addMonths(initial.data_pedido, 1),
+    interval: "mensal" as Interval,
+    method: "",
+  });
+  const counter = useRef(1000);
+  const nextKey = (prefix: string) => `${prefix}${counter.current++}`;
+  const client = useQueryClient();
+  const navigate = useNavigate();
+  const methods = useQuery(paymentMethodOptions(companyId));
+  const totals = useMemo(() => orderTotals(draft), [draft]);
+  const dirty = JSON.stringify(draft) !== JSON.stringify(initial);
+  const refresh = () =>
+    Promise.all([
+      client.invalidateQueries({ queryKey: ["orders", companyId] }),
+      client.invalidateQueries({ queryKey: ["admin", companyId, "auditoria"] }),
+    ]);
+  const save = useServerFn(saveOrder);
+  const saving = useMutation({
+    mutationFn: save,
+    onSuccess: async (result) => {
+      await refresh();
+      toast.success(order ? "Pedido salvo com sucesso." : "Pedido criado como rascunho.");
+      if (!order)
+        await navigate(
+          kind === "entrada"
+            ? { to: "/pedidos/entrada/$id", params: { id: result.id }, replace: true }
+            : { to: "/pedidos/saida/$id", params: { id: result.id }, replace: true },
+        );
+    },
+    onError: (error) => toast.error(error.message),
+  });
+  const change = useServerFn(changeOrderStatus);
+  const changing = useMutation({
+    mutationFn: change,
+    onSuccess: async (result) => {
+      await refresh();
+      setPending(null);
+      setReason("");
+      toast.success(
+        result.status === "cancelado"
+          ? "Pedido cancelado."
+          : `Pedido atualizado para ${statusLabels[result.status as OrderStatus].toLowerCase()}.`,
+      );
+    },
+    onError: (error) => toast.error(error.message),
+  });
+  const busy = saving.isPending || changing.isPending;
+  const locked = !editable || busy;
+  const set = (values: Partial<Draft>) => setDraft((prev) => ({ ...prev, ...values }));
+  const setItem = (key: string, values: Partial<ItemDraft>) =>
+    setDraft((prev) => ({
+      ...prev,
+      itens: prev.itens.map((item) => (item.key === key ? { ...item, ...values } : item)),
+    }));
+  const setParcel = (key: string, values: Partial<ParcelDraft>) =>
+    setDraft((prev) => ({
+      ...prev,
+      parcelas: prev.parcelas.map((p) => (p.key === key ? { ...p, ...values } : p)),
+    }));
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    const parsed = saveOrderSchema.safeParse({
+      companyId,
+      kind,
+      id: order?.id ?? null,
+      values: {
+        parceiro_id: draft.parceiro_id,
+        data_pedido: draft.data_pedido,
+        previsao_entrega: draft.previsao_entrega,
+        condicao_pagamento: draft.condicao_pagamento,
+        observacoes: draft.observacoes,
+        desconto: draft.desconto,
+        acrescimo: draft.acrescimo,
+        itens: draft.itens.map((item) => ({
+          produto_id: item.produto_id,
+          quantidade: item.quantidade,
+          preco_unitario: item.preco_unitario,
+          desconto: item.desconto,
+          acrescimo: item.acrescimo,
+        })),
+        parcelas: draft.parcelas.map((parcel) => ({
+          vencimento: parcel.vencimento,
+          valor: parcel.valor,
+          forma_pagamento_id: parcel.forma_pagamento_id,
+        })),
+      },
+    });
+    if (!parsed.success) {
+      const next: Record<string, string> = {};
+      for (const issue of parsed.error.issues) {
+        const path = issue.path.slice(1).join(".");
+        const position = typeof issue.path[2] === "number" ? issue.path[2] + 1 : null;
+        const generic = !/item|parcela|pedido/i.test(issue.message);
+        next[path] ??=
+          position && generic
+            ? `${issue.path[1] === "itens" ? "Item" : "Parcela"} ${position}: ${issue.message}`
+            : path === "parceiro_id"
+              ? `Selecione o ${meta.partner.toLowerCase()}.`
+              : issue.message;
+      }
+      setErrors(next);
+      toast.error("Confira os campos destacados.");
+      return;
+    }
+    setErrors({});
+    saving.mutate({ data: parsed.data });
+  }
+  function generate() {
+    const count = Number(generator.count);
+    if (!Number.isInteger(count) || count < 1 || count > 120 || !generator.firstDue) {
+      toast.error("Informe de 1 a 120 parcelas e o primeiro vencimento.");
+      return;
+    }
+    if (totals.net <= 0n) {
+      toast.error("Inclua itens com valor antes de gerar as parcelas.");
+      return;
+    }
+    const label = intervalOptions.find((o) => o.value === generator.interval)?.label ?? "";
+    setDraft((prev) => ({
+      ...prev,
+      condicao_pagamento:
+        prev.condicao_pagamento ||
+        (count === 1 ? "Parcela única" : `${count}x — ${label.toLowerCase()}`),
+      parcelas: buildInstallments(totals.net, count, generator.firstDue, generator.interval).map(
+        (parcel) => ({
+          key: nextKey("p"),
+          vencimento: parcel.vencimento,
+          valor: inputText(parcel.valor),
+          forma_pagamento_id: generator.method,
+        }),
+      ),
+    }));
+  }
+  function confirmStatus() {
+    if (!order || !pending) return;
+    const parsed = statusSchema.safeParse({
+      companyId,
+      kind,
+      id: order.id,
+      status: pending,
+      motivo: pending === "cancelado" ? reason : "",
+    });
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message ?? "Confira os dados.");
+      return;
+    }
+    changing.mutate({ data: parsed.data });
+  }
+  const actions = order
+    ? transitions[status].filter((next) =>
+        can(permissions, meta.module, transitionPermission(next)),
+      )
+    : [];
+  const difference = totals.installments - totals.net;
+  const messages = [...new Set(Object.values(errors))];
+  const methodName = (id: string) =>
+    methods.data?.find((m) => m.value === id)?.label ??
+    order?.parcelas.find((p) => p.forma_pagamento_id === id)?.forma_pagamento_nome ??
+    "";
+  return (
+    <>
+      <div className="page-heading">
+        <div>
+          <OrderListLink kind={kind} className="order-back">
+            <ArrowLeft size={14} />
+            {meta.title}
+          </OrderListLink>
+          <h1>{order ? `Pedido nº ${order.numero}` : `Novo ${meta.singular}`}</h1>
+          <p>
+            {order
+              ? `${meta.partner}: ${order.parceiro_nome}`
+              : "O pedido será salvo como rascunho."}
+          </p>
+        </div>
+        <span className={`status-tag order-status order-${status}`}>
+          <span className="catalog-status-dot" />
+          {statusLabels[status]}
+        </span>
+      </div>
+      {order?.status === "cancelado" && (
+        <div className="order-notice" role="status">
+          <strong>Pedido cancelado</strong>
+          <span>
+            {order.cancelado_em
+              ? new Date(order.cancelado_em).toLocaleString("pt-BR", {
+                  dateStyle: "short",
+                  timeStyle: "short",
+                })
+              : ""}
+            {order.status_antes_cancelamento
+              ? ` · status anterior: ${statusLabels[order.status_antes_cancelamento as OrderStatus] ?? order.status_antes_cancelamento}`
+              : ""}
+          </span>
+          <p>Motivo: {order.motivo_cancelamento}</p>
+        </div>
+      )}
+      <form onSubmit={submit} noValidate>
+        <section className="order-section">
+          <h2>Dados do pedido</h2>
+          <div className="form-grid order-grid">
+            <div className="field order-span-2">
+              <label htmlFor="order-partner">{meta.partner} *</label>
+              <OrderPicker
+                id="order-partner"
+                companyId={companyId}
+                source={meta.source}
+                value={draft.parceiro_id || null}
+                fallback={draft.parceiro_label}
+                label={meta.partner}
+                placeholder={`Selecione o ${meta.partner.toLowerCase()}`}
+                disabled={locked}
+                invalid={!!errors["parceiro_id"]}
+                onSelect={(option) =>
+                  option && set({ parceiro_id: option.value, parceiro_label: option.label })
+                }
+              />
+              {order?.parceiro_documento && (
+                <span className="order-hint">CPF / CNPJ: {order.parceiro_documento}</span>
+              )}
+            </div>
+            <div className="field">
+              <label htmlFor="order-date">Data *</label>
+              <input
+                id="order-date"
+                type="date"
+                value={draft.data_pedido}
+                disabled={locked}
+                aria-invalid={!!errors["data_pedido"]}
+                onChange={(e) => set({ data_pedido: e.target.value })}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="order-delivery">Previsão de entrega</label>
+              <input
+                id="order-delivery"
+                type="date"
+                value={draft.previsao_entrega}
+                min={draft.data_pedido || undefined}
+                disabled={locked}
+                aria-invalid={!!errors["previsao_entrega"]}
+                onChange={(e) => set({ previsao_entrega: e.target.value })}
+              />
+            </div>
+            <div className="field order-span-2">
+              <label htmlFor="order-terms">Condição de pagamento</label>
+              <input
+                id="order-terms"
+                value={draft.condicao_pagamento}
+                maxLength={200}
+                disabled={locked}
+                placeholder="Ex.: 3x mensal"
+                onChange={(e) => set({ condicao_pagamento: e.target.value })}
+              />
+            </div>
+            <div className="field order-span-2">
+              <label htmlFor="order-notes">Observações</label>
+              <textarea
+                id="order-notes"
+                rows={2}
+                value={draft.observacoes}
+                maxLength={4000}
+                disabled={locked}
+                onChange={(e) => set({ observacoes: e.target.value })}
+              />
+            </div>
+          </div>
+        </section>
+        <section className="order-section">
+          <h2>Itens</h2>
+          <div className="order-scroll">
+            <table className="order-lines">
+              <thead>
+                <tr>
+                  <th className="order-col-product">Produto</th>
+                  <th className="order-num">Quantidade</th>
+                  <th>Unidade</th>
+                  <th className="order-num">Preço unitário</th>
+                  <th className="order-num">Desconto</th>
+                  <th className="order-num">Acréscimo</th>
+                  <th className="order-num">Subtotal</th>
+                  {editable && <th aria-label="Ações" />}
+                </tr>
+              </thead>
+              <tbody>
+                {draft.itens.map((item, index) => {
+                  const subtotal = totals.subtotals[index];
+                  const number = index + 1;
+                  const amount = (
+                    field: "quantidade" | "preco_unitario" | "desconto" | "acrescimo",
+                    label: string,
+                  ) =>
+                    editable ? (
+                      <input
+                        className="order-input order-num"
+                        inputMode="decimal"
+                        aria-label={`${label} do item ${number}`}
+                        value={item[field]}
+                        disabled={locked}
+                        aria-invalid={!!errors[`itens.${index}.${field}`]}
+                        onChange={(e) => setItem(item.key, { [field]: e.target.value })}
+                      />
+                    ) : field === "quantidade" ? (
+                      item.quantidade
+                    ) : (
+                      moneyText(item[field].replace(",", "."))
+                    );
+                  return (
+                    <tr key={item.key}>
+                      <td className="order-col-product">
+                        {editable ? (
+                          <OrderPicker
+                            companyId={companyId}
+                            source="produtos"
+                            value={item.produto_id || null}
+                            fallback={item.label}
+                            label={`Produto do item ${number}`}
+                            placeholder="Selecione o produto"
+                            disabled={locked}
+                            invalid={!!errors[`itens.${index}.produto_id`]}
+                            onSelect={(option) =>
+                              option &&
+                              setItem(item.key, {
+                                produto_id: option.value,
+                                label: option.label,
+                                unidade: option.unidade,
+                                preco_unitario: inputText(
+                                  kind === "entrada" ? option.preco_custo : option.preco_venda,
+                                ),
+                              })
+                            }
+                          />
+                        ) : (
+                          item.label
+                        )}
+                      </td>
+                      <td className="order-num">{amount("quantidade", "Quantidade")}</td>
+                      <td>{item.unidade || "—"}</td>
+                      <td className="order-num">{amount("preco_unitario", "Preço unitário")}</td>
+                      <td className="order-num">{amount("desconto", "Desconto")}</td>
+                      <td className="order-num">{amount("acrescimo", "Acréscimo")}</td>
+                      <td className="order-num order-strong">
+                        {subtotal == null ? "—" : formatMoney(subtotal)}
+                      </td>
+                      {editable && (
+                        <td>
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            className="text-destructive"
+                            title="Remover item"
+                            aria-label={`Remover item ${number}`}
+                            disabled={locked || draft.itens.length === 1}
+                            onClick={() =>
+                              set({ itens: draft.itens.filter((i) => i.key !== item.key) })
+                            }
+                          >
+                            <Trash2 />
+                          </Button>
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          {editable && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="mt-3"
+              disabled={locked || draft.itens.length >= 200}
+              onClick={() => set({ itens: [...draft.itens, emptyItem(nextKey("i"))] })}
+            >
+              <Plus />
+              Adicionar item
+            </Button>
+          )}
+          <div className="order-totals" aria-label="Totais do pedido">
+            <div>
+              <span>Valor total</span>
+              <strong>{formatMoney(totals.total)}</strong>
+            </div>
+            <div>
+              <label htmlFor="order-discount">Desconto</label>
+              {editable ? (
+                <input
+                  id="order-discount"
+                  className="order-input order-num"
+                  inputMode="decimal"
+                  value={draft.desconto}
+                  disabled={locked}
+                  aria-invalid={!!errors["desconto"]}
+                  onChange={(e) => set({ desconto: e.target.value })}
+                />
+              ) : (
+                <span>{formatMoney(totals.discount)}</span>
+              )}
+            </div>
+            <div>
+              <label htmlFor="order-increase">Acréscimo</label>
+              {editable ? (
+                <input
+                  id="order-increase"
+                  className="order-input order-num"
+                  inputMode="decimal"
+                  value={draft.acrescimo}
+                  disabled={locked}
+                  aria-invalid={!!errors["acrescimo"]}
+                  onChange={(e) => set({ acrescimo: e.target.value })}
+                />
+              ) : (
+                <span>{formatMoney(totals.increase)}</span>
+              )}
+            </div>
+            <div className="order-net">
+              <span>Valor líquido</span>
+              <strong data-testid="order-net">{formatMoney(totals.net)}</strong>
+            </div>
+          </div>
+        </section>
+        <section className="order-section">
+          <h2>Parcelas</h2>
+          {editable && (
+            <div className="order-generator">
+              <div className="field">
+                <label htmlFor="order-parcel-count">Número de parcelas</label>
+                <input
+                  id="order-parcel-count"
+                  type="number"
+                  min={1}
+                  max={120}
+                  value={generator.count}
+                  disabled={locked}
+                  onChange={(e) => setGenerator({ ...generator, count: e.target.value })}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="order-first-due">Primeiro vencimento</label>
+                <input
+                  id="order-first-due"
+                  type="date"
+                  value={generator.firstDue}
+                  min={draft.data_pedido || undefined}
+                  disabled={locked}
+                  onChange={(e) => setGenerator({ ...generator, firstDue: e.target.value })}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="order-interval">Intervalo</label>
+                <select
+                  id="order-interval"
+                  value={generator.interval}
+                  disabled={locked}
+                  onChange={(e) =>
+                    setGenerator({ ...generator, interval: e.target.value as Interval })
+                  }
+                >
+                  {intervalOptions.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="order-method">Forma de pagamento</label>
+                <select
+                  id="order-method"
+                  value={generator.method}
+                  disabled={locked}
+                  onChange={(e) => setGenerator({ ...generator, method: e.target.value })}
+                >
+                  <option value="">Não informada</option>
+                  {methods.data?.map((method) => (
+                    <option key={method.value} value={method.value}>
+                      {method.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <Button type="button" variant="outline" disabled={locked} onClick={generate}>
+                <WandSparkles />
+                Gerar parcelas
+              </Button>
+            </div>
+          )}
+          {draft.parcelas.length ? (
+            <div className="order-scroll">
+              <table className="order-lines order-parcels">
+                <thead>
+                  <tr>
+                    <th>Parcela</th>
+                    <th>Vencimento</th>
+                    <th className="order-num">Valor</th>
+                    <th>Forma de pagamento</th>
+                    {editable && <th aria-label="Ações" />}
+                  </tr>
+                </thead>
+                <tbody>
+                  {draft.parcelas.map((parcel, index) => (
+                    <tr key={parcel.key}>
+                      <td>
+                        {index + 1} / {draft.parcelas.length}
+                      </td>
+                      <td>
+                        {editable ? (
+                          <input
+                            className="order-input"
+                            type="date"
+                            aria-label={`Vencimento da parcela ${index + 1}`}
+                            value={parcel.vencimento}
+                            disabled={locked}
+                            aria-invalid={!!errors[`parcelas.${index}.vencimento`]}
+                            onChange={(e) => setParcel(parcel.key, { vencimento: e.target.value })}
+                          />
+                        ) : (
+                          dateText(parcel.vencimento)
+                        )}
+                      </td>
+                      <td className="order-num">
+                        {editable ? (
+                          <input
+                            className="order-input order-num"
+                            inputMode="decimal"
+                            aria-label={`Valor da parcela ${index + 1}`}
+                            value={parcel.valor}
+                            disabled={locked}
+                            aria-invalid={!!errors[`parcelas.${index}.valor`]}
+                            onChange={(e) => setParcel(parcel.key, { valor: e.target.value })}
+                          />
+                        ) : (
+                          moneyText(parcel.valor.replace(",", "."))
+                        )}
+                      </td>
+                      <td>
+                        {editable ? (
+                          <select
+                            className="order-input"
+                            aria-label={`Forma de pagamento da parcela ${index + 1}`}
+                            value={parcel.forma_pagamento_id}
+                            disabled={locked}
+                            onChange={(e) =>
+                              setParcel(parcel.key, { forma_pagamento_id: e.target.value })
+                            }
+                          >
+                            <option value="">Não informada</option>
+                            {parcel.forma_pagamento_id &&
+                              !methods.data?.some((m) => m.value === parcel.forma_pagamento_id) && (
+                                <option value={parcel.forma_pagamento_id}>
+                                  {methodName(parcel.forma_pagamento_id) || "Forma atual"}
+                                </option>
+                              )}
+                            {methods.data?.map((method) => (
+                              <option key={method.value} value={method.value}>
+                                {method.label}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
+                          methodName(parcel.forma_pagamento_id) || "Não informada"
+                        )}
+                      </td>
+                      {editable && (
+                        <td>
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            className="text-destructive"
+                            title="Remover parcela"
+                            aria-label={`Remover parcela ${index + 1}`}
+                            disabled={locked}
+                            onClick={() =>
+                              set({ parcelas: draft.parcelas.filter((p) => p.key !== parcel.key) })
+                            }
+                          >
+                            <Trash2 />
+                          </Button>
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="order-hint">
+              {editable
+                ? "Nenhuma parcela definida. Gere as parcelas para poder confirmar o pedido."
+                : "Nenhuma parcela definida."}
+            </p>
+          )}
+          {draft.parcelas.length > 0 && (
+            <div className="order-balance" role="status">
+              <span>Soma das parcelas: {formatMoney(totals.installments)}</span>
+              <span className={difference === 0n ? "order-ok" : "order-bad"}>
+                {difference === 0n
+                  ? "Confere com o valor líquido"
+                  : `Diferença para o valor líquido: ${formatMoney(difference)}`}
+              </span>
+            </div>
+          )}
+        </section>
+        {messages.length > 0 && (
+          <ul className="order-errors" role="alert">
+            {messages.slice(0, 6).map((message) => (
+              <li key={message}>{message}</li>
+            ))}
+          </ul>
+        )}
+        <div className="order-actions">
+          {editable && order && dirty && actions.includes("confirmado") && (
+            <span className="order-hint">Salve as alterações antes de confirmar.</span>
+          )}
+          {actions.includes("cancelado") && (
+            <Button
+              type="button"
+              variant="outline"
+              className="text-destructive"
+              disabled={busy}
+              onClick={() => setPending("cancelado")}
+            >
+              <Ban />
+              {transitionLabels.cancelado}
+            </Button>
+          )}
+          {editable && (
+            <Button type="submit" variant={order ? "outline" : "default"} disabled={busy}>
+              {saving.isPending ? <LoaderCircle className="animate-spin" /> : <Save />}
+              Salvar rascunho
+            </Button>
+          )}
+          {actions
+            .filter((next): next is NextStatus => next !== "cancelado" && next !== "rascunho")
+            .map((next) => (
+              <Button
+                key={next}
+                type="button"
+                disabled={busy || (editable && dirty)}
+                onClick={() => setPending(next)}
+              >
+                <Check />
+                {transitionLabels[next]}
+              </Button>
+            ))}
+        </div>
+      </form>
+      {order && (
+        <section className="order-section">
+          <h2>Histórico</h2>
+          <ol className="order-history">
+            {order.historico.map((event) => (
+              <li key={event.id}>
+                <time dateTime={event.created_at}>
+                  {new Date(event.created_at).toLocaleString("pt-BR", {
+                    dateStyle: "short",
+                    timeStyle: "short",
+                  })}
+                </time>
+                <div>
+                  <strong>{eventLabels[event.evento] ?? event.evento}</strong>
+                  <span>
+                    {event.status_anterior && event.status_anterior !== event.status_novo
+                      ? `${statusLabels[event.status_anterior as OrderStatus] ?? event.status_anterior} → ${statusLabels[event.status_novo as OrderStatus] ?? event.status_novo} · `
+                      : ""}
+                    {event.usuario_nome || "Usuário"}
+                  </span>
+                  {event.motivo && <p>Motivo: {event.motivo}</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      <AlertDialog
+        open={!!pending}
+        onOpenChange={(open) => {
+          if (!open && !changing.isPending) setPending(null);
+        }}
+      >
+        <AlertDialogContent className="max-w-[calc(100vw-32px)] sm:max-w-lg">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{pending ? `${transitionLabels[pending]}?` : ""}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {pending === "cancelado"
+                ? "O pedido não será apagado, mas não poderá voltar a ser confirmado. Informe o motivo."
+                : pending === "confirmado"
+                  ? "Após a confirmação o pedido não poderá mais ser editado. Estoque e financeiro não são movimentados nesta etapa."
+                  : pending === "concluido"
+                    ? "Um pedido concluído não pode mais ser alterado nem cancelado."
+                    : "O pedido passará para a etapa de processamento."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {pending === "cancelado" && (
+            <div className="field">
+              <label htmlFor="order-cancel-reason">Motivo do cancelamento *</label>
+              <textarea
+                id="order-cancel-reason"
+                className="order-textarea"
+                rows={3}
+                maxLength={500}
+                value={reason}
+                disabled={changing.isPending}
+                onChange={(e) => setReason(e.target.value)}
+              />
+            </div>
+          )}
+          {changing.isError && (
+            <p className="error-message" role="alert">
+              {changing.error.message}
+            </p>
+          )}
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={changing.isPending}>Voltar</AlertDialogCancel>
+            <Button
+              variant={pending === "cancelado" ? "destructive" : "default"}
+              disabled={changing.isPending}
+              onClick={confirmStatus}
+            >
+              {changing.isPending && <LoaderCircle className="animate-spin" />}
+              {pending === "cancelado" ? "Confirmar cancelamento" : "Confirmar"}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}

@@ -46,3 +46,8 @@ use the editor.
 - Category hierarchy validation and catalog audit logging run in database triggers; this protects integrity even when writes bypass the screen.
 - Financial accounts store opening balances only; future balances must be derived from posted movements instead of manually overwriting an account balance.
 - Fiscal placeholders remain excluded from catalog queries and writes; future fiscal, lot and multi-unit concepts are separate extensions rather than active catalog behavior.
+- Order writes go only through the transactional PostgreSQL functions `save_order` and `change_order_status`; order tables are read-only for users, so a document is never partially saved.
+- Order status rules, draft-only editing and installment-sum checks are enforced by database triggers and mirrored in `src/modules/orders/config.ts`; the screen never decides a transition alone.
+- Monetary and quantity values stay NUMERIC in the database, travel as decimal strings and are computed with BigInt in `src/modules/orders/money.ts`; JavaScript floats must not carry money.
+- Orders are commercial documents only; stock movements and payables/receivables must be separate modules that reference `pedido_itens`/`pedido_parcelas` and post inside `change_order_status`.
+- Orders snapshot partner, product, unit and payment-method names at save time; this keeps past documents readable after registry edits.

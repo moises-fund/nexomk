@@ -45,7 +45,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [mobile, setMobile] = useState(false);
   const [logout, setLogout] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
-  const active = allPages.find((p) => p.path === location.pathname);
+  const active = allPages.find(
+    (p) => p.path === location.pathname || location.pathname.startsWith(`${p.path}/`),
+  );
   const [open, setOpen] = useState<string[]>(active ? [active.group] : []);
   const name = data.profile.display_name || data.email.split("@")[0] || "Usuário";
   async function signOut() {
@@ -145,7 +147,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                           <Link
                             key={item.path}
                             to={item.path}
-                            className={item.path === location.pathname ? "active" : ""}
+                            className={item.path === active?.path ? "active" : ""}
                             onClick={() => setMobile(false)}
                           >
                             {item.title}

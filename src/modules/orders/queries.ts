@@ -1,0 +1,35 @@
+import { queryOptions, type QueryClient } from "@tanstack/react-query";
+import { getOrder, listOrders, paymentMethods } from "./orders.functions";
+import { orderMeta, type OrderKind } from "./config";
+import { orderSearchSchema, type OrderListInput, type OrderSearch } from "./validation";
+import { foundationOptions } from "@/modules/foundation/queries";
+import { can } from "@/modules/foundation/navigation";
+export const defaultOrderSearch = orderSearchSchema.parse({});
+export const orderListOptions = (input: OrderListInput) =>
+  queryOptions({
+    queryKey: ["orders", input.companyId, input.kind, "list", input],
+    queryFn: () => listOrders({ data: input }),
+  });
+export const orderDetailOptions = (companyId: string, kind: OrderKind, id: string) =>
+  queryOptions({
+    queryKey: ["orders", companyId, kind, "detail", id],
+    queryFn: () => getOrder({ data: { companyId, kind, id } }),
+  });
+export const paymentMethodOptions = (companyId: string) =>
+  queryOptions({
+    queryKey: ["catalog-options", companyId, "formas-pagamento-ativas"],
+    queryFn: () => paymentMethods({ data: { companyId } }),
+    staleTime: 30_000,
+  });
+export async function loadOrders(queryClient: QueryClient, kind: OrderKind, search: OrderSearch) {
+  const foundation = await queryClient.ensureQueryData(foundationOptions());
+  if (foundation.company && can(foundation.permissions, orderMeta[kind].module))
+    await queryClient.ensureQueryData(
+      orderListOptions({ ...search, kind, companyId: foundation.company.id }),
+    );
+}
+export async function loadOrder(queryClient: QueryClient, kind: OrderKind, id: string) {
+  const foundation = await queryClient.ensureQueryData(foundationOptions());
+  if (id !== "novo" && foundation.company && can(foundation.permissions, orderMeta[kind].module))
+    await queryClient.ensureQueryData(orderDetailOptions(foundation.company.id, kind, id));
+}

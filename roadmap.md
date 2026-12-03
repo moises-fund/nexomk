@@ -10,3 +10,9 @@
 - [x] Criar sete cadastros com vínculos por empresa, validação, RLS e auditoria.
 - [x] Implementar listas, pesquisa, filtros, ordenação, paginação e formulários com permissões.
 - [x] Verificar os fluxos autenticados, testar regras e documentar decisões e limites.
+
+## Pedidos
+
+- [x] Criar pedidos de entrada e saída com itens, parcelas, histórico, status e cancelamento, com gravação transacional e auditoria.
+- [x] Implementar listagem com filtros e tela do pedido com ações por status e permissão.
+- [x] Verificar os fluxos, testar regras de valores, parcelas e transições e documentar a integração futura com estoque e financeiro.

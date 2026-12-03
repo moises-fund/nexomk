@@ -36,6 +36,34 @@
       "when": 1796135591353,
       "tag": "0004_isolate_catalog_search_extension",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796255643905,
+      "tag": "0005_create_orders_module",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796255709761,
+      "tag": "0006_index_order_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796256181326,
+      "tag": "0007_order_history_user_name",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796256277288,
+      "tag": "0008_restrict_order_table_grants",
+      "breakpoints": true
     }
   ]
 }

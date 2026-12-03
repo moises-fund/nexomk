@@ -424,6 +424,308 @@ export type Database = {
           },
         ]
       }
+      pedido_historico: {
+        Row: {
+          created_at: string
+          detalhes: NonNullable<Json>
+          empresa_id: string
+          evento: string
+          id: string
+          motivo: string
+          pedido_id: string
+          status_anterior: string | null
+          status_novo: string
+          user_id: string | null
+          usuario_nome: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          detalhes?: NonNullable<Json>
+          empresa_id: string
+          evento: string
+          id?: string
+          motivo?: string
+          pedido_id: string
+          status_anterior?: string | null
+          status_novo: string
+          user_id?: string | null
+          usuario_nome?: string
+        }
+        Update: {
+          created_at?: string
+          detalhes?: NonNullable<Json>
+          empresa_id?: string
+          evento?: string
+          id?: string
+          motivo?: string
+          pedido_id?: string
+          status_anterior?: string | null
+          status_novo?: string
+          user_id?: string | null
+          usuario_nome?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pedido_historico_pedido_fk"
+            columns: ["pedido_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "pedidos"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      pedido_itens: {
+        Row: {
+          acrescimo: number
+          created_at: string
+          desconto: number
+          empresa_id: string
+          id: string
+          pedido_id: string
+          preco_unitario: number
+          produto_codigo: string
+          produto_descricao: string
+          produto_id: string
+          quantidade: number
+          sequencia: number
+          subtotal: number
+          unidade: string
+          unidade_medida_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          acrescimo?: number
+          created_at?: string
+          desconto?: number
+          empresa_id: string
+          id?: string
+          pedido_id: string
+          preco_unitario: number
+          produto_codigo?: string
+          produto_descricao: string
+          produto_id: string
+          quantidade: number
+          sequencia: number
+          subtotal: number
+          unidade?: string
+          unidade_medida_id?: string | null
+        }
+        Update: {
+          acrescimo?: number
+          created_at?: string
+          desconto?: number
+          empresa_id?: string
+          id?: string
+          pedido_id?: string
+          preco_unitario?: number
+          produto_codigo?: string
+          produto_descricao?: string
+          produto_id?: string
+          quantidade?: number
+          sequencia?: number
+          subtotal?: number
+          unidade?: string
+          unidade_medida_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pedido_itens_pedido_fk"
+            columns: ["pedido_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "pedidos"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "pedido_itens_produto_fk"
+            columns: ["produto_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "pedido_itens_unidade_fk"
+            columns: ["unidade_medida_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "unidades_medida"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      pedido_parcelas: {
+        Row: {
+          created_at: string
+          empresa_id: string
+          forma_pagamento_id: string | null
+          forma_pagamento_nome: string
+          id: string
+          numero: number
+          pedido_id: string
+          valor: number
+          vencimento: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          empresa_id: string
+          forma_pagamento_id?: string | null
+          forma_pagamento_nome?: string
+          id?: string
+          numero: number
+          pedido_id: string
+          valor: number
+          vencimento: string
+        }
+        Update: {
+          created_at?: string
+          empresa_id?: string
+          forma_pagamento_id?: string | null
+          forma_pagamento_nome?: string
+          id?: string
+          numero?: number
+          pedido_id?: string
+          valor?: number
+          vencimento?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pedido_parcelas_forma_fk"
+            columns: ["forma_pagamento_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "formas_pagamento"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "pedido_parcelas_pedido_fk"
+            columns: ["pedido_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "pedidos"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      pedidos: {
+        Row: {
+          acrescimo: number
+          atualizado_por: string | null
+          cancelado_em: string | null
+          cancelado_por: string | null
+          cliente_id: string | null
+          concluido_em: string | null
+          concluido_por: string | null
+          condicao_pagamento: string
+          confirmado_em: string | null
+          confirmado_por: string | null
+          created_at: string
+          criado_por: string | null
+          data_pedido: string
+          desconto: number
+          empresa_id: string
+          fornecedor_id: string | null
+          id: string
+          motivo_cancelamento: string
+          numero: number
+          observacoes: string
+          parceiro_documento: string
+          parceiro_nome: string
+          previsao_entrega: string | null
+          quantidade_itens: number
+          status: string
+          status_antes_cancelamento: string | null
+          tipo: string
+          updated_at: string
+          valor_liquido: number
+          valor_total: number
+        }
+        ComputedFields: never
+        Insert: {
+          acrescimo?: number
+          atualizado_por?: string | null
+          cancelado_em?: string | null
+          cancelado_por?: string | null
+          cliente_id?: string | null
+          concluido_em?: string | null
+          concluido_por?: string | null
+          condicao_pagamento?: string
+          confirmado_em?: string | null
+          confirmado_por?: string | null
+          created_at?: string
+          criado_por?: string | null
+          data_pedido?: string
+          desconto?: number
+          empresa_id: string
+          fornecedor_id?: string | null
+          id?: string
+          motivo_cancelamento?: string
+          numero: number
+          observacoes?: string
+          parceiro_documento?: string
+          parceiro_nome?: string
+          previsao_entrega?: string | null
+          quantidade_itens?: number
+          status?: string
+          status_antes_cancelamento?: string | null
+          tipo: string
+          updated_at?: string
+          valor_liquido?: number
+          valor_total?: number
+        }
+        Update: {
+          acrescimo?: number
+          atualizado_por?: string | null
+          cancelado_em?: string | null
+          cancelado_por?: string | null
+          cliente_id?: string | null
+          concluido_em?: string | null
+          concluido_por?: string | null
+          condicao_pagamento?: string
+          confirmado_em?: string | null
+          confirmado_por?: string | null
+          created_at?: string
+          criado_por?: string | null
+          data_pedido?: string
+          desconto?: number
+          empresa_id?: string
+          fornecedor_id?: string | null
+          id?: string
+          motivo_cancelamento?: string
+          numero?: number
+          observacoes?: string
+          parceiro_documento?: string
+          parceiro_nome?: string
+          previsao_entrega?: string | null
+          quantidade_itens?: number
+          status?: string
+          status_antes_cancelamento?: string | null
+          tipo?: string
+          updated_at?: string
+          valor_liquido?: number
+          valor_total?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pedidos_cliente_fk"
+            columns: ["cliente_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "pedidos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pedidos_fornecedor_fk"
+            columns: ["fornecedor_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "fornecedores"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
       perfil_permissoes: {
         Row: {
           created_at: string
@@ -734,6 +1036,15 @@ export type Database = {
         Args: { kind: string; v: string }
         Returns: boolean
       }
+      change_order_status: {
+        Args: {
+          _empresa: string
+          _id: string
+          _motivo?: string
+          _status: string
+        }
+        Returns: string
+      }
       create_company: {
         Args: { _cnpj: string; _nome_fantasia: string; _razao_social: string }
         Returns: string
@@ -746,6 +1057,14 @@ export type Database = {
           acao: string
           modulo: string
         }[]
+      }
+      order_amount: {
+        Args: { _scale: number; _value: string }
+        Returns: number
+      }
+      save_order: {
+        Args: { _dados: Json; _empresa: string; _id: string; _tipo: string }
+        Returns: string
       }
     }
     Enums: {
