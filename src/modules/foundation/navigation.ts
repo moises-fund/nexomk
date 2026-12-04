@@ -60,7 +60,17 @@ export const navigation = [
         path: "/financeiro/baixa-documentos",
       },
       { title: "Contas bancárias", key: "contas-bancarias", path: "/financeiro/contas-bancarias" },
+      {
+        title: "Transferências",
+        key: "transferencias-financeiras",
+        path: "/financeiro/transferencias",
+      },
       { title: "Fluxo de caixa", key: "fluxo-caixa", path: "/financeiro/fluxo-caixa" },
+      {
+        title: "Categorias financeiras",
+        key: "categorias-financeiras",
+        path: "/financeiro/categorias",
+      },
     ],
   },
   {

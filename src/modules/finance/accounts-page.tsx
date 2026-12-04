@@ -2,7 +2,7 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { FolderOpen, Landmark, LoaderCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { dateText } from "@/modules/orders/money";
+import { dateText, formatMoney } from "@/modules/orders/money";
 import { cents, signedMoney } from "./calc";
 import { accountTypeLabels, originLabels } from "./config";
 import { FinanceGate, Pager, type FinanceScope } from "./finance-ui";
@@ -31,10 +31,7 @@ function Accounts({ search, onSearch, companyId }: Props & FinanceScope) {
         <div>
           <div className="catalog-eyebrow">Financeiro</div>
           <h1>Contas bancárias</h1>
-          <p>
-            Saldo calculado pelo saldo inicial mais os movimentos · total{" "}
-            {signedMoney(total.toString().replace(/(\d{2})$/, ".$1"))}
-          </p>
+          <p>Saldo calculado pelo saldo inicial mais os movimentos · total {formatMoney(total)}</p>
         </div>
         <Button variant="outline" asChild>
           <Link to="/cadastros/contas-bancarias">Cadastro de contas</Link>

@@ -57,6 +57,7 @@ import { saveOrderSchema, statusSchema } from "./validation";
 import { OrderPicker } from "./order-picker";
 import { OrderListLink } from "./order-links";
 import { OrderStock } from "@/modules/stock/order-stock";
+import { OrderFinance } from "@/modules/finance/order-finance";
 type Detail = Awaited<ReturnType<typeof getOrder>>;
 type NextStatus = Exclude<OrderStatus, "rascunho">;
 type ItemDraft = {
@@ -859,6 +860,21 @@ function OrderDocument({
           status={order.status}
           stock={order.estoque}
           canPost={can(permissions, "movimentacoes", "criar")}
+        />
+      )}
+      {order && order.status !== "rascunho" && (
+        <OrderFinance
+          companyId={companyId}
+          kind={kind}
+          orderId={order.id}
+          status={order.status}
+          finance={order.financeiro}
+          canGenerate={can(
+            permissions,
+            kind === "entrada" ? "contas-pagar" : "contas-receber",
+            "criar",
+          )}
+          canView={can(permissions, kind === "entrada" ? "contas-pagar" : "contas-receber")}
         />
       )}
       {order && (

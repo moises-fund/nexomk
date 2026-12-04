@@ -108,7 +108,9 @@ function Settlements({ search, onSearch, companyId, permissions }: Props & Finan
           <label htmlFor="settlements-q">Pesquisar</label>
           <input
             id="settlements-q"
-            placeholder={pendingTab ? "Parceiro, descrição, documento ou nº" : "Cliente ou fornecedor"}
+            placeholder={
+              pendingTab ? "Parceiro, descrição, documento ou nº" : "Cliente ou fornecedor"
+            }
             value={text}
             onChange={(e) => setText(e.target.value)}
           />

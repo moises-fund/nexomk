@@ -13,8 +13,7 @@ export type SettleInput = {
   desconto: string;
 };
 export type SettleResult =
-  | { ok: true; cash: bigint; remaining: bigint; full: boolean }
-  | { ok: false; message: string };
+  { ok: true; cash: bigint; remaining: bigint; full: boolean } | { ok: false; message: string };
 const optional = (text: string) => (text.trim() === "" ? 0n : parseAmount(text, 2));
 /**
  * Settlement rule (same as the database): the settled value reduces the installment balance;
@@ -101,12 +100,15 @@ export function categoryTree<T extends CategoryNode>(list: readonly T[]) {
   const children = new Map<string | null, T[]>();
   const ids = new Set(list.map((item) => item.id));
   for (const item of list) {
-    const parent = item.categoria_pai_id && ids.has(item.categoria_pai_id) ? item.categoria_pai_id : null;
+    const parent =
+      item.categoria_pai_id && ids.has(item.categoria_pai_id) ? item.categoria_pai_id : null;
     children.set(parent, [...(children.get(parent) ?? []), item]);
   }
   const ordered: (T & { depth: number; path: string })[] = [];
   const visit = (parent: string | null, depth: number, prefix: string) => {
-    const items = [...(children.get(parent) ?? [])].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+    const items = [...(children.get(parent) ?? [])].sort((a, b) =>
+      a.nome.localeCompare(b.nome, "pt-BR"),
+    );
     for (const item of items) {
       const path = prefix ? `${prefix} › ${item.nome}` : item.nome;
       ordered.push({ ...item, depth, path });

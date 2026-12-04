@@ -346,17 +346,21 @@ export function TitleDialog({
       onClose={onClose}
       footer={
         <>
-          {title && meta && active && !hasEffective && can(permissions, meta.module, "cancelar") && (
-            <Button
-              type="button"
-              variant="outline"
-              className="text-destructive"
-              onClick={() => setCancelling(true)}
-            >
-              <Ban />
-              Cancelar conta
-            </Button>
-          )}
+          {title &&
+            meta &&
+            active &&
+            !hasEffective &&
+            can(permissions, meta.module, "cancelar") && (
+              <Button
+                type="button"
+                variant="outline"
+                className="text-destructive"
+                onClick={() => setCancelling(true)}
+              >
+                <Ban />
+                Cancelar conta
+              </Button>
+            )}
           {title &&
             meta &&
             active &&
