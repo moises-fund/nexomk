@@ -34,7 +34,7 @@ function Accounts({ search, onSearch, companyId }: Props & FinanceScope) {
           <p>Saldo calculado pelo saldo inicial mais os movimentos · total {formatMoney(total)}</p>
         </div>
         <Button variant="outline" asChild>
-          <Link to="/cadastros/contas-bancarias">Cadastro de contas</Link>
+          <Link to="/cadastros/contas-bancarias" search={{}}>Cadastro de contas</Link>
         </Button>
       </div>
       {accounts.length ? (
