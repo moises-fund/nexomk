@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { FolderOpen, Landmark, LoaderCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { dateText, formatMoney } from "@/modules/orders/money";
+import { defaultSearch } from "@/modules/catalogs/queries";
 import { cents, signedMoney } from "./calc";
 import { accountTypeLabels, originLabels } from "./config";
 import { FinanceGate, Pager, type FinanceScope } from "./finance-ui";
@@ -34,7 +35,9 @@ function Accounts({ search, onSearch, companyId }: Props & FinanceScope) {
           <p>Saldo calculado pelo saldo inicial mais os movimentos · total {formatMoney(total)}</p>
         </div>
         <Button variant="outline" asChild>
-          <Link to="/cadastros/contas-bancarias" search={{}}>Cadastro de contas</Link>
+          <Link to="/cadastros/contas-bancarias" search={defaultSearch}>
+            Cadastro de contas
+          </Link>
         </Button>
       </div>
       {accounts.length ? (

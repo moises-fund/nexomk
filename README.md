@@ -39,3 +39,7 @@ Consulte [a documentação do módulo](docs/pedidos.md) para tabelas, valores, f
 ## Nexo MK — Estoque
 
 Consulte [a documentação do módulo](docs/estoque.md) para tabelas, relacionamentos, regras, transações, políticas RLS, integração com pedidos e prevenção de movimentações duplicadas.
+
+## Nexo MK — Financeiro
+
+Consulte [a documentação do módulo](docs/financeiro.md) para tabelas, relacionamentos, baixas, estornos, transferências, fluxo de caixa, políticas RLS e integração com pedidos.

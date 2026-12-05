@@ -78,6 +78,13 @@
       "when": 1796305846724,
       "tag": "0010_financeiro",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796433987905,
+      "tag": "0011_financeiro_estorno_guard",
+      "breakpoints": true
     }
   ]
 }

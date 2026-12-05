@@ -49,7 +49,11 @@ use the editor.
 - Order writes go only through the transactional PostgreSQL functions `save_order` and `change_order_status`; order tables are read-only for users, so a document is never partially saved.
 - Order status rules, draft-only editing and installment-sum checks are enforced by database triggers and mirrored in `src/modules/orders/config.ts`; the screen never decides a transition alone.
 - Monetary and quantity values stay NUMERIC in the database, travel as decimal strings and are computed with BigInt in `src/modules/orders/money.ts`; JavaScript floats must not carry money.
-- Orders are commercial documents only; payables/receivables must be a separate module that references `pedido_parcelas` and posts inside `change_order_status`, as stock already does.
+- Orders are commercial documents only; the payable/receivable is a separate `financeiro_titulos` document that references the order, generated once by `finance_post_order` inside `change_order_status` and cancelled with the order.
+- Finance keeps document (`financeiro_titulos`), installment, settlement and cash movement as separate tables written only by permission-checked functions under `finance_lock`; one entity never stands in for another.
+- Settlements, transfers and movements are immutable; corrections are reversals posting inverse movements, and BEFORE-trigger guards must ignore generated columns.
+- Bank balances and cash flow derive from `financeiro_movimentos` plus the opening balance; "vencido" is derived at read time, never stored.
+- Finance screens and rules live in `src/modules/finance` (BigInt money math in `calc.ts`); details are in `docs/financeiro.md`.
 - Orders snapshot partner, product, unit and payment-method names at save time; this keeps past documents readable after registry edits.
 - Stock is a ledger: `stock_post` is the only writer of `estoque_documentos`/`estoque_movimentacoes` and of the derived balances; never add a manually editable balance or another write path.
 - Posted stock movements are immutable (guard triggers); corrections are reversal documents created by `stock_reverse`, so history is never rewritten.
