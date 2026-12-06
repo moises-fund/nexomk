@@ -38,9 +38,10 @@ describe("Pedidos: fluxo de status", () => {
   });
   it("does not let a cancelled order go back to confirmed", () =>
     expect(canTransition("cancelado", "confirmado")).toBe(false));
-  it("keeps a concluded order final", () => {
-    expect(canTransition("concluido", "cancelado")).toBe(false);
+  it("lets a concluded order only be cancelled", () => {
+    expect(canTransition("concluido", "cancelado")).toBe(true);
     expect(canTransition("concluido", "rascunho")).toBe(false);
+    expect(canTransition("concluido", "em_processamento")).toBe(false);
     expect(isEditable("concluido")).toBe(false);
   });
   it("does not skip steps", () => {
@@ -125,5 +126,23 @@ describe("Pedidos: parcelas", () => {
     expect(parsed.itens[0]?.preco_unitario).toBe("1000.00");
     expect(parsed.itens[0]?.quantidade).toBe("3.000");
     expect(parsed.parcelas[0]?.valor).toBe("3000.00");
+  });
+});
+import { traceEventLabel } from "@/modules/orders/order-trace";
+describe("rastreio do pedido", () => {
+  it("descreve cada registro de auditoria dos documentos gerados", () => {
+    expect(traceEventLabel("estoque_documentos", "saida", "movimentacoes")).toBe(
+      "Saída lançada no estoque",
+    );
+    expect(traceEventLabel("estoque_documentos", "estorno", "movimentacoes")).toBe(
+      "Movimentação de estoque estornada",
+    );
+    expect(traceEventLabel("financeiro_titulos", "criar", "contas-receber")).toBe(
+      "Conta a receber gerada",
+    );
+    expect(traceEventLabel("financeiro_titulos", "cancelar", "contas-pagar")).toBe(
+      "Conta a pagar cancelada",
+    );
+    expect(traceEventLabel("financeiro_baixas", "estorno", "contas-pagar")).toBe("Baixa estornada");
   });
 });

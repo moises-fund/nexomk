@@ -15,12 +15,12 @@ export const statusLabels: Record<OrderStatus, string> = {
   concluido: "Concluído",
   cancelado: "Cancelado",
 };
-/** Allowed status flow. Cancelled and concluded orders are final. */
+/** Allowed status flow. Cancelled is final; a concluded order can only be cancelled, which reverses its effects. */
 export const transitions: Record<OrderStatus, readonly OrderStatus[]> = {
   rascunho: ["confirmado", "cancelado"],
   confirmado: ["em_processamento", "cancelado"],
   em_processamento: ["concluido", "cancelado"],
-  concluido: [],
+  concluido: ["cancelado"],
   cancelado: [],
 };
 export const canTransition = (from: OrderStatus, to: OrderStatus) => transitions[from].includes(to);

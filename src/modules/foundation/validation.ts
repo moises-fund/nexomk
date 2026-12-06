@@ -35,3 +35,8 @@ export const blankCompany = {
   email: "",
   status: "ativa" as const,
 };
+export const dashboardPeriods = ["mes", "anterior", "ano"] as const;
+export type DashboardPeriod = (typeof dashboardPeriods)[number];
+export const dashboardSearchSchema = z.object({ periodo: z.enum(dashboardPeriods).default("mes") });
+export type DashboardSearch = z.infer<typeof dashboardSearchSchema>;
+export const dashboardSchema = z.object({ companyId: z.uuid(), de: z.iso.date(), ate: z.iso.date() });

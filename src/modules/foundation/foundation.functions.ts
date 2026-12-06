@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
-import { companySchema } from "./validation";
+import { companySchema, dashboardSchema } from "./validation";
 export const getFoundation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
@@ -139,4 +139,83 @@ export const getAdminData = createServerFn({ method: "POST" })
       status: r.user_id === context.userId ? "Você" : "Sistema / usuário",
       date: r.created_at,
     }));
+  });
+type Json = Record<string, unknown>;
+const block = (value: unknown) =>
+  value && typeof value === "object" && !Array.isArray(value) ? (value as Json) : null;
+const str = (row: Json, key: string) => (row[key] == null ? "" : String(row[key]));
+const num = (row: Json, key: string) => Number(row[key] ?? 0);
+const items = (value: unknown) => (Array.isArray(value) ? (value as Json[]) : []);
+/** Dashboard indicators, all computed in the database; a block is null when the user may not view its module. */
+export const getDashboard = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => dashboardSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const result = await context.supabase.rpc("dashboard_summary", {
+      _empresa: data.companyId,
+      _de: data.de,
+      _ate: data.ate,
+    });
+    if (result.error || !result.data) throw new Error("Não foi possível carregar os indicadores.");
+    const row = result.data as Json;
+    const orders = (key: string) => {
+      const value = block(row[key]);
+      return value
+        ? {
+            total: str(value, "total"),
+            quantidade: num(value, "quantidade"),
+            em_andamento: num(value, "em_andamento"),
+          }
+        : null;
+    };
+    const accounts = (key: string) => {
+      const value = block(row[key]);
+      return value
+        ? {
+            aberto: str(value, "aberto"),
+            parcelas: num(value, "parcelas"),
+            vencido: str(value, "vencido"),
+            vencidas: num(value, "vencidas"),
+            previsto: str(value, "previsto"),
+          }
+        : null;
+    };
+    const stock = block(row["estoque"]);
+    const balance = block(row["saldo"]);
+    const flow = block(row["fluxo"]);
+    return {
+      hoje: str(row, "hoje"),
+      vendas: orders("vendas"),
+      compras: orders("compras"),
+      receber: accounts("receber"),
+      pagar: accounts("pagar"),
+      estoque: stock
+        ? {
+            baixo: num(stock, "baixo"),
+            sem_estoque: num(stock, "sem_estoque"),
+            produtos: num(stock, "produtos"),
+            itens: items(stock["itens"]).map((item) => ({
+              id: str(item, "id"),
+              codigo: str(item, "codigo"),
+              descricao: str(item, "descricao"),
+              quantidade: str(item, "quantidade"),
+              minimo: str(item, "minimo"),
+            })),
+          }
+        : null,
+      saldo: balance ? { total: str(balance, "total"), contas: num(balance, "contas") } : null,
+      fluxo: flow
+        ? {
+            visao: str(flow, "visao") as "diaria" | "semanal" | "mensal",
+            saldo_inicial: str(flow, "saldo_inicial"),
+            periodos: items(flow["periodos"]).map((item) => ({
+              inicio: str(item, "inicio"),
+              entradas: str(item, "entradas"),
+              saidas: str(item, "saidas"),
+              previsto_entradas: str(item, "previsto_entradas"),
+              previsto_saidas: str(item, "previsto_saidas"),
+            })),
+          }
+        : null,
+    };
   });

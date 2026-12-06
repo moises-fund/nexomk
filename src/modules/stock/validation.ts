@@ -100,7 +100,11 @@ export const movementsSchema = z.object({
   page,
   pageSize,
 });
-export const movementsSearchSchema = movementsSchema.omit({ companyId: true });
+// "ver" opens one movement (used by links from orders); it is not a list filter.
+export const movementsSearchSchema = movementsSchema
+  .omit({ companyId: true })
+  .extend({ ver: optionalId.default("") });
+export type MovementsFilter = Omit<z.infer<typeof movementsSearchSchema>, "ver">;
 export type MovementsSearch = z.infer<typeof movementsSearchSchema>;
 export const kardexSchema = z.object({
   companyId,

@@ -58,6 +58,7 @@ import { OrderPicker } from "./order-picker";
 import { OrderListLink } from "./order-links";
 import { OrderStock } from "@/modules/stock/order-stock";
 import { OrderFinance } from "@/modules/finance/order-finance";
+import { OrderTrace } from "./order-trace";
 type Detail = Awaited<ReturnType<typeof getOrder>>;
 type NextStatus = Exclude<OrderStatus, "rascunho">;
 type ItemDraft = {
@@ -217,6 +218,8 @@ function OrderDocument({
       client.invalidateQueries({ queryKey: ["admin", companyId, "auditoria"] }),
       // Concluding or cancelling an order may post or reverse stock.
       client.invalidateQueries({ queryKey: ["stock", companyId] }),
+      // ...and generate or cancel the payable/receivable.
+      client.invalidateQueries({ queryKey: ["finance", companyId] }),
     ]);
   const save = useServerFn(saveOrder);
   const saving = useMutation({
@@ -877,6 +880,9 @@ function OrderDocument({
           canView={can(permissions, kind === "entrada" ? "contas-pagar" : "contas-receber")}
         />
       )}
+      {order && order.status !== "rascunho" && (
+        <OrderTrace companyId={companyId} kind={kind} orderId={order.id} numero={order.numero} />
+      )}
       {order && (
         <section className="order-section">
           <h2>Histórico</h2>
@@ -915,7 +921,9 @@ function OrderDocument({
             <AlertDialogTitle>{pending ? `${transitionLabels[pending]}?` : ""}</AlertDialogTitle>
             <AlertDialogDescription>
               {pending === "cancelado"
-                ? "O pedido não será apagado, mas não poderá voltar a ser confirmado. Informe o motivo."
+                ? status === "concluido"
+                  ? `O pedido não será apagado. A movimentação de estoque será estornada e a ${kind === "entrada" ? "conta a pagar" : "conta a receber"} será cancelada. Se a conta já tiver baixas, estorne as baixas antes. Informe o motivo.`
+                  : "O pedido não será apagado, mas não poderá voltar a ser confirmado. Informe o motivo."
                 : pending === "confirmado"
                   ? "Após a confirmação o pedido não poderá mais ser editado. Estoque e financeiro não são movimentados nesta etapa."
                   : pending === "concluido"

@@ -34,3 +34,10 @@
 - [x] Gerar contas a pagar e a receber somente na conclusão do pedido, junto com o estoque.
 - [x] Importar extratos bancários por CSV e conciliar os lançamentos com os movimentos do financeiro.
 - [x] Testar regras e fluxo na tela e documentar.
+
+## Integração dos módulos
+
+- [x] Cancelamento de pedido concluído com estorno de estoque e cancelamento da conta; rastreio do pedido no banco.
+- [x] Dashboard com indicadores reais (vendas, compras, contas, vencidas, estoque baixo, saldo, previstos, fluxo de caixa).
+- [x] Navegação entre pedido, estoque, conta, parcelas, baixas e movimentos, e linha do tempo de auditoria.
+- [x] Testes de integração dos fluxos de entrada, saída, cancelamento e duplicidade; documentação.

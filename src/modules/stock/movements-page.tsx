@@ -1,3 +1,4 @@
+import { OrderLink } from "@/modules/orders/order-links";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -47,6 +48,8 @@ function Movements({ search, onSearch, companyId, permissions }: Props & StockSc
   const { data, isFetching } = useSuspenseQuery(movementsOptions(companyId, search));
   const [creating, setCreating] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
+  // A link from an order opens its movement through the URL.
+  const shown = open ?? (search.ver || null);
   const kinds = manualKinds.filter((kind) =>
     can(permissions, "movimentacoes", manualPermission(kind.tipo)),
   );
@@ -140,7 +143,7 @@ function Movements({ search, onSearch, companyId, permissions }: Props & StockSc
                 <td>{dateTimeText(row.data_movimento)}</td>
                 <td>{typeLabels[row.tipo]}</td>
                 <td>
-                  <span title={row.documento}>{row.documento || "—"}</span>
+                  <OriginLink origem={row.origem} id={row.origem_id} text={row.documento} />
                 </td>
                 <td className="order-num">{row.quantidade_itens}</td>
                 <td>{row.usuario_nome || "—"}</td>
@@ -195,12 +198,16 @@ function Movements({ search, onSearch, companyId, permissions }: Props & StockSc
           onClose={() => setCreating(false)}
         />
       )}
-      {open && (
+      {shown && (
         <MovementDialog
+          key={shown}
           companyId={companyId}
-          id={open}
+          id={shown}
           canEstornar={can(permissions, "movimentacoes", "estornar")}
-          onClose={() => setOpen(null)}
+          onClose={() => {
+            setOpen(null);
+            if (search.ver) onSearch({ ...search, ver: "" });
+          }}
         />
       )}
     </>
@@ -450,7 +457,9 @@ export function MovementDialog({
         <>
           <section className="catalog-form-section">
             <h2>Origem</h2>
-            <p className="text-sm">{doc.documento || "—"}</p>
+            <p className="text-sm">
+              <OriginLink origem={doc.origem} id={doc.origem_id} text={doc.documento} />
+            </p>
             {doc.motivo && <p className="order-hint">Motivo: {doc.motivo}</p>}
             {doc.observacao && <p className="order-hint">Observação: {doc.observacao}</p>}
             {doc.estornado && (
@@ -512,4 +521,18 @@ export function MovementDialog({
       )}
     </StockDialog>
   );
+}
+/** A movement posted by an order links back to that order. */
+function OriginLink({ origem, id, text }: { origem: string; id: string | null; text: string }) {
+  if (id && (origem === "pedido_entrada" || origem === "pedido_saida"))
+    return (
+      <OrderLink
+        kind={origem === "pedido_entrada" ? "entrada" : "saida"}
+        id={id}
+        className="order-number-link"
+      >
+        {text || "Pedido"}
+      </OrderLink>
+    );
+  return <span title={text}>{text || "—"}</span>;
 }

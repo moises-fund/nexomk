@@ -43,3 +43,7 @@ Consulte [a documentação do módulo](docs/estoque.md) para tabelas, relacionam
 ## Nexo MK — Financeiro
 
 Consulte [a documentação do módulo](docs/financeiro.md) para tabelas, relacionamentos, baixas, estornos, transferências, fluxo de caixa, políticas RLS e integração com pedidos.
+
+## Nexo MK — Integração
+
+Pedidos, estoque, financeiro e auditoria funcionam em uma única transação por mudança de status. Consulte [a documentação da integração](docs/integracao.md) para o fluxo, cancelamentos, idempotência, navegação entre documentos, dashboard e testes.

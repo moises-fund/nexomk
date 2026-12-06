@@ -2535,6 +2535,10 @@ export type Database = {
         Args: { _cnpj: string; _nome_fantasia: string; _razao_social: string }
         Returns: string
       }
+      dashboard_summary: {
+        Args: { _ate: string; _de: string; _empresa: string }
+        Returns: Json
+      }
       delete_statement_import: {
         Args: { _empresa: string; _id: string }
         Returns: string
@@ -2687,6 +2691,10 @@ export type Database = {
         Returns: Json
       }
       order_stock_state: {
+        Args: { _empresa: string; _pedido: string }
+        Returns: Json
+      }
+      order_trace: {
         Args: { _empresa: string; _pedido: string }
         Returns: Json
       }

@@ -62,3 +62,5 @@ use the editor.
 - Orders post stock on conclusion and reverse it on cancellation inside `change_order_status`; the order screen only triggers early posting through `post_order_stock`.
 - Stock screens and rules live in `src/modules/stock`, with quantities as decimal strings and BigInt math like order money; details are in `docs/estoque.md`.
 - Bank reconciliation only links imported statement lines (`extrato_*` tables) to existing `financeiro_movimentos`; it never creates or edits movements, and a reconciled movement must be unreconciled before it can be reversed.
+- A concluded order can only be cancelled; `change_order_status` then reverses stock and cancels the financial document in the same transaction, and refuses while settlements are active (the user rejected automatic settlement reversal).
+- Dashboard indicators and the order's related-documents panel come from the permission-aware read functions `dashboard_summary` and `order_trace`; never compute them in the client or from static values. Integration rules are in `docs/integracao.md`.

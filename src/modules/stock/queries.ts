@@ -36,10 +36,10 @@ export const kardexOptions = (companyId: string, produtoId: string, search: Kard
     queryKey: [...stockKey(companyId), "kardex", produtoId, search],
     queryFn: () => stockKardex({ data: { ...search, companyId, produtoId } }),
   });
-export const movementsOptions = (companyId: string, search: MovementsSearch) =>
+export const movementsOptions = (companyId: string, { ver: _ver, ...filter }: MovementsSearch) =>
   queryOptions({
-    queryKey: [...stockKey(companyId), "movimentacoes", search],
-    queryFn: () => listMovements({ data: { ...search, companyId } }),
+    queryKey: [...stockKey(companyId), "movimentacoes", filter],
+    queryFn: () => listMovements({ data: { ...filter, companyId } }),
   });
 export const transfersOptions = (companyId: string, page: number) =>
   queryOptions({

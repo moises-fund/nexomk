@@ -2,8 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   CalendarDays,
-  ArrowDownLeft,
-  ArrowUpRight,
   Package,
   Wallet,
   ContactRound,
@@ -21,6 +19,8 @@ import { Button } from "@/components/ui/button";
 import { foundationOptions, adminOptions } from "./queries";
 import { can } from "./navigation";
 import { AccessDenied } from "@/components/shared/states";
+import { DashboardIndicators } from "./dashboard-indicators";
+import type { DashboardPeriod } from "./validation";
 const modules = [
   {
     title: "Cadastros",
@@ -115,7 +115,13 @@ function RecentActivity({ companyId }: { companyId: string }) {
     </div>
   );
 }
-export function Dashboard() {
+export function Dashboard({
+  period,
+  onPeriod,
+}: {
+  period: DashboardPeriod;
+  onPeriod: (period: DashboardPeriod) => void;
+}) {
   const { data } = useSuspenseQuery(foundationOptions());
   if (data.company && !can(data.permissions, "dashboard")) return <AccessDenied />;
   const name = data.profile.display_name.split(" ")[0] || "bem-vindo";
@@ -166,28 +172,9 @@ export function Dashboard() {
           <path d="m46 26 4 4 4-4M10 38l4-4 4 4" stroke="currentColor" strokeWidth="2" />
         </svg>
       </section>
-      <section className="metrics-grid" aria-label="Indicadores">
-        {[
-          { title: "Contas a receber", icon: ArrowDownLeft, tone: "success" },
-          { title: "Contas a pagar", icon: ArrowUpRight, tone: "blue" },
-          { title: "Produtos em estoque", icon: Package, tone: "amber" },
-          { title: "Saldo em caixa", icon: Wallet, tone: "violet" },
-        ].map((metric) => (
-          <div className={`metric tone-${metric.tone}`} key={metric.title}>
-            <div className="metric-top">
-              <span>{metric.title}</span>
-              <div className="metric-icon">
-                <metric.icon size={17} />
-              </div>
-            </div>
-            <div className="metric-value">—</div>
-            <div className="metric-note">
-              <Circle size={6} />
-              Aguardando ativação do módulo
-            </div>
-          </div>
-        ))}
-      </section>
+      {data.company && (
+        <DashboardIndicators companyId={data.company.id} period={period} onPeriod={onPeriod} />
+      )}
       <div className="section-heading">
         <div>
           <h2>Seu espaço de trabalho</h2>
@@ -204,8 +191,8 @@ export function Dashboard() {
                 <div className="module-symbol">
                   <module.icon size={20} />
                 </div>
-                <span className={`status-tag ${module.title === "Administração" ? "active" : ""}`}>
-                  {module.title === "Administração" ? "Disponível" : "Em preparação"}
+                <span className={`status-tag ${module.title === "Relatórios" ? "" : "active"}`}>
+                  {module.title === "Relatórios" ? "Em preparação" : "Disponível"}
                 </span>
               </div>
               <h3>{module.title}</h3>

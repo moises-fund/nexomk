@@ -208,12 +208,13 @@ export const stockKardex = createServerFn({ method: "POST" })
     };
   });
 const documentColumns =
-  "id,numero,tipo,origem,documento,motivo,observacao,quantidade_itens,data_movimento,usuario_nome,estorno_de,estornado_por,estornado_em";
+  "id,numero,tipo,origem,origem_id,documento,motivo,observacao,quantidade_itens,data_movimento,usuario_nome,estorno_de,estornado_por,estornado_em";
 const document = (row: Row) => ({
   id: text(row, "id"),
   numero: text(row, "numero"),
   tipo: text(row, "tipo") as MovementType,
   origem: text(row, "origem"),
+  origem_id: nullable(row, "origem_id"),
   documento: text(row, "documento"),
   motivo: text(row, "motivo"),
   observacao: text(row, "observacao"),

@@ -92,6 +92,20 @@
       "when": 1796522763255,
       "tag": "0012_financeiro_conclusao_e_conciliacao",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796523905562,
+      "tag": "0013_integracao_modulos",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796524388066,
+      "tag": "0014_cancelamento_mensagens",
+      "breakpoints": true
     }
   ]
 }

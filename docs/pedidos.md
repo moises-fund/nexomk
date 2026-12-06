@@ -4,7 +4,7 @@
 
 Pedidos de entrada (fornecedor) e de saída (cliente) com itens, totais automáticos, condição de pagamento, parcelas, fluxo de status, histórico e cancelamento com motivo. Empresa, permissões, cadastros e auditoria existentes foram reaproveitados; nada foi recriado.
 
-O pedido é um documento comercial. Desde o módulo de Estoque ele movimenta o estoque ao ser concluído (ver `docs/estoque.md`); ele **não** gera contas a pagar/receber e **não** emite NF-e.
+O pedido é um documento comercial. Ao ser concluído ele movimenta o estoque e gera a conta a pagar ou a receber, no mesmo passo (ver `docs/integracao.md`); ele **não** é a conta e **não** emite NF-e.
 
 ## Tabelas criadas
 
@@ -34,7 +34,7 @@ RASCUNHO → CONFIRMADO → EM PROCESSAMENTO → CONCLUÍDO
 
 - Somente rascunhos podem ser editados.
 - Confirmar exige ao menos um item, cliente/fornecedor e produtos ativos e parcelas somando o valor líquido.
-- Cancelado e concluído são finais: cancelado não volta a confirmado; concluído não é editado nem cancelado. Um estorno de pedido concluído deverá ser um fluxo próprio no futuro.
+- Cancelado é final: não volta a confirmado. Concluído não é editado e só pode ser cancelado, com motivo; o cancelamento estorna o estoque e cancela a conta gerada (ver `docs/integracao.md`).
 - Cancelar exige motivo (5 a 500 caracteres) e registra usuário, data/hora, status anterior e novo. O pedido nunca é apagado.
 
 ## Transações e integridade

@@ -326,3 +326,79 @@ export const paymentMethods = createServerFn({ method: "POST" })
     if (result.error) throw new Error("Não foi possível carregar as formas de pagamento.");
     return (result.data ?? []).map((row) => ({ value: row.id, label: row.nome }));
   });
+const list = (value: unknown) => (Array.isArray(value) ? (value as Row[]) : []);
+/** Everything the order generated (stock, account, installments, settlements, movements) and who did it. */
+export const getOrderTrace = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => detailSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    // The database function checks the order permission and hides the parts the user may not view.
+    const result = await context.supabase.rpc("order_trace", {
+      _empresa: data.companyId,
+      _pedido: data.id,
+    });
+    if (result.error || !result.data)
+      throw new Error(failure(result.error, "Não foi possível carregar os documentos do pedido."));
+    const row = result.data as Row;
+    return {
+      verEstoque: row["ver_estoque"] === true,
+      verFinanceiro: row["ver_financeiro"] === true,
+      estoque: list(row["estoque"]).map((doc) => ({
+        id: text(doc, "id"),
+        numero: text(doc, "numero"),
+        tipo: text(doc, "tipo"),
+        data: text(doc, "data"),
+        itens: Number(doc["itens"] ?? 0),
+        usuario_nome: text(doc, "usuario_nome"),
+        estorno: doc["estorno"] === true,
+        estornado: doc["estornado"] === true,
+      })),
+      titulos: list(row["titulos"]).map((title) => ({
+        id: text(title, "id"),
+        numero: text(title, "numero"),
+        tipo: text(title, "tipo") as "pagar" | "receber",
+        status: text(title, "status"),
+        valor_original: text(title, "valor_original"),
+        valor_baixado: text(title, "valor_baixado"),
+        saldo: text(title, "saldo"),
+        criado_por_nome: text(title, "criado_por_nome"),
+        created_at: text(title, "created_at"),
+        parcelas: list(title["parcelas"]).map((parcel) => ({
+          id: text(parcel, "id"),
+          numero: Number(parcel["numero"] ?? 0),
+          vencimento: text(parcel, "vencimento"),
+          valor_original: text(parcel, "valor_original"),
+          saldo: text(parcel, "saldo"),
+          status: text(parcel, "status"),
+        })),
+        baixas: list(title["baixas"]).map((settlement) => ({
+          id: text(settlement, "id"),
+          numero: text(settlement, "numero"),
+          parcela_numero: Number(settlement["parcela_numero"] ?? 0),
+          data: text(settlement, "data"),
+          valor: text(settlement, "valor"),
+          conta_id: text(settlement, "conta_id"),
+          conta_nome: text(settlement, "conta_nome"),
+          usuario_nome: text(settlement, "usuario_nome"),
+          estornada_em: nullable(settlement, "estornada_em"),
+          estornada_por_nome: text(settlement, "estornada_por_nome"),
+          movimentos: list(settlement["movimentos"]).map((movement) => ({
+            id: text(movement, "id"),
+            data: text(movement, "data"),
+            sentido: Number(movement["sentido"] ?? 1),
+            valor: text(movement, "valor"),
+            estorno: movement["estorno"] === true,
+            conciliado: movement["conciliado"] === true,
+          })),
+        })),
+      })),
+      eventos: list(row["eventos"]).map((event) => ({
+        id: text(event, "id"),
+        quando: text(event, "quando"),
+        acao: text(event, "acao"),
+        tabela: text(event, "tabela"),
+        modulo: text(event, "modulo"),
+        usuario_nome: text(event, "usuario_nome"),
+      })),
+    };
+  });
