@@ -158,3 +158,45 @@ export const categorySchema = z.object({
   descricao: z.string().trim().max(500, "Use no máximo 500 caracteres na descrição."),
   status: z.enum(["ativo", "inativo"]),
 });
+export const reconciliationFilters = ["pendente", "conciliado", "ignorado", "todos"] as const;
+export const reconciliationSearchSchema = z.object({
+  conta: optionalId.default(""),
+  situacao: z.enum(reconciliationFilters).default("pendente"),
+  de: dateFilter,
+  ate: dateFilter,
+  page,
+});
+export type ReconciliationSearch = z.infer<typeof reconciliationSearchSchema>;
+export const reconciliationSchema = reconciliationSearchSchema.extend({ companyId });
+export type ReconciliationInput = z.infer<typeof reconciliationSchema>;
+const signedMoney = z
+  .string()
+  .regex(/^-?\d{1,12}\.\d{2}$/, "O arquivo tem um valor inválido.")
+  .refine((value) => !/^-?0+\.00$/.test(value), "O arquivo tem um lançamento com valor zero.");
+export const statementImportSchema = z.object({
+  companyId,
+  chave: z.uuid(),
+  conta_bancaria_id: z.uuid("Selecione a conta bancária do extrato."),
+  arquivo: z.string().trim().max(200),
+  linhas: z
+    .array(
+      z.object({
+        data: z.iso.date("O arquivo tem uma data inválida."),
+        descricao: z.string().trim().max(300),
+        documento: z.string().trim().max(60),
+        valor: signedMoney,
+      }),
+    )
+    .min(1, "Nenhum lançamento para importar. Confira o arquivo e as colunas.")
+    .max(2000, "Importe no máximo 2000 lançamentos por arquivo."),
+});
+export const reconcileSchema = z.object({
+  companyId,
+  id: z.uuid(),
+  movimentos: z
+    .array(z.uuid())
+    .min(1, "Selecione ao menos um movimento do financeiro.")
+    .max(50, "Selecione no máximo 50 movimentos."),
+});
+export const ignoreEntrySchema = z.object({ companyId, id: z.uuid(), ignorar: z.boolean() });
+export const accountActionSchema = z.object({ companyId, conta: z.uuid() });

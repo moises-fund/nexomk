@@ -85,6 +85,13 @@
       "when": 1796433987905,
       "tag": "0011_financeiro_estorno_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796522763255,
+      "tag": "0012_financeiro_conclusao_e_conciliacao",
+      "breakpoints": true
     }
   ]
 }

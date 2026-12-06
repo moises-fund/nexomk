@@ -50,7 +50,8 @@ export function OrderFinance({
     onError: (error) => toast.error(error.message),
   });
   const active = finance && finance.status !== "cancelado";
-  const canPost = ["confirmado", "em_processamento", "concluido"].includes(status);
+  // Same rule as the database: the account is generated when the order is concluded.
+  const canPost = status === "concluido";
   return (
     <section className="order-section">
       <h2>Financeiro</h2>
@@ -62,7 +63,9 @@ export function OrderFinance({
               ? `A conta nº ${finance.numero} gerada por este pedido foi cancelada.`
               : status === "cancelado"
                 ? "Este pedido não gerou contas financeiras."
-                : `Este pedido ainda não gerou a ${meta.singular}.`}
+                : status === "concluido"
+                  ? `Este pedido ainda não gerou a ${meta.singular}.`
+                  : `A ${meta.singular} será gerada quando o pedido for concluído.`}
         </p>
         {active && canView && (
           <Button variant="outline" size="sm" asChild>

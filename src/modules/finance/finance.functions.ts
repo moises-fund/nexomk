@@ -2,15 +2,20 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { CategoryType, Situation, TitleKind } from "./config";
 import {
+  accountActionSchema,
   cancelSchema,
   cashFlowSchema,
   categorySchema,
   companySchema,
   detailSchema,
+  ignoreEntrySchema,
   listSchema,
+  reconcileSchema,
+  reconciliationSchema,
   reverseSchema,
   settleSchema,
   settlementsSchema,
+  statementImportSchema,
   statementSchema,
   titleSaveSchema,
   titlesSchema,
@@ -441,4 +446,174 @@ export const postOrderFinance = createServerFn({ method: "POST" })
     if (result.error)
       throw new Error(failure(result.error, "Não foi possível gerar as contas do pedido."));
     return { id: result.data ?? null };
+  });
+type StatementMovement = {
+  id: string;
+  data: string;
+  descricao: string;
+  origem: string;
+  sentido: number;
+  valor: string;
+};
+const movement = (row: Row): StatementMovement => ({
+  id: text(row, "id"),
+  data: text(row, "data"),
+  descricao: text(row, "descricao"),
+  origem: text(row, "origem"),
+  sentido: Number(row["sentido"] ?? 1),
+  valor: text(row, "valor"),
+});
+export const statementReconciliation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => reconciliationSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    // One permission-checked read: accounts, summary, bank lines with their matches, and imports.
+    const result = await context.supabase.rpc("statement_reconciliation", {
+      _empresa: data.companyId,
+      _conta: orNull(data.conta),
+      _situacao: data.situacao,
+      _de: orNull(data.de),
+      _ate: orNull(data.ate),
+      _limit: PAGE,
+      _offset: (data.page - 1) * PAGE,
+    });
+    if (result.error || !result.data)
+      throw new Error(failure(result.error, "Não foi possível carregar a conciliação bancária."));
+    const row = result.data as Row;
+    const summary = (row["resumo"] ?? {}) as Row;
+    return {
+      pageSize: PAGE,
+      total: Number(row["total"] ?? 0),
+      movimentosLivres: Number(row["movimentos_livres"] ?? 0),
+      contas: rows(row["contas"]).map((item) => ({
+        id: text(item, "id"),
+        descricao: text(item, "descricao"),
+        status: text(item, "status"),
+        pendentes: Number(item["pendentes"] ?? 0),
+      })),
+      resumo: {
+        pendentes: Number(summary["pendentes"] ?? 0),
+        conciliados: Number(summary["conciliados"] ?? 0),
+        ignorados: Number(summary["ignorados"] ?? 0),
+        pendente_entradas: text(summary, "pendente_entradas") || "0.00",
+        pendente_saidas: text(summary, "pendente_saidas") || "0.00",
+      },
+      rows: rows(row["rows"]).map((item) => ({
+        id: text(item, "id"),
+        data: text(item, "data"),
+        descricao: text(item, "descricao"),
+        documento: text(item, "documento"),
+        sentido: Number(item["sentido"] ?? 1),
+        valor: text(item, "valor"),
+        status: text(item, "status"),
+        conciliado_por_nome: text(item, "conciliado_por_nome"),
+        compativeis: Number(item["compativeis"] ?? 0),
+        movimentos: rows(item["movimentos"]).map(movement),
+      })),
+      importacoes: rows(row["importacoes"]).map((item) => ({
+        id: text(item, "id"),
+        numero: text(item, "numero"),
+        arquivo: text(item, "arquivo"),
+        lancamentos: Number(item["lancamentos"] ?? 0),
+        duplicados: Number(item["duplicados"] ?? 0),
+        periodo_inicio: nullable(item, "periodo_inicio"),
+        periodo_fim: nullable(item, "periodo_fim"),
+        usuario_nome: text(item, "usuario_nome"),
+        created_at: text(item, "created_at"),
+      })),
+    };
+  });
+export const statementCandidates = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => detailSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const result = await context.supabase.rpc("statement_candidates", {
+      _empresa: data.companyId,
+      _lancamento: data.id,
+    });
+    if (result.error)
+      throw new Error(failure(result.error, "Não foi possível carregar os movimentos."));
+    return rows(result.data).map((item) => ({ ...movement(item), exato: item["exato"] === true }));
+  });
+export const importStatement = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => statementImportSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { companyId, ...values } = data;
+    // One transaction stores the import and its lines; lines already imported are skipped.
+    const result = await context.supabase.rpc("import_bank_statement", {
+      _empresa: companyId,
+      _dados: values,
+    });
+    if (result.error || !result.data)
+      throw new Error(failure(result.error, "Não foi possível importar o extrato."));
+    const row = result.data as Row;
+    return {
+      numero: text(row, "numero"),
+      importados: Number(row["importados"] ?? 0),
+      duplicados: Number(row["duplicados"] ?? 0),
+    };
+  });
+export const reconcileEntry = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => reconcileSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const result = await context.supabase.rpc("reconcile_statement_entry", {
+      _empresa: data.companyId,
+      _lancamento: data.id,
+      _movimentos: data.movimentos,
+    });
+    if (result.error)
+      throw new Error(failure(result.error, "Não foi possível conciliar o lançamento."));
+    return { ok: true };
+  });
+export const unreconcileEntry = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => detailSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const result = await context.supabase.rpc("unreconcile_statement_entry", {
+      _empresa: data.companyId,
+      _lancamento: data.id,
+    });
+    if (result.error)
+      throw new Error(failure(result.error, "Não foi possível desfazer a conciliação."));
+    return { ok: true };
+  });
+export const ignoreEntry = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => ignoreEntrySchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const result = await context.supabase.rpc("ignore_statement_entry", {
+      _empresa: data.companyId,
+      _lancamento: data.id,
+      _ignorar: data.ignorar,
+    });
+    if (result.error)
+      throw new Error(failure(result.error, "Não foi possível alterar o lançamento."));
+    return { ok: true };
+  });
+export const autoReconcile = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => accountActionSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    // Only unambiguous pairs are matched: same value and direction, dates up to 3 days apart.
+    const result = await context.supabase.rpc("auto_reconcile_statement", {
+      _empresa: data.companyId,
+      _conta: data.conta,
+    });
+    if (result.error)
+      throw new Error(failure(result.error, "Não foi possível conciliar automaticamente."));
+    return { conciliados: Number(result.data ?? 0) };
+  });
+export const deleteStatementImport = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => detailSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const result = await context.supabase.rpc("delete_statement_import", {
+      _empresa: data.companyId,
+      _id: data.id,
+    });
+    if (result.error)
+      throw new Error(failure(result.error, "Não foi possível excluir a importação."));
+    return { ok: true };
   });

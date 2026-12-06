@@ -33,6 +33,7 @@ import { Route as AuthenticatedEstoqueMovimentacoesRouteImport } from './routes/
 import { Route as AuthenticatedEstoqueTransferenciasRouteImport } from './routes/_authenticated/estoque.transferencias'
 import { Route as AuthenticatedFinanceiroBaixaDocumentosRouteImport } from './routes/_authenticated/financeiro.baixa-documentos'
 import { Route as AuthenticatedFinanceiroCategoriasRouteImport } from './routes/_authenticated/financeiro.categorias'
+import { Route as AuthenticatedFinanceiroConciliacaoRouteImport } from './routes/_authenticated/financeiro.conciliacao'
 import { Route as AuthenticatedFinanceiroContasBancariasRouteImport } from './routes/_authenticated/financeiro.contas-bancarias'
 import { Route as AuthenticatedFinanceiroContasPagarRouteImport } from './routes/_authenticated/financeiro.contas-pagar'
 import { Route as AuthenticatedFinanceiroContasReceberRouteImport } from './routes/_authenticated/financeiro.contas-receber'
@@ -187,6 +188,12 @@ const AuthenticatedFinanceiroCategoriasRoute =
     path: '/financeiro/categorias',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedFinanceiroConciliacaoRoute =
+  AuthenticatedFinanceiroConciliacaoRouteImport.update({
+    id: '/financeiro/conciliacao',
+    path: '/financeiro/conciliacao',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedFinanceiroContasBancariasRoute =
   AuthenticatedFinanceiroContasBancariasRouteImport.update({
     id: '/financeiro/contas-bancarias',
@@ -314,6 +321,7 @@ export interface FileRoutesByFullPath {
   '/estoque/transferencias': typeof AuthenticatedEstoqueTransferenciasRoute
   '/financeiro/baixa-documentos': typeof AuthenticatedFinanceiroBaixaDocumentosRoute
   '/financeiro/categorias': typeof AuthenticatedFinanceiroCategoriasRoute
+  '/financeiro/conciliacao': typeof AuthenticatedFinanceiroConciliacaoRoute
   '/financeiro/contas-bancarias': typeof AuthenticatedFinanceiroContasBancariasRoute
   '/financeiro/contas-pagar': typeof AuthenticatedFinanceiroContasPagarRoute
   '/financeiro/contas-receber': typeof AuthenticatedFinanceiroContasReceberRoute
@@ -356,6 +364,7 @@ export interface FileRoutesByTo {
   '/estoque/transferencias': typeof AuthenticatedEstoqueTransferenciasRoute
   '/financeiro/baixa-documentos': typeof AuthenticatedFinanceiroBaixaDocumentosRoute
   '/financeiro/categorias': typeof AuthenticatedFinanceiroCategoriasRoute
+  '/financeiro/conciliacao': typeof AuthenticatedFinanceiroConciliacaoRoute
   '/financeiro/contas-bancarias': typeof AuthenticatedFinanceiroContasBancariasRoute
   '/financeiro/contas-pagar': typeof AuthenticatedFinanceiroContasPagarRoute
   '/financeiro/contas-receber': typeof AuthenticatedFinanceiroContasReceberRoute
@@ -400,6 +409,7 @@ export interface FileRoutesById {
   '/_authenticated/estoque/transferencias': typeof AuthenticatedEstoqueTransferenciasRoute
   '/_authenticated/financeiro/baixa-documentos': typeof AuthenticatedFinanceiroBaixaDocumentosRoute
   '/_authenticated/financeiro/categorias': typeof AuthenticatedFinanceiroCategoriasRoute
+  '/_authenticated/financeiro/conciliacao': typeof AuthenticatedFinanceiroConciliacaoRoute
   '/_authenticated/financeiro/contas-bancarias': typeof AuthenticatedFinanceiroContasBancariasRoute
   '/_authenticated/financeiro/contas-pagar': typeof AuthenticatedFinanceiroContasPagarRoute
   '/_authenticated/financeiro/contas-receber': typeof AuthenticatedFinanceiroContasReceberRoute
@@ -444,6 +454,7 @@ export interface FileRouteTypes {
     | '/estoque/transferencias'
     | '/financeiro/baixa-documentos'
     | '/financeiro/categorias'
+    | '/financeiro/conciliacao'
     | '/financeiro/contas-bancarias'
     | '/financeiro/contas-pagar'
     | '/financeiro/contas-receber'
@@ -486,6 +497,7 @@ export interface FileRouteTypes {
     | '/estoque/transferencias'
     | '/financeiro/baixa-documentos'
     | '/financeiro/categorias'
+    | '/financeiro/conciliacao'
     | '/financeiro/contas-bancarias'
     | '/financeiro/contas-pagar'
     | '/financeiro/contas-receber'
@@ -529,6 +541,7 @@ export interface FileRouteTypes {
     | '/_authenticated/estoque/transferencias'
     | '/_authenticated/financeiro/baixa-documentos'
     | '/_authenticated/financeiro/categorias'
+    | '/_authenticated/financeiro/conciliacao'
     | '/_authenticated/financeiro/contas-bancarias'
     | '/_authenticated/financeiro/contas-pagar'
     | '/_authenticated/financeiro/contas-receber'
@@ -725,6 +738,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedFinanceiroCategoriasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/financeiro/conciliacao': {
+      id: '/_authenticated/financeiro/conciliacao'
+      path: '/financeiro/conciliacao'
+      fullPath: '/financeiro/conciliacao'
+      preLoaderRoute: typeof AuthenticatedFinanceiroConciliacaoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/financeiro/contas-bancarias': {
       id: '/_authenticated/financeiro/contas-bancarias'
       path: '/financeiro/contas-bancarias'
@@ -868,6 +888,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedEstoqueTransferenciasRoute: typeof AuthenticatedEstoqueTransferenciasRoute
   AuthenticatedFinanceiroBaixaDocumentosRoute: typeof AuthenticatedFinanceiroBaixaDocumentosRoute
   AuthenticatedFinanceiroCategoriasRoute: typeof AuthenticatedFinanceiroCategoriasRoute
+  AuthenticatedFinanceiroConciliacaoRoute: typeof AuthenticatedFinanceiroConciliacaoRoute
   AuthenticatedFinanceiroContasBancariasRoute: typeof AuthenticatedFinanceiroContasBancariasRoute
   AuthenticatedFinanceiroContasPagarRoute: typeof AuthenticatedFinanceiroContasPagarRoute
   AuthenticatedFinanceiroContasReceberRoute: typeof AuthenticatedFinanceiroContasReceberRoute
@@ -919,6 +940,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedFinanceiroBaixaDocumentosRoute,
   AuthenticatedFinanceiroCategoriasRoute:
     AuthenticatedFinanceiroCategoriasRoute,
+  AuthenticatedFinanceiroConciliacaoRoute:
+    AuthenticatedFinanceiroConciliacaoRoute,
   AuthenticatedFinanceiroContasBancariasRoute:
     AuthenticatedFinanceiroContasBancariasRoute,
   AuthenticatedFinanceiroContasPagarRoute:

@@ -225,7 +225,7 @@ function Titles({ kind, search, onSearch, companyId, permissions }: Props & Fina
             <p>
               {filtered
                 ? "Ajuste os filtros para ver outras contas."
-                : "Não há contas pendentes. Contas de pedidos confirmados aparecem aqui."}
+                : "Não há contas pendentes. Contas de pedidos concluídos aparecem aqui."}
             </p>
           </div>
         )}

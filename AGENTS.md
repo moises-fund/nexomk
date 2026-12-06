@@ -49,7 +49,7 @@ use the editor.
 - Order writes go only through the transactional PostgreSQL functions `save_order` and `change_order_status`; order tables are read-only for users, so a document is never partially saved.
 - Order status rules, draft-only editing and installment-sum checks are enforced by database triggers and mirrored in `src/modules/orders/config.ts`; the screen never decides a transition alone.
 - Monetary and quantity values stay NUMERIC in the database, travel as decimal strings and are computed with BigInt in `src/modules/orders/money.ts`; JavaScript floats must not carry money.
-- Orders are commercial documents only; the payable/receivable is a separate `financeiro_titulos` document that references the order, generated once by `finance_post_order` inside `change_order_status` and cancelled with the order.
+- Orders are commercial documents only; the payable/receivable is a separate `financeiro_titulos` document that references the order, generated once by `finance_post_order` when `change_order_status` concludes the order (same step as the stock posting).
 - Finance keeps document (`financeiro_titulos`), installment, settlement and cash movement as separate tables written only by permission-checked functions under `finance_lock`; one entity never stands in for another.
 - Settlements, transfers and movements are immutable; corrections are reversals posting inverse movements, and BEFORE-trigger guards must ignore generated columns.
 - Bank balances and cash flow derive from `financeiro_movimentos` plus the opening balance; "vencido" is derived at read time, never stored.
@@ -61,3 +61,4 @@ use the editor.
 - Stock idempotency relies on the unique `(empresa_id, origem, origem_id)` index plus a client `chave_idempotencia`; any new source document must post through it rather than check-then-insert in the app.
 - Orders post stock on conclusion and reverse it on cancellation inside `change_order_status`; the order screen only triggers early posting through `post_order_stock`.
 - Stock screens and rules live in `src/modules/stock`, with quantities as decimal strings and BigInt math like order money; details are in `docs/estoque.md`.
+- Bank reconciliation only links imported statement lines (`extrato_*` tables) to existing `financeiro_movimentos`; it never creates or edits movements, and a reconciled movement must be unreconciled before it can be reversed.

@@ -1014,6 +1014,201 @@ export type Database = {
           },
         ]
       }
+      extrato_conciliacoes: {
+        Row: {
+          created_at: string
+          empresa_id: string
+          id: string
+          lancamento_id: string
+          movimento_id: string
+          user_id: string | null
+          usuario_nome: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          empresa_id: string
+          id?: string
+          lancamento_id: string
+          movimento_id: string
+          user_id?: string | null
+          usuario_nome?: string
+        }
+        Update: {
+          created_at?: string
+          empresa_id?: string
+          id?: string
+          lancamento_id?: string
+          movimento_id?: string
+          user_id?: string | null
+          usuario_nome?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "extrato_conciliacoes_lancamento_fk"
+            columns: ["lancamento_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "extrato_lancamentos"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "extrato_conciliacoes_movimento_id_fkey"
+            columns: ["movimento_id"]
+            isOneToOne: true
+            referencedRelation: "financeiro_movimentos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      extrato_importacoes: {
+        Row: {
+          arquivo_nome: string
+          chave_idempotencia: string
+          conta_bancaria_id: string
+          conta_nome: string
+          created_at: string
+          empresa_id: string
+          id: string
+          numero: number
+          periodo_fim: string | null
+          periodo_inicio: string | null
+          quantidade_duplicados: number
+          quantidade_lancamentos: number
+          total_entradas: number
+          total_saidas: number
+          user_id: string | null
+          usuario_nome: string
+        }
+        ComputedFields: never
+        Insert: {
+          arquivo_nome?: string
+          chave_idempotencia: string
+          conta_bancaria_id: string
+          conta_nome?: string
+          created_at?: string
+          empresa_id: string
+          id?: string
+          numero: number
+          periodo_fim?: string | null
+          periodo_inicio?: string | null
+          quantidade_duplicados?: number
+          quantidade_lancamentos?: number
+          total_entradas?: number
+          total_saidas?: number
+          user_id?: string | null
+          usuario_nome?: string
+        }
+        Update: {
+          arquivo_nome?: string
+          chave_idempotencia?: string
+          conta_bancaria_id?: string
+          conta_nome?: string
+          created_at?: string
+          empresa_id?: string
+          id?: string
+          numero?: number
+          periodo_fim?: string | null
+          periodo_inicio?: string | null
+          quantidade_duplicados?: number
+          quantidade_lancamentos?: number
+          total_entradas?: number
+          total_saidas?: number
+          user_id?: string | null
+          usuario_nome?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "extrato_importacoes_conta_fk"
+            columns: ["conta_bancaria_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "contas_bancarias"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "extrato_importacoes_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      extrato_lancamentos: {
+        Row: {
+          conciliado_em: string | null
+          conciliado_por: string | null
+          conciliado_por_nome: string
+          conta_bancaria_id: string
+          created_at: string
+          data_lancamento: string
+          descricao: string
+          documento: string
+          empresa_id: string
+          id: string
+          importacao_id: string
+          impressao: string
+          linha: number
+          sentido: number
+          status: string
+          updated_at: string
+          valor: number
+        }
+        ComputedFields: never
+        Insert: {
+          conciliado_em?: string | null
+          conciliado_por?: string | null
+          conciliado_por_nome?: string
+          conta_bancaria_id: string
+          created_at?: string
+          data_lancamento: string
+          descricao?: string
+          documento?: string
+          empresa_id: string
+          id?: string
+          importacao_id: string
+          impressao: string
+          linha: number
+          sentido: number
+          status?: string
+          updated_at?: string
+          valor: number
+        }
+        Update: {
+          conciliado_em?: string | null
+          conciliado_por?: string | null
+          conciliado_por_nome?: string
+          conta_bancaria_id?: string
+          created_at?: string
+          data_lancamento?: string
+          descricao?: string
+          documento?: string
+          empresa_id?: string
+          id?: string
+          importacao_id?: string
+          impressao?: string
+          linha?: number
+          sentido?: number
+          status?: string
+          updated_at?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "extrato_lancamentos_conta_fk"
+            columns: ["conta_bancaria_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "contas_bancarias"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "extrato_lancamentos_importacao_fk"
+            columns: ["importacao_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "extrato_importacoes"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
       financeiro_baixas: {
         Row: {
           chave_idempotencia: string
@@ -2303,6 +2498,10 @@ export type Database = {
         Args: { _acao: string; _modulo: string }
         Returns: string[]
       }
+      auto_reconcile_statement: {
+        Args: { _conta: string; _empresa: string }
+        Returns: number
+      }
       cancel_finance_title: {
         Args: { _empresa: string; _id: string; _motivo: string }
         Returns: string
@@ -2334,6 +2533,10 @@ export type Database = {
       }
       create_company: {
         Args: { _cnpj: string; _nome_fantasia: string; _razao_social: string }
+        Returns: string
+      }
+      delete_statement_import: {
+        Args: { _empresa: string; _id: string }
         Returns: string
       }
       finance_accounts: {
@@ -2458,6 +2661,14 @@ export type Database = {
         Args: { _dados: Json; _empresa: string }
         Returns: string
       }
+      ignore_statement_entry: {
+        Args: { _empresa: string; _ignorar: boolean; _lancamento: string }
+        Returns: string
+      }
+      import_bank_statement: {
+        Args: { _dados: Json; _empresa: string }
+        Returns: Json
+      }
       initialize_company: { Args: { _fields: Json }; Returns: string }
       my_companies: { Args: Record<PropertyKey, never>; Returns: string[] }
       my_permissions: {
@@ -2487,6 +2698,10 @@ export type Database = {
         Args: { _empresa: string; _pedido: string }
         Returns: string
       }
+      reconcile_statement_entry: {
+        Args: { _empresa: string; _lancamento: string; _movimentos: string[] }
+        Returns: string
+      }
       save_finance_category: {
         Args: { _dados: Json; _empresa: string; _id: string }
         Returns: string
@@ -2510,6 +2725,33 @@ export type Database = {
       start_stock_inventory: {
         Args: { _dados: Json; _empresa: string }
         Returns: string
+      }
+      statement_candidates: {
+        Args: { _empresa: string; _lancamento: string }
+        Returns: Json
+      }
+      statement_link: {
+        Args: {
+          _empresa: string
+          _lancamento: Omit<
+            Database["public"]["Tables"]["extrato_lancamentos"]["Row"],
+            Database["public"]["Tables"]["extrato_lancamentos"]["ComputedFields"]
+          >
+          _movimentos: string[]
+        }
+        Returns: undefined
+      }
+      statement_reconciliation: {
+        Args: {
+          _ate: string
+          _conta: string
+          _de: string
+          _empresa: string
+          _limit: number
+          _offset: number
+          _situacao: string
+        }
+        Returns: Json
       }
       stock_audit: {
         Args: {
@@ -2586,6 +2828,10 @@ export type Database = {
         Returns: string
       }
       stock_user_name: { Args: Record<PropertyKey, never>; Returns: string }
+      unreconcile_statement_entry: {
+        Args: { _empresa: string; _lancamento: string }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never

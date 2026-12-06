@@ -1801,3 +1801,60 @@
 .fin-tree li:last-child {
   border-bottom: 0;
 }
+.status-tag.fin-ignorado {
+  color: var(--muted-foreground);
+  background: var(--muted);
+}
+.rec-account {
+  flex: 1 1 240px;
+}
+.rec-moves {
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
+}
+.rec-preview {
+  max-height: 300px;
+  overflow: auto;
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.rec-preview thead th {
+  position: sticky;
+  top: 0;
+  background: var(--card);
+}
+.rec-preview tr.rec-off td {
+  color: var(--muted-foreground);
+  text-decoration: line-through;
+}
+.rec-preview tr.rec-exact td {
+  background: var(--accent);
+}
+.rec-more {
+  padding: 8px 12px;
+}
+.rec-total {
+  margin: 12px 0 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.rec-none {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.rec-none a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.rec-map {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+.data-table td.rec-wrap {
+  min-width: 220px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

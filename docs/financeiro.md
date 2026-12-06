@@ -47,9 +47,9 @@ Gatilhos (`finance_ledger_guard`) impedem alterar ou excluir movimentos, baixas 
 
 ## Integração com pedidos
 
-- Ao **confirmar** um pedido, `change_order_status` chama `finance_post_order`: pedido de entrada gera conta a pagar; pedido de saída gera conta a receber, com uma parcela por parcela do pedido (ou uma parcela única na data do pedido).
+- Ao **concluir** um pedido (no mesmo passo da movimentação de estoque), `change_order_status` chama `finance_post_order`: pedido de entrada gera conta a pagar; pedido de saída gera conta a receber, com uma parcela por parcela do pedido (ou uma parcela única na data do pedido).
 - Um índice único `(empresa_id, origem, origem_id)` para documentos não cancelados impede geração duplicada; a função devolve o documento existente.
-- Pedidos confirmados antes do módulo podem gerar a conta pelo botão no pedido (`post_order_finance`, permissão `criar` em contas a pagar/receber).
+- Pedidos concluídos sem conta ativa (anteriores ao módulo ou com a conta cancelada) podem gerar a conta pelo botão no pedido (`post_order_finance`, permissão `criar` em contas a pagar/receber). Confirmar ou processar um pedido não gera contas.
 - Ao **cancelar** o pedido, a conta é cancelada junto. Se houver baixa não estornada, o cancelamento do pedido é recusado.
 - Contas geradas por pedido não têm parceiro, emissão nem parcelas editáveis.
 
@@ -83,3 +83,26 @@ Auditoria (`auditoria`): criar, editar, baixa, baixa_parcial, estorno, cancelar 
 - Não há lançamento avulso direto na conta bancária (toda movimentação vem de baixa ou transferência), nem conciliação bancária.
 - A tela "Baixa de documentos" usa as permissões de contas a pagar/receber para decidir o que mostrar e baixar.
 - Relatórios financeiros da área "Relatórios" continuam fora deste módulo.
+
+## Conciliação bancária
+
+Tela `Financeiro › Conciliação bancária` (`/financeiro/conciliacao`, módulo de permissão `conciliacao-bancaria`).
+
+| Tabela | Conteúdo |
+| --- | --- |
+| `extrato_importacoes` | Um arquivo importado: conta, nome do arquivo, quantidades, período, totais e chave de idempotência. |
+| `extrato_lancamentos` | Linhas do extrato: data, descrição, documento, sentido (1 entrada, -1 saída), valor e situação (`pendente`, `conciliado`, `ignorado`). |
+| `extrato_conciliacoes` | Ligação entre um lançamento do extrato e um ou mais `financeiro_movimentos`. |
+
+Regras:
+
+- O CSV é lido no navegador (`statement-csv.ts`): separador `;`, `,`, tabulação ou `|`; UTF-8 ou Latin-1; datas `dd/mm/aaaa` ou `aaaa-mm-dd`; valores `1.234,56` ou `1234.56`; saída por sinal, parênteses, coluna Tipo (D/C) ou colunas Crédito/Débito. Linhas sem data, linhas de saldo e linhas sem valor são ignoradas; linha com data e valor ilegível bloqueia a importação. O usuário confere e ajusta as colunas antes de importar. Limite de 2000 lançamentos e 2 MB por arquivo.
+- `import_bank_statement` grava tudo em uma transação. Cada linha tem uma impressão digital (data, valor, descrição, documento e ocorrência dentro do arquivo), única por conta: reimportar o mesmo período não duplica lançamentos.
+- `reconcile_statement_entry` liga um lançamento pendente a movimentos da mesma conta que não foram estornados nem conciliados; a soma com sinal dos movimentos deve ser igual ao valor do lançamento. Cada movimento é conciliado no máximo uma vez.
+- `auto_reconcile_statement` só concilia pares sem ambiguidade: mesmo sentido e valor, datas com até 3 dias de diferença, um único candidato de cada lado.
+- `unreconcile_statement_entry` desfaz; `ignore_statement_entry` marca ou reativa um lançamento que não deve entrar no financeiro; `delete_statement_import` exclui uma importação sem lançamentos conciliados.
+- A conciliação não cria nem altera movimentos financeiros: um lançamento sem movimento correspondente exige registrar a baixa ou a transferência e depois conciliar.
+- Um movimento conciliado não pode ser estornado (gatilho `statement_reversal_guard`); é preciso desfazer a conciliação antes.
+- Permissões: `visualizar` (ver), `criar` (importar), `editar` (conciliar, ignorar, desfazer), `excluir` (excluir importação). Todas as operações registram auditoria.
+
+Verificado em 05/12/2026 com empresa de teste: pedido de entrada confirmado e em processamento sem conta; conta a pagar e estoque gerados na conclusão; importação de extrato Latin-1 com 3 lançamentos; conciliação automática de 2; ignorar; desfazer; conciliação manual; reimportação recusada; estorno de pagamento conciliado recusado.

@@ -13,10 +13,14 @@ import {
   listFinanceTransfers,
   listInstallments,
   listSettlements,
+  statementCandidates,
+  statementReconciliation,
 } from "./finance.functions";
 import type {
   CashFlowInput,
   CashFlowSearch,
+  ReconciliationInput,
+  ReconciliationSearch,
   SettlementsSearch,
   StatementSearch,
   TitlesInput,
@@ -104,4 +108,18 @@ export async function loadCashFlow(queryClient: QueryClient, search: CashFlowSea
 export async function loadCategories(queryClient: QueryClient) {
   const companyId = await scope(queryClient, "categorias-financeiras");
   if (companyId) await queryClient.ensureQueryData(categoriesOptions(companyId));
+}
+export const reconciliationOptions = (input: ReconciliationInput) =>
+  queryOptions({
+    queryKey: [...financeKey(input.companyId), "conciliacao", input],
+    queryFn: () => statementReconciliation({ data: input }),
+  });
+export const candidatesOptions = (companyId: string, id: string) =>
+  queryOptions({
+    queryKey: [...financeKey(companyId), "conciliacao-candidatos", id],
+    queryFn: () => statementCandidates({ data: { companyId, id } }),
+  });
+export async function loadReconciliation(queryClient: QueryClient, search: ReconciliationSearch) {
+  const companyId = await scope(queryClient, "conciliacao-bancaria");
+  if (companyId) await queryClient.ensureQueryData(reconciliationOptions({ ...search, companyId }));
 }

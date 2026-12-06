@@ -919,7 +919,7 @@ function OrderDocument({
                 : pending === "confirmado"
                   ? "Após a confirmação o pedido não poderá mais ser editado. Estoque e financeiro não são movimentados nesta etapa."
                   : pending === "concluido"
-                    ? "Um pedido concluído não pode mais ser alterado nem cancelado."
+                    ? `Ao concluir, o estoque é movimentado e a ${kind === "entrada" ? "conta a pagar" : "conta a receber"} é gerada. Um pedido concluído não pode mais ser alterado nem cancelado.`
                     : "O pedido passará para a etapa de processamento."}
             </AlertDialogDescription>
           </AlertDialogHeader>

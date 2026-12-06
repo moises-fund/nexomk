@@ -25,6 +25,12 @@
 
 ## Financeiro
 
-- [x] Criar a base do financeiro: categorias, contas a pagar e a receber, parcelas, baixas, estornos, movimentos, transferências e geração pelas confirmações de pedido.
+- [x] Criar a base do financeiro: categorias, contas a pagar e a receber, parcelas, baixas, estornos, movimentos, transferências e geração na conclusão do pedido.
 - [x] Implementar telas de contas a pagar, contas a receber, baixa de documentos, contas bancárias com extrato, transferências, fluxo de caixa e categorias financeiras.
 - [x] Verificar os fluxos, testar regras e documentar tabelas, transações, RLS e integrações.
+
+## Conciliação bancária
+
+- [x] Gerar contas a pagar e a receber somente na conclusão do pedido, junto com o estoque.
+- [x] Importar extratos bancários por CSV e conciliar os lançamentos com os movimentos do financeiro.
+- [x] Testar regras e fluxo na tela e documentar.

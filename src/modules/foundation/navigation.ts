@@ -65,6 +65,11 @@ export const navigation = [
         key: "transferencias-financeiras",
         path: "/financeiro/transferencias",
       },
+      {
+        title: "Conciliação bancária",
+        key: "conciliacao-bancaria",
+        path: "/financeiro/conciliacao",
+      },
       { title: "Fluxo de caixa", key: "fluxo-caixa", path: "/financeiro/fluxo-caixa" },
       {
         title: "Categorias financeiras",
