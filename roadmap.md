@@ -41,3 +41,10 @@
 - [x] Dashboard com indicadores reais (vendas, compras, contas, vencidas, estoque baixo, saldo, previstos, fluxo de caixa).
 - [x] Navegação entre pedido, estoque, conta, parcelas, baixas e movimentos, e linha do tempo de auditoria.
 - [x] Testes de integração dos fluxos de entrada, saída, cancelamento e duplicidade; documentação.
+
+## Gestão de usuários, perfis e permissões
+
+- [x] Base no banco: nome de usuário, status de perfil, permissões individuais, proteções e operações protegidas.
+- [ ] Operações do servidor: cadastrar, editar, ativar/desativar, redefinir senha, perfis, permissões e auditoria.
+- [ ] Telas de usuários, detalhes do usuário, perfis, permissões e auditoria; bloqueio de inativo e troca de senha no primeiro acesso.
+- [ ] Testes funcionais e de segurança (18 cenários) e documentação.

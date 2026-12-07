@@ -2236,6 +2236,7 @@ export type Database = {
           empresa_id: string
           id: string
           nome: string
+          status: string
           updated_at: string
         }
         ComputedFields: never
@@ -2245,6 +2246,7 @@ export type Database = {
           empresa_id: string
           id?: string
           nome: string
+          status?: string
           updated_at?: string
         }
         Update: {
@@ -2253,6 +2255,7 @@ export type Database = {
           empresa_id?: string
           id?: string
           nome?: string
+          status?: string
           updated_at?: string
         }
         Relationships: [
@@ -2269,6 +2272,7 @@ export type Database = {
         Row: {
           acao: string
           created_at: string
+          disponivel: boolean
           id: string
           modulo: string
           updated_at: string
@@ -2277,6 +2281,7 @@ export type Database = {
         Insert: {
           acao: string
           created_at?: string
+          disponivel?: boolean
           id?: string
           modulo: string
           updated_at?: string
@@ -2284,6 +2289,7 @@ export type Database = {
         Update: {
           acao?: string
           created_at?: string
+          disponivel?: boolean
           id?: string
           modulo?: string
           updated_at?: string
@@ -2381,6 +2387,7 @@ export type Database = {
           id: string
           preferences: NonNullable<Json>
           updated_at: string
+          username: string | null
         }
         ComputedFields: never
         Insert: {
@@ -2390,6 +2397,7 @@ export type Database = {
           id: string
           preferences?: NonNullable<Json>
           updated_at?: string
+          username?: string | null
         }
         Update: {
           avatar_url?: string | null
@@ -2398,6 +2406,7 @@ export type Database = {
           id?: string
           preferences?: NonNullable<Json>
           updated_at?: string
+          username?: string | null
         }
         Relationships: []
       }
@@ -2448,8 +2457,10 @@ export type Database = {
           created_at: string
           empresa_id: string
           id: string
+          observacoes: string
           perfil_id: string
           status: string
+          trocar_senha: boolean
           updated_at: string
           user_id: string
         }
@@ -2458,8 +2469,10 @@ export type Database = {
           created_at?: string
           empresa_id: string
           id?: string
+          observacoes?: string
           perfil_id: string
           status?: string
+          trocar_senha?: boolean
           updated_at?: string
           user_id: string
         }
@@ -2467,8 +2480,10 @@ export type Database = {
           created_at?: string
           empresa_id?: string
           id?: string
+          observacoes?: string
           perfil_id?: string
           status?: string
+          trocar_senha?: boolean
           updated_at?: string
           user_id?: string
         }
@@ -2489,11 +2504,165 @@ export type Database = {
           },
         ]
       }
+      usuario_permissoes: {
+        Row: {
+          created_at: string
+          efeito: string
+          permissao_id: string
+          updated_at: string
+          user_role_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          efeito: string
+          permissao_id: string
+          updated_at?: string
+          user_role_id: string
+        }
+        Update: {
+          created_at?: string
+          efeito?: string
+          permissao_id?: string
+          updated_at?: string
+          user_role_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "usuario_permissoes_permissao_id_fkey"
+            columns: ["permissao_id"]
+            isOneToOne: false
+            referencedRelation: "permissoes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "usuario_permissoes_user_role_id_fkey"
+            columns: ["user_role_id"]
+            isOneToOne: false
+            referencedRelation: "user_roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      access_actor: { Args: Record<PropertyKey, never>; Returns: string }
+      access_admin_event: {
+        Args: {
+          _detalhes: Json
+          _empresa: string
+          _evento: string
+          _role: string
+        }
+        Returns: undefined
+      }
+      access_attach_user: {
+        Args: { _actor: string; _dados: Json; _empresa: string; _user: string }
+        Returns: string
+      }
+      access_audit: {
+        Args: {
+          _ate: string
+          _de: string
+          _empresa: string
+          _limit: number
+          _modulo: string
+          _offset: number
+          _usuario: string
+        }
+        Returns: Json
+      }
+      access_catalog: {
+        Args: { _empresa: string }
+        Returns: {
+          acao: string
+          id: string
+          modulo: string
+        }[]
+      }
+      access_check_new_user: {
+        Args: {
+          _email: string
+          _empresa: string
+          _nome: string
+          _perfil: string
+          _username: string
+        }
+        Returns: undefined
+      }
+      access_guard: { Args: { _empresa: string }; Returns: undefined }
+      access_has: {
+        Args: { _acao: string; _empresa: string; _modulo: string; _uid: string }
+        Returns: boolean
+      }
+      access_is_admin: {
+        Args: { _empresa: string; _uid: string }
+        Returns: boolean
+      }
+      access_person_check: {
+        Args: { _nome: string; _username: string }
+        Returns: undefined
+      }
+      access_profile_check: {
+        Args: { _empresa: string; _perfil: string }
+        Returns: undefined
+      }
+      access_profiles: {
+        Args: { _empresa: string }
+        Returns: {
+          created_at: string
+          descricao: string
+          id: string
+          nome: string
+          permissoes: string[]
+          status: string
+          usuarios: number
+        }[]
+      }
+      access_require: {
+        Args: { _acao: string; _empresa: string; _modulo: string }
+        Returns: undefined
+      }
+      access_require_hold: {
+        Args: { _empresa: string; _ids: string[] }
+        Returns: undefined
+      }
+      access_require_manage: {
+        Args: { _empresa: string; _role: string }
+        Returns: undefined
+      }
+      access_require_valid: { Args: { _ids: string[] }; Returns: undefined }
+      access_target: {
+        Args: { _empresa: string; _role: string }
+        Returns: string
+      }
+      access_user_detail: {
+        Args: { _empresa: string; _role: string }
+        Returns: Json
+      }
+      access_users: {
+        Args: { _empresa: string }
+        Returns: {
+          administrador: boolean
+          created_at: string
+          email: string
+          individuais: number
+          nome: string
+          observacoes: string
+          perfil_id: string
+          perfil_nome: string
+          proprio: boolean
+          role_id: string
+          status: string
+          trocar_senha: boolean
+          ultimo_acesso: string
+          user_id: string
+          username: string
+        }[]
+      }
       allowed_companies: {
         Args: { _acao: string; _modulo: string }
         Returns: string[]
@@ -2542,6 +2711,14 @@ export type Database = {
       delete_statement_import: {
         Args: { _empresa: string; _id: string }
         Returns: string
+      }
+      effective_permissions: {
+        Args: { _empresa: string; _uid: string }
+        Returns: {
+          acao: string
+          modulo: string
+          permissao_id: string
+        }[]
       }
       finance_accounts: {
         Args: { _empresa: string }
@@ -2698,6 +2875,7 @@ export type Database = {
         Args: { _empresa: string; _pedido: string }
         Returns: Json
       }
+      password_changed: { Args: Record<PropertyKey, never>; Returns: undefined }
       post_order_finance: {
         Args: { _empresa: string; _pedido: string }
         Returns: string
@@ -2708,6 +2886,15 @@ export type Database = {
       }
       reconcile_statement_entry: {
         Args: { _empresa: string; _lancamento: string; _movimentos: string[] }
+        Returns: string
+      }
+      role_permissions: { Args: { _role: string }; Returns: string[] }
+      save_access_profile: {
+        Args: { _dados: Json; _empresa: string; _id: string }
+        Returns: string
+      }
+      save_access_user: {
+        Args: { _dados: Json; _empresa: string; _role: string }
         Returns: string
       }
       save_finance_category: {
@@ -2729,6 +2916,10 @@ export type Database = {
       save_stock_transfer: {
         Args: { _dados: Json; _empresa: string }
         Returns: string
+      }
+      save_user_permissions: {
+        Args: { _empresa: string; _itens: Json; _role: string }
+        Returns: number
       }
       start_stock_inventory: {
         Args: { _dados: Json; _empresa: string }

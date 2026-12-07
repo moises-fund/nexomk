@@ -25,6 +25,26 @@ const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
 });
 
+// Server functions answer 401 without a valid session and 403 without permission, instead of a
+// generic failure; the message still reaches the screen unchanged.
+const statusMiddleware = createMiddleware({ type: "function" }).server(async ({ next }) => {
+  try {
+    return await next();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "";
+    const status = message.startsWith("Unauthorized")
+      ? 401
+      : /não tem permissão|não autorizado/i.test(message)
+        ? 403
+        : 0;
+    if (status) {
+      const { setResponseStatus } = await import("@tanstack/react-start/server");
+      setResponseStatus(status);
+    }
+    throw error;
+  }
+});
+
 // requestMiddleware runs on every request; functionMiddleware only on server functions, where
 // client sendContext is unvalidated input. Append to these arrays, never replace them.
 // Enabling Lovable Cloud adds functionMiddleware: [attachSupabaseAuth], the bearer token that
@@ -32,6 +52,6 @@ const csrfMiddleware = createCsrfMiddleware({
 // user-managed Supabase project is connected, no middleware here sets Authorization, and the
 // project did not intentionally replace it.
 export const startInstance = createStart(() => ({
-  functionMiddleware: [attachSupabaseAuth],
+  functionMiddleware: [attachSupabaseAuth, statusMiddleware],
   requestMiddleware: [errorMiddleware, csrfMiddleware],
 }));

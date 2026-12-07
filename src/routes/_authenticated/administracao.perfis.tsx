@@ -1,7 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ModulePage } from "@/modules/foundation/module-page";
+import { ProfilesPage } from "@/modules/access/profiles-page";
+import { AccessRouteError } from "@/modules/access/access-ui";
+import { loadProfiles } from "@/modules/access/queries";
+import { LoadingState } from "@/components/shared/states";
 import { pageHead } from "@/modules/foundation/metadata";
 export const Route = createFileRoute("/_authenticated/administracao/perfis")({
-  head: () => pageHead("Perfis", "Perfis no ambiente de gestão empresarial Nexo MK."),
-  component: () => <ModulePage title="Perfis" module="perfis" />,
+  loader: ({ context }) => loadProfiles(context.queryClient, "perfis"),
+  head: () => pageHead("Perfis de acesso", "Perfis de acesso e suas permissões no Nexo MK."),
+  pendingComponent: LoadingState,
+  errorComponent: AccessRouteError,
+  component: ProfilesPage,
 });

@@ -15,7 +15,6 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedMinhaContaRouteImport } from './routes/_authenticated/minha-conta'
-import { Route as AuthenticatedUsuariosRouteImport } from './routes/_authenticated/usuarios'
 import { Route as AuthenticatedAdministracaoAuditoriaRouteImport } from './routes/_authenticated/administracao.auditoria'
 import { Route as AuthenticatedAdministracaoConfiguracoesRouteImport } from './routes/_authenticated/administracao.configuracoes'
 import { Route as AuthenticatedAdministracaoEmpresaRouteImport } from './routes/_authenticated/administracao.empresa'
@@ -44,6 +43,8 @@ import { Route as AuthenticatedRelatoriosEstoqueRouteImport } from './routes/_au
 import { Route as AuthenticatedRelatoriosFinanceiroRouteImport } from './routes/_authenticated/relatorios.financeiro'
 import { Route as AuthenticatedRelatoriosFluxoCaixaRouteImport } from './routes/_authenticated/relatorios.fluxo-caixa'
 import { Route as AuthenticatedRelatoriosVendasRouteImport } from './routes/_authenticated/relatorios.vendas'
+import { Route as AuthenticatedUsuariosIndexRouteImport } from './routes/_authenticated/usuarios.index'
+import { Route as AuthenticatedUsuariosIdRouteImport } from './routes/_authenticated/usuarios.$id'
 import { Route as AuthenticatedEstoqueInventarioIndexRouteImport } from './routes/_authenticated/estoque.inventario.index'
 import { Route as AuthenticatedEstoqueInventarioIdRouteImport } from './routes/_authenticated/estoque.inventario.$id'
 import { Route as AuthenticatedEstoqueKardexIdRouteImport } from './routes/_authenticated/estoque.kardex.$id'
@@ -79,11 +80,6 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
 const AuthenticatedMinhaContaRoute = AuthenticatedMinhaContaRouteImport.update({
   id: '/minha-conta',
   path: '/minha-conta',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedUsuariosRoute = AuthenticatedUsuariosRouteImport.update({
-  id: '/usuarios',
-  path: '/usuarios',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedAdministracaoAuditoriaRoute =
@@ -254,6 +250,17 @@ const AuthenticatedRelatoriosVendasRoute =
     path: '/relatorios/vendas',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedUsuariosIndexRoute =
+  AuthenticatedUsuariosIndexRouteImport.update({
+    id: '/usuarios/',
+    path: '/usuarios/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedUsuariosIdRoute = AuthenticatedUsuariosIdRouteImport.update({
+  id: '/usuarios/$id',
+  path: '/usuarios/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedEstoqueInventarioIndexRoute =
   AuthenticatedEstoqueInventarioIndexRouteImport.update({
     id: '/estoque/inventario/',
@@ -303,7 +310,6 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/minha-conta': typeof AuthenticatedMinhaContaRoute
-  '/usuarios': typeof AuthenticatedUsuariosRoute
   '/administracao/auditoria': typeof AuthenticatedAdministracaoAuditoriaRoute
   '/administracao/configuracoes': typeof AuthenticatedAdministracaoConfiguracoesRoute
   '/administracao/empresa': typeof AuthenticatedAdministracaoEmpresaRoute
@@ -332,6 +338,8 @@ export interface FileRoutesByFullPath {
   '/relatorios/financeiro': typeof AuthenticatedRelatoriosFinanceiroRoute
   '/relatorios/fluxo-caixa': typeof AuthenticatedRelatoriosFluxoCaixaRoute
   '/relatorios/vendas': typeof AuthenticatedRelatoriosVendasRoute
+  '/usuarios/$id': typeof AuthenticatedUsuariosIdRoute
+  '/usuarios/': typeof AuthenticatedUsuariosIndexRoute
   '/estoque/inventario/$id': typeof AuthenticatedEstoqueInventarioIdRoute
   '/estoque/kardex/$id': typeof AuthenticatedEstoqueKardexIdRoute
   '/pedidos/entrada/$id': typeof AuthenticatedPedidosEntradaIdRoute
@@ -346,7 +354,6 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/minha-conta': typeof AuthenticatedMinhaContaRoute
-  '/usuarios': typeof AuthenticatedUsuariosRoute
   '/administracao/auditoria': typeof AuthenticatedAdministracaoAuditoriaRoute
   '/administracao/configuracoes': typeof AuthenticatedAdministracaoConfiguracoesRoute
   '/administracao/empresa': typeof AuthenticatedAdministracaoEmpresaRoute
@@ -375,6 +382,8 @@ export interface FileRoutesByTo {
   '/relatorios/financeiro': typeof AuthenticatedRelatoriosFinanceiroRoute
   '/relatorios/fluxo-caixa': typeof AuthenticatedRelatoriosFluxoCaixaRoute
   '/relatorios/vendas': typeof AuthenticatedRelatoriosVendasRoute
+  '/usuarios/$id': typeof AuthenticatedUsuariosIdRoute
+  '/usuarios': typeof AuthenticatedUsuariosIndexRoute
   '/estoque/inventario/$id': typeof AuthenticatedEstoqueInventarioIdRoute
   '/estoque/kardex/$id': typeof AuthenticatedEstoqueKardexIdRoute
   '/pedidos/entrada/$id': typeof AuthenticatedPedidosEntradaIdRoute
@@ -391,7 +400,6 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/minha-conta': typeof AuthenticatedMinhaContaRoute
-  '/_authenticated/usuarios': typeof AuthenticatedUsuariosRoute
   '/_authenticated/administracao/auditoria': typeof AuthenticatedAdministracaoAuditoriaRoute
   '/_authenticated/administracao/configuracoes': typeof AuthenticatedAdministracaoConfiguracoesRoute
   '/_authenticated/administracao/empresa': typeof AuthenticatedAdministracaoEmpresaRoute
@@ -420,6 +428,8 @@ export interface FileRoutesById {
   '/_authenticated/relatorios/financeiro': typeof AuthenticatedRelatoriosFinanceiroRoute
   '/_authenticated/relatorios/fluxo-caixa': typeof AuthenticatedRelatoriosFluxoCaixaRoute
   '/_authenticated/relatorios/vendas': typeof AuthenticatedRelatoriosVendasRoute
+  '/_authenticated/usuarios/$id': typeof AuthenticatedUsuariosIdRoute
+  '/_authenticated/usuarios/': typeof AuthenticatedUsuariosIndexRoute
   '/_authenticated/estoque/inventario/$id': typeof AuthenticatedEstoqueInventarioIdRoute
   '/_authenticated/estoque/kardex/$id': typeof AuthenticatedEstoqueKardexIdRoute
   '/_authenticated/pedidos/entrada/$id': typeof AuthenticatedPedidosEntradaIdRoute
@@ -436,7 +446,6 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/dashboard'
     | '/minha-conta'
-    | '/usuarios'
     | '/administracao/auditoria'
     | '/administracao/configuracoes'
     | '/administracao/empresa'
@@ -465,6 +474,8 @@ export interface FileRouteTypes {
     | '/relatorios/financeiro'
     | '/relatorios/fluxo-caixa'
     | '/relatorios/vendas'
+    | '/usuarios/$id'
+    | '/usuarios/'
     | '/estoque/inventario/$id'
     | '/estoque/kardex/$id'
     | '/pedidos/entrada/$id'
@@ -479,7 +490,6 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/dashboard'
     | '/minha-conta'
-    | '/usuarios'
     | '/administracao/auditoria'
     | '/administracao/configuracoes'
     | '/administracao/empresa'
@@ -508,6 +518,8 @@ export interface FileRouteTypes {
     | '/relatorios/financeiro'
     | '/relatorios/fluxo-caixa'
     | '/relatorios/vendas'
+    | '/usuarios/$id'
+    | '/usuarios'
     | '/estoque/inventario/$id'
     | '/estoque/kardex/$id'
     | '/pedidos/entrada/$id'
@@ -523,7 +535,6 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/dashboard'
     | '/_authenticated/minha-conta'
-    | '/_authenticated/usuarios'
     | '/_authenticated/administracao/auditoria'
     | '/_authenticated/administracao/configuracoes'
     | '/_authenticated/administracao/empresa'
@@ -552,6 +563,8 @@ export interface FileRouteTypes {
     | '/_authenticated/relatorios/financeiro'
     | '/_authenticated/relatorios/fluxo-caixa'
     | '/_authenticated/relatorios/vendas'
+    | '/_authenticated/usuarios/$id'
+    | '/_authenticated/usuarios/'
     | '/_authenticated/estoque/inventario/$id'
     | '/_authenticated/estoque/kardex/$id'
     | '/_authenticated/pedidos/entrada/$id'
@@ -610,13 +623,6 @@ declare module '@tanstack/react-router' {
       path: '/minha-conta'
       fullPath: '/minha-conta'
       preLoaderRoute: typeof AuthenticatedMinhaContaRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/usuarios': {
-      id: '/_authenticated/usuarios'
-      path: '/usuarios'
-      fullPath: '/usuarios'
-      preLoaderRoute: typeof AuthenticatedUsuariosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/administracao/auditoria': {
@@ -815,6 +821,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRelatoriosVendasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/usuarios/': {
+      id: '/_authenticated/usuarios/'
+      path: '/usuarios'
+      fullPath: '/usuarios/'
+      preLoaderRoute: typeof AuthenticatedUsuariosIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/usuarios/$id': {
+      id: '/_authenticated/usuarios/$id'
+      path: '/usuarios/$id'
+      fullPath: '/usuarios/$id'
+      preLoaderRoute: typeof AuthenticatedUsuariosIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/estoque/inventario/': {
       id: '/_authenticated/estoque/inventario/'
       path: '/estoque/inventario'
@@ -870,7 +890,6 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedMinhaContaRoute: typeof AuthenticatedMinhaContaRoute
-  AuthenticatedUsuariosRoute: typeof AuthenticatedUsuariosRoute
   AuthenticatedAdministracaoAuditoriaRoute: typeof AuthenticatedAdministracaoAuditoriaRoute
   AuthenticatedAdministracaoConfiguracoesRoute: typeof AuthenticatedAdministracaoConfiguracoesRoute
   AuthenticatedAdministracaoEmpresaRoute: typeof AuthenticatedAdministracaoEmpresaRoute
@@ -899,6 +918,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedRelatoriosFinanceiroRoute: typeof AuthenticatedRelatoriosFinanceiroRoute
   AuthenticatedRelatoriosFluxoCaixaRoute: typeof AuthenticatedRelatoriosFluxoCaixaRoute
   AuthenticatedRelatoriosVendasRoute: typeof AuthenticatedRelatoriosVendasRoute
+  AuthenticatedUsuariosIdRoute: typeof AuthenticatedUsuariosIdRoute
+  AuthenticatedUsuariosIndexRoute: typeof AuthenticatedUsuariosIndexRoute
   AuthenticatedEstoqueInventarioIdRoute: typeof AuthenticatedEstoqueInventarioIdRoute
   AuthenticatedEstoqueKardexIdRoute: typeof AuthenticatedEstoqueKardexIdRoute
   AuthenticatedPedidosEntradaIdRoute: typeof AuthenticatedPedidosEntradaIdRoute
@@ -911,7 +932,6 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedMinhaContaRoute: AuthenticatedMinhaContaRoute,
-  AuthenticatedUsuariosRoute: AuthenticatedUsuariosRoute,
   AuthenticatedAdministracaoAuditoriaRoute:
     AuthenticatedAdministracaoAuditoriaRoute,
   AuthenticatedAdministracaoConfiguracoesRoute:
@@ -959,6 +979,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedRelatoriosFluxoCaixaRoute:
     AuthenticatedRelatoriosFluxoCaixaRoute,
   AuthenticatedRelatoriosVendasRoute: AuthenticatedRelatoriosVendasRoute,
+  AuthenticatedUsuariosIdRoute: AuthenticatedUsuariosIdRoute,
+  AuthenticatedUsuariosIndexRoute: AuthenticatedUsuariosIndexRoute,
   AuthenticatedEstoqueInventarioIdRoute: AuthenticatedEstoqueInventarioIdRoute,
   AuthenticatedEstoqueKardexIdRoute: AuthenticatedEstoqueKardexIdRoute,
   AuthenticatedPedidosEntradaIdRoute: AuthenticatedPedidosEntradaIdRoute,

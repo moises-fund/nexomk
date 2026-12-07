@@ -16,7 +16,9 @@ import {
   Activity,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { foundationOptions, adminOptions } from "./queries";
+import { foundationOptions } from "./queries";
+import { auditOptions, blankAudit } from "@/modules/access/queries";
+import { auditAction, auditTable } from "@/modules/access/catalog";
 import { can } from "./navigation";
 import { AccessDenied } from "@/components/shared/states";
 import { DashboardIndicators } from "./dashboard-indicators";
@@ -78,7 +80,8 @@ const modules = [
   },
 ] as const;
 function RecentActivity({ companyId }: { companyId: string }) {
-  const { data } = useSuspenseQuery(adminOptions(companyId, "auditoria"));
+  const { data: audit } = useSuspenseQuery(auditOptions(blankAudit(companyId)));
+  const data = audit.rows;
   return (
     <div className="activity-list">
       {data.length ? (
@@ -88,22 +91,13 @@ function RecentActivity({ companyId }: { companyId: string }) {
               <Activity size={15} />
             </div>
             <div>
-              <p>
-                {row.primary === "empresas"
-                  ? "Cadastro da empresa"
-                  : row.primary === "perfis"
-                    ? "Perfil de acesso"
-                    : row.primary === "user_roles"
-                      ? "Vínculo de usuário"
-                      : "Permissão de acesso"}
-              </p>
+              <p>{auditTable(row.tabela)}</p>
               <small>
-                {row.secondary === "insert" ? "Registro criado" : "Registro alterado"} ·{" "}
-                {row.status}
+                {auditAction(row.acao)} · {row.responsavel}
               </small>
             </div>
             <time>
-              {new Date(row.date).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}
+              {new Date(row.created_at).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" })}
             </time>
           </div>
         ))

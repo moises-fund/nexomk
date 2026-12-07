@@ -1959,3 +1959,185 @@
     margin: 10px 0 6px;
   }
 }
+
+/* Users, profiles and permissions reuse the catalog surfaces; only the permission matrix is new. */
+.access-matrix {
+  display: grid;
+  gap: 22px;
+}
+.access-group h3 {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 10px;
+}
+.access-modules {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+.access-module {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 14px 14px;
+  min-width: 0;
+  background: var(--card);
+}
+.access-module legend {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0 6px;
+  margin-left: -6px;
+}
+.access-module-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.access-module-actions button {
+  font-size: 11px;
+  color: var(--primary);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.access-module-actions button:hover {
+  text-decoration: underline;
+}
+.access-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 3px 0;
+  cursor: pointer;
+}
+.access-check input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  min-width: 15px;
+  margin-top: 2px;
+  padding: 0;
+  accent-color: var(--primary);
+}
+.access-check input:disabled + span {
+  color: var(--muted-foreground);
+}
+.access-check span {
+  min-width: 0;
+  flex: 1;
+}
+.access-origin {
+  font-style: normal;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+  background: var(--muted);
+}
+.access-origin.individual {
+  color: var(--primary);
+  background: var(--accent);
+}
+.access-origin.retirada {
+  color: var(--destructive);
+  background: color-mix(in oklab, var(--destructive) 9%, var(--card));
+}
+.access-overrides {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+}
+.access-overrides li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.access-summary,
+.access-hint {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted-foreground);
+  margin-bottom: 14px;
+}
+.access-summary strong {
+  color: var(--foreground);
+}
+.access-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 16px 24px;
+  font-size: 12px;
+}
+.access-facts dt {
+  color: var(--muted-foreground);
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+.access-facts dd {
+  overflow-wrap: anywhere;
+}
+.access-facts-wide {
+  grid-column: 1 / -1;
+}
+.access-sub {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.access-user-link {
+  font-weight: 600;
+  color: var(--foreground);
+}
+.access-user-link:hover {
+  color: var(--primary);
+}
+.access-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.access-overview td:not(:first-child),
+.access-overview th:not(:first-child) {
+  text-align: center;
+}
+.access-overview td svg {
+  display: inline;
+  color: var(--success);
+}
+.access-overview-module th {
+  text-align: left !important;
+  background: var(--muted);
+  font-size: 11px;
+}
+.access-audit-detail td {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.access-gate {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 24px;
+  background: var(--background);
+}
+.access-gate-form {
+  width: 100%;
+  max-width: 420px;
+  display: grid;
+  gap: 14px;
+}
+.access-gate-form > p {
+  font-size: 12px;
+  color: var(--muted-foreground);
+}

@@ -1,7 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ModulePage } from "@/modules/foundation/module-page";
+import { AuditPage } from "@/modules/access/audit-page";
+import { AccessRouteError } from "@/modules/access/access-ui";
+import { loadAudit } from "@/modules/access/queries";
+import { LoadingState } from "@/components/shared/states";
 import { pageHead } from "@/modules/foundation/metadata";
 export const Route = createFileRoute("/_authenticated/administracao/auditoria")({
-  head: () => pageHead("Auditoria", "Auditoria no ambiente de gestão empresarial Nexo MK."),
-  component: () => <ModulePage title="Auditoria" module="auditoria" />,
+  loader: ({ context }) => loadAudit(context.queryClient),
+  head: () => pageHead("Auditoria", "Registro das operações realizadas no Nexo MK."),
+  pendingComponent: LoadingState,
+  errorComponent: AccessRouteError,
+  component: AuditPage,
 });

@@ -19,21 +19,28 @@ export const getFoundation = createServerFn({ method: "POST" })
       ? await context.supabase.rpc("my_permissions", { _empresa: company.id })
       : { data: [], error: null };
     if (permissions.error) throw new Error("Não foi possível carregar as permissões.");
-    const role = company
-      ? await context.supabase
-          .from("user_roles")
-          .select("perfis(nome)")
-          .eq("user_id", context.userId)
-          .eq("empresa_id", company.id)
-          .single()
-      : null;
+    // Own memberships are always readable; an inactive one must block the app instead of
+    // looking like an account without a company.
+    const memberships = await context.supabase
+      .from("user_roles")
+      .select("empresa_id,status,trocar_senha,perfis(nome)")
+      .eq("user_id", context.userId);
+    if (memberships.error) throw new Error("Não foi possível carregar seu vínculo.");
+    const active = memberships.data.filter((row) => row.status === "ativo");
+    const role = company ? active.find((row) => row.empresa_id === company.id) : undefined;
     return {
       userId: context.userId,
       email: String(context.claims["email"] ?? ""),
       profile: profile.data,
       company,
       permissions: permissions.data ?? [],
-      roleName: role?.data?.perfis?.nome ?? "Sem vínculo",
+      roleName: role?.perfis?.nome ?? "Sem vínculo",
+      access: (memberships.data.length === 0
+        ? "sem_vinculo"
+        : active.length
+          ? "ativo"
+          : "inativo") as "sem_vinculo" | "ativo" | "inativo",
+      mustChangePassword: active.some((row) => row.trocar_senha),
     };
   });
 export const saveCompany = createServerFn({ method: "POST" })
@@ -59,86 +66,6 @@ export const saveCompany = createServerFn({ method: "POST" })
     if (result.error)
       throw new Error("Não foi possível salvar. Verifique seus dados e sua permissão.");
     return result.data.id;
-  });
-export const getAdminData = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
-    z
-      .object({
-        companyId: z.uuid(),
-        kind: z.enum(["usuarios", "perfis", "permissoes", "auditoria"]),
-      })
-      .parse(input),
-  )
-  .handler(async ({ data, context }) => {
-    const permission = await context.supabase.rpc("allowed_companies", {
-      _modulo: data.kind,
-      _acao: "visualizar",
-    });
-    if (permission.error || !permission.data?.includes(data.companyId))
-      throw new Error("Você não tem permissão para acessar esta página.");
-    if (data.kind === "usuarios") {
-      const result = await context.supabase
-        .from("user_roles")
-        .select("id,user_id,status,created_at,perfis(nome)")
-        .eq("empresa_id", data.companyId)
-        .order("created_at", { ascending: false })
-        .limit(50);
-      if (result.error) throw new Error("Não foi possível carregar os usuários.");
-      return result.data.map((r) => ({
-        id: r.id,
-        primary: r.user_id === context.userId ? "Você" : r.user_id,
-        secondary: r.perfis?.nome ?? "Sem perfil",
-        status: r.status,
-        date: r.created_at,
-      }));
-    }
-    if (data.kind === "perfis") {
-      const result = await context.supabase
-        .from("perfis")
-        .select("id,nome,descricao,created_at")
-        .eq("empresa_id", data.companyId)
-        .order("created_at")
-        .limit(50);
-      if (result.error) throw new Error("Não foi possível carregar os perfis.");
-      return result.data.map((r) => ({
-        id: r.id,
-        primary: r.nome,
-        secondary: r.descricao,
-        status: "Ativo",
-        date: r.created_at,
-      }));
-    }
-    if (data.kind === "permissoes") {
-      const result = await context.supabase
-        .from("permissoes")
-        .select("id,modulo,acao,created_at")
-        .order("modulo")
-        .order("acao")
-        .limit(300);
-      if (result.error) throw new Error("Não foi possível carregar as permissões.");
-      return result.data.map((r) => ({
-        id: r.id,
-        primary: r.modulo,
-        secondary: r.acao,
-        status: "Disponível",
-        date: r.created_at,
-      }));
-    }
-    const result = await context.supabase
-      .from("auditoria")
-      .select("id,acao,tabela,created_at,user_id")
-      .eq("empresa_id", data.companyId)
-      .order("created_at", { ascending: false })
-      .limit(50);
-    if (result.error) throw new Error("Não foi possível carregar a auditoria.");
-    return result.data.map((r) => ({
-      id: r.id,
-      primary: r.tabela,
-      secondary: r.acao,
-      status: r.user_id === context.userId ? "Você" : "Sistema / usuário",
-      date: r.created_at,
-    }));
   });
 type Json = Record<string, unknown>;
 const block = (value: unknown) =>

@@ -2,6 +2,7 @@ import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/layout/app-shell";
 import { LoadingState } from "@/components/shared/states";
+import { SessionGate } from "@/modules/access/access-gate";
 import { foundationOptions } from "@/modules/foundation/queries";
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -12,8 +13,10 @@ export const Route = createFileRoute("/_authenticated")({
   loader: ({ context }) => context.queryClient.ensureQueryData(foundationOptions()),
   pendingComponent: LoadingState,
   component: () => (
-    <AppShell>
-      <Outlet />
-    </AppShell>
+    <SessionGate>
+      <AppShell>
+        <Outlet />
+      </AppShell>
+    </SessionGate>
   ),
 });
