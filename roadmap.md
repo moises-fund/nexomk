@@ -65,3 +65,7 @@
 - [x] Painel de relatórios com indicadores e gráficos por período.
 - [x] Exportação para Excel e PDF e impressão.
 - [x] Testes de consistência com o dashboard e o fluxo de caixa; documentação em `docs/relatorios.md`.
+
+## Parceiro único
+
+- [x] Escolher cliente ou fornecedor em pedidos e em contas a pagar/receber, sem cadastro duplicado.

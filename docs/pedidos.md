@@ -98,3 +98,7 @@ Sem contas a pagar/receber, NF-e ou dados fiscais. Sem cadastro reutilizável de
 - **Imprimir espelho**: pedido salvo pode ser impresso (ou salvo em PDF) pelo botão "Imprimir espelho"; o conteúdo vem do pedido gravado, não do rascunho em edição.
 - **Enviar no WhatsApp** (pedidos de saída): abre a conversa com o telefone do cadastro do cliente e o resumo do pedido já escrito (`src/modules/orders/share.ts`). O sistema não envia mensagens sozinho.
 - **Prazo do cliente**: se o cliente tem prazo de pagamento, o pedido preenche a condição de pagamento e oferece "Usar prazo do cliente", que gera uma parcela por prazo a partir da data do pedido.
+
+## Parceiro: cliente ou fornecedor
+
+Em qualquer pedido (entrada ou saída) e em qualquer conta a pagar ou a receber, o parceiro pode ser escolhido no cadastro de clientes **ou** no de fornecedores, pelo seletor "Clientes | Fornecedores". O documento guarda um único vínculo (`cliente_id` ou `fornecedor_id`); `save_order` e `save_finance_title` recebem `parceiro_origem` e, sem ele, usam o cadastro padrão do tipo do documento. Nenhuma tabela nova foi criada e nenhum cadastro é copiado de um lado para o outro. Os relatórios filtrados por cliente consideram apenas documentos vinculados a clientes; os filtrados por fornecedor, apenas a fornecedores.

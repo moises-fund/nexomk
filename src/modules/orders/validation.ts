@@ -30,6 +30,8 @@ const cents = (value: string) => parseAmount(value, 2) ?? 0n;
 export const orderValuesSchema = z
   .object({
     parceiro_id: z.uuid("Selecione o cliente ou fornecedor."),
+    // Registry the partner was picked from; the database defaults it by order type.
+    parceiro_origem: z.enum(["clientes", "fornecedores"]).optional(),
     data_pedido: z.iso.date("Informe a data do pedido."),
     previsao_entrega: optionalDate,
     condicao_pagamento: z.string().trim().max(200, "Use no máximo 200 caracteres."),

@@ -47,6 +47,7 @@ export function TitleEditor({
   const [partner, setPartner] = useState({
     id: title?.parceiro_id ?? "",
     label: title?.parceiro_nome ?? "",
+    origem: (title?.parceiro_origem ?? "") as "" | "clientes" | "fornecedores",
   });
   const [description, setDescription] = useState(title?.descricao ?? "");
   const [document, setDocument] = useState(title?.documento ?? "");
@@ -105,6 +106,7 @@ export function TitleEditor({
       id: title?.id ?? null,
       values: {
         parceiro_id: partner.id,
+        ...(partner.id && partner.origem ? { parceiro_origem: partner.origem } : {}),
         descricao: description,
         documento: document,
         categoria_id: category,
@@ -177,10 +179,20 @@ export function TitleEditor({
               placeholder="Selecione"
               disabled={busy || !free}
               clearable
+              bothPartners
               onSelect={(option) =>
-                setPartner({ id: option?.value ?? "", label: option?.label ?? "" })
+                setPartner({
+                  id: option?.value ?? "",
+                  label: option?.label ?? "",
+                  origem: option && option.origem !== "produtos" ? option.origem : "",
+                })
               }
             />
+            {partner.origem && partner.origem !== meta.partner && (
+              <span className="order-hint">
+                Escolhido no cadastro de {partner.origem === "clientes" ? "clientes" : "fornecedores"}.
+              </span>
+            )}
           </div>
           <div className="field">
             <label htmlFor="title-category">Categoria financeira (opcional)</label>

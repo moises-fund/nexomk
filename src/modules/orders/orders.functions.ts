@@ -58,8 +58,9 @@ export const listOrders = createServerFn({ method: "POST" })
       .eq("tipo", data.kind);
     if (data.status !== "todos") query = query.eq("status", data.status);
     if (data.numero) query = query.eq("numero", Number(data.numero));
+    // The partner of any order may be a customer or a supplier.
     if (data.parceiro)
-      query = query.eq(data.kind === "entrada" ? "fornecedor_id" : "cliente_id", data.parceiro);
+      query = query.or(`cliente_id.eq.${data.parceiro},fornecedor_id.eq.${data.parceiro}`);
     if (data.de) query = query.gte("data_pedido", data.de);
     if (data.ate) query = query.lte("data_pedido", data.ate);
     const from = (data.page - 1) * data.pageSize;
@@ -148,13 +149,22 @@ export const getOrder = createServerFn({ method: "POST" })
     if (!header.data) throw new Error("Pedido não encontrado.");
     const row = header.data as unknown as Row;
     // Phone and payment term come from the customer registry, so they follow its permission.
-    const clientId = data.kind === "saida" ? nullable(row, "cliente_id") : null;
+    const clientId = nullable(row, "cliente_id");
+    const supplierId = clientId ? null : nullable(row, "fornecedor_id");
     const partner = clientId
       ? await db
           .from("clientes")
           .select("telefone,prazo_pagamento")
           .eq("empresa_id", data.companyId)
           .eq("id", clientId)
+          .maybeSingle()
+      : null;
+    const supplier = supplierId
+      ? await db
+          .from("fornecedores")
+          .select("telefone")
+          .eq("empresa_id", data.companyId)
+          .eq("id", supplierId)
           .maybeSingle()
       : null;
     const posting = (stock.data ?? null) as Row | null;
@@ -183,10 +193,11 @@ export const getOrder = createServerFn({ method: "POST" })
       id: text(row, "id"),
       numero: text(row, "numero"),
       status: text(row, "status") as OrderStatus,
-      parceiro_id: text(row, data.kind === "entrada" ? "fornecedor_id" : "cliente_id"),
+      parceiro_id: clientId ?? supplierId ?? "",
+      parceiro_origem: (clientId ? "clientes" : "fornecedores") as "clientes" | "fornecedores",
       parceiro_nome: text(row, "parceiro_nome"),
       parceiro_documento: text(row, "parceiro_documento"),
-      parceiro_telefone: partner?.data?.telefone ?? "",
+      parceiro_telefone: partner?.data?.telefone ?? supplier?.data?.telefone ?? "",
       parceiro_prazo: partner?.data?.prazo_pagamento ?? "",
       data_pedido: text(row, "data_pedido"),
       previsao_entrega: nullable(row, "previsao_entrega"),
@@ -273,6 +284,8 @@ export const orderPicker = createServerFn({ method: "POST" })
     const columns = products
       ? "id,codigo_interno,descricao,unidade_medida_id,preco_custo::text,preco_venda::text,status"
       : `id,nome,cpf_cnpj,status${data.source === "clientes" ? ",prazo_pagamento" : ""}`;
+    // A selected partner may live in the other registry (customer or supplier).
+    const other = data.source === "clientes" ? "fornecedores" : "clientes";
     let query = db
       .from(data.source)
       .select(columns, { count: "exact" })
@@ -297,6 +310,15 @@ export const orderPicker = createServerFn({ method: "POST" })
         : null,
     ]);
     if (result.error || selected?.error) throw new Error("Não foi possível carregar as opções.");
+    const fallback =
+      data.selected && !products && !selected?.data
+        ? await db
+            .from(other)
+            .select("id,nome,cpf_cnpj,status")
+            .eq("empresa_id", data.companyId)
+            .eq("id", data.selected)
+            .maybeSingle()
+        : null;
     const found = rows(result.data);
     const unitIds = [
       ...new Set(found.map((row) => nullable(row, "unidade_medida_id")).filter((id) => !!id)),
@@ -310,7 +332,8 @@ export const orderPicker = createServerFn({ method: "POST" })
         .in("id", unitIds);
       for (const unit of related.data ?? []) units.set(unit.id, unit.unidade);
     }
-    const option = (row: Row) => ({
+    const option = (row: Row, origem: typeof data.source = data.source) => ({
+      origem,
       value: text(row, "id"),
       label: products
         ? `${text(row, "codigo_interno")} — ${text(row, "descricao")}`
@@ -321,9 +344,13 @@ export const orderPicker = createServerFn({ method: "POST" })
       prazo: text(row, "prazo_pagamento"),
     });
     return {
-      options: found.map(option),
+      options: found.map((row) => option(row)),
       total: result.count ?? 0,
-      selected: selected?.data ? option(selected.data as unknown as Row) : null,
+      selected: selected?.data
+        ? option(selected.data as unknown as Row)
+        : fallback?.data
+          ? option(fallback.data as unknown as Row, other)
+          : null,
     };
   });
 /** Stock balance of the order's products in the location orders post to. */

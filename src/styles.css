@@ -1064,6 +1064,27 @@
   flex: 1 1 250px;
   min-width: 0;
 }
+.partner-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 8px;
+  padding: 3px;
+  border-radius: 6px;
+  background: var(--muted);
+}
+.partner-tabs button {
+  height: 30px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.partner-tabs button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+}
 .catalog-search {
   display: flex;
   align-items: center;

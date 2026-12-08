@@ -152,3 +152,16 @@ describe("rastreio do pedido", () => {
     expect(traceEventLabel("financeiro_baixas", "estorno", "contas-pagar")).toBe("Baixa estornada");
   });
 });
+describe("Pedidos: parceiro cliente ou fornecedor", () => {
+  it("accepts a partner picked from either registry", () => {
+    expect(orderValuesSchema.safeParse(order).success).toBe(true);
+    expect(orderValuesSchema.safeParse({ ...order, parceiro_origem: "clientes" }).success).toBe(true);
+    expect(orderValuesSchema.safeParse({ ...order, parceiro_origem: "fornecedores" }).success).toBe(
+      true,
+    );
+  });
+  it("rejects any other registry as the partner source", () =>
+    expect(orderValuesSchema.safeParse({ ...order, parceiro_origem: "produtos" }).success).toBe(
+      false,
+    ));
+});

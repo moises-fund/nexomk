@@ -54,6 +54,8 @@ export const titleSaveSchema = z.object({
   id: z.uuid().nullable(),
   values: z.object({
     parceiro_id: optionalId.default(""),
+    // Registry the partner was picked from; the database defaults it by account type.
+    parceiro_origem: z.enum(["clientes", "fornecedores"]).optional(),
     descricao: z
       .string()
       .trim()

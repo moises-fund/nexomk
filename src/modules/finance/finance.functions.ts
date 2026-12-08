@@ -100,6 +100,7 @@ export const getTitle = createServerFn({ method: "POST" })
       origem: text(row, "origem"),
       origem_id: nullable(row, "origem_id"),
       parceiro_id: nullable(row, "parceiro_id"),
+      parceiro_origem: nullable(row, "parceiro_origem") as "clientes" | "fornecedores" | null,
       parceiro_nome: text(row, "parceiro_nome"),
       parceiro_documento: text(row, "parceiro_documento"),
       documento: text(row, "documento"),

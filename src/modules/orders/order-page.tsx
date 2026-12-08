@@ -90,6 +90,7 @@ type ParcelDraft = { key: string; vencimento: string; valor: string; forma_pagam
 type Draft = {
   parceiro_id: string;
   parceiro_label: string;
+  parceiro_origem: "" | "clientes" | "fornecedores";
   data_pedido: string;
   previsao_entrega: string;
   condicao_pagamento: string;
@@ -114,6 +115,7 @@ function initialDraft(order: Detail | null): Draft {
     return {
       parceiro_id: "",
       parceiro_label: "",
+      parceiro_origem: "",
       data_pedido: todayIso(),
       previsao_entrega: "",
       condicao_pagamento: "",
@@ -126,6 +128,7 @@ function initialDraft(order: Detail | null): Draft {
   return {
     parceiro_id: order.parceiro_id,
     parceiro_label: order.parceiro_nome,
+    parceiro_origem: order.parceiro_origem,
     data_pedido: order.data_pedido,
     previsao_entrega: order.previsao_entrega ?? "",
     condicao_pagamento: order.condicao_pagamento,
@@ -307,6 +310,7 @@ function OrderDocument({
       id: order?.id ?? null,
       values: {
         parceiro_id: draft.parceiro_id,
+        ...(draft.parceiro_origem ? { parceiro_origem: draft.parceiro_origem } : {}),
         data_pedido: draft.data_pedido,
         previsao_entrega: draft.previsao_entrega,
         condicao_pagamento: draft.condicao_pagamento,
@@ -337,7 +341,7 @@ function OrderDocument({
           position && generic
             ? `${issue.path[1] === "itens" ? "Item" : "Parcela"} ${position}: ${issue.message}`
             : path === "parceiro_id"
-              ? `Selecione o ${meta.partner.toLowerCase()}.`
+              ? "Selecione um cliente ou fornecedor."
               : issue.message;
       }
       setErrors(next);
@@ -515,16 +519,24 @@ function OrderDocument({
                   placeholder={`Selecione o ${meta.partner.toLowerCase()}`}
                   disabled={locked}
                   invalid={!!errors["parceiro_id"]}
+                  bothPartners
                   onSelect={(option) => {
-                    if (!option) return;
+                    if (!option || option.origem === "produtos") return;
                     setTerm(option.prazo);
                     set({
                       parceiro_id: option.value,
                       parceiro_label: option.label,
+                      parceiro_origem: option.origem,
                       condicao_pagamento: draft.condicao_pagamento || termLabel(option.prazo),
                     });
                   }}
                 />
+                {draft.parceiro_origem && draft.parceiro_origem !== meta.source && (
+                  <span className="order-hint">
+                    Escolhido no cadastro de{" "}
+                    {draft.parceiro_origem === "clientes" ? "clientes" : "fornecedores"}.
+                  </span>
+                )}
                 {term && <span className="order-hint">Prazo do cliente: {termLabel(term)}</span>}
                 {order?.parceiro_documento && (
                   <span className="order-hint">CPF / CNPJ: {order.parceiro_documento}</span>

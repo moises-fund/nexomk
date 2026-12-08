@@ -117,6 +117,7 @@ function OrdersList({
             label={meta.partner}
             placeholder="Todos"
             clearable
+            bothPartners
             onSelect={(option) => update({ parceiro: option?.value ?? "" })}
           />
         </div>

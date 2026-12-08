@@ -25,6 +25,7 @@ export function OrderPicker({
   disabled = false,
   clearable = false,
   invalid = false,
+  bothPartners = false,
   id,
 }: {
   companyId: string;
@@ -37,12 +38,16 @@ export function OrderPicker({
   disabled?: boolean;
   clearable?: boolean;
   invalid?: boolean;
+  /** Lets the user switch between the customer and the supplier registry. */
+  bothPartners?: boolean;
   id?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
+  const [tab, setTab] = useState(source);
+  const active = bothPartners && source !== "produtos" ? tab : source;
   const getOptions = useServerFn(orderPicker);
   const valid = searchText.safeParse(text);
   useEffect(() => {
@@ -56,10 +61,10 @@ export function OrderPicker({
   }, [text]);
   const needsLabel = !!value && !fallback;
   const query = useQuery({
-    queryKey: ["order-options", companyId, source, q, page, needsLabel ? value : null],
+    queryKey: ["order-options", companyId, active, q, page, needsLabel ? value : null],
     queryFn: () =>
       getOptions({
-        data: { companyId, source, q, page, selected: needsLabel ? value : null },
+        data: { companyId, source: active, q, page, selected: needsLabel ? value : null },
       }),
     enabled: open || needsLabel,
     staleTime: 30_000,
@@ -86,6 +91,23 @@ export function OrderPicker({
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-80 max-w-[calc(100vw-32px)] p-2">
+        {bothPartners && source !== "produtos" && (
+          <div className="partner-tabs" role="group" aria-label="Cadastro">
+            {(["clientes", "fornecedores"] as const).map((item) => (
+              <button
+                key={item}
+                type="button"
+                aria-pressed={active === item}
+                onClick={() => {
+                  setTab(item);
+                  setPage(1);
+                }}
+              >
+                {item === "clientes" ? "Clientes" : "Fornecedores"}
+              </button>
+            ))}
+          </div>
+        )}
         <label className="catalog-search">
           <Search size={15} />
           <input
