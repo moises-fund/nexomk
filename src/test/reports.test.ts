@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findReport, reportGroups, reports, reportsOf } from "@/modules/reports/config";
+import { findReport, reportGroups, reportModule, reports, reportsOf } from "@/modules/reports/config";
 import { autoVisao, cellText, periodText } from "@/modules/reports/format";
 import { reportSearchSchema, runSchema } from "@/modules/reports/validation";
 import { can } from "@/modules/foundation/navigation";
@@ -18,8 +18,11 @@ describe("catálogo de relatórios", () => {
       "fluxo-caixa": ["fluxo-"],
       gerenciais: ["ger-"],
     };
-    for (const report of reports)
+    for (const report of reports) {
       expect(prefixes[report.group]?.some((p) => report.source.startsWith(p))).toBe(true);
+      expect(reportModule(report.source)).toBe(reportGroups[report.group].module);
+    }
+    expect(reportModule("modulo-desconhecido")).toBeNull();
   });
   it("relatórios de margem deixam claro que não é margem líquida", () => {
     for (const id of ["ger-margem-periodo", "ger-margem-produto", "ger-margem-categoria"])

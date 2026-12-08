@@ -31,7 +31,7 @@ O catálogo fica em `src/modules/reports/config.ts`. Cada relatório aponta para
 
 | Objeto                                                                                   | Papel                                                                                                                                                                                               |
 | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `report_run(_empresa, _relatorio, _filtros, _ordem, _desc, _limite, _pagina, _exportar)` | Leitor único. Confere a permissão do grupo na empresa, monta a consulta da fonte pedida, aplica filtros, ordenação e paginação e devolve `total`, `totais` e `linhas` (valores como texto decimal). |
+| `report_run(_empresa, _relatorio, _filtros, _ordem, _desc, _limite, _pagina, _exportar)` | Leitor único, executável somente pelo servidor. Aplica filtros, ordenação e paginação e devolve `total`, `totais` e `linhas` (valores como texto decimal), depois da verificação de permissão feita com a sessão do usuário. |
 | `report_options(_empresa, _fonte, _q, _selecionado)`                                     | Opções dos filtros (clientes, fornecedores, produtos, categorias, categorias financeiras, contas) para quem pode ver algum relatório.                                                               |
 | `pedidos_concluidos_idx`                                                                 | `pedidos (empresa_id, tipo, concluido_em) WHERE status = 'concluido'`.                                                                                                                              |
 | `estoque_movimentacoes_data_idx`                                                         | `estoque_movimentacoes (empresa_id, data_movimento)`.                                                                                                                                               |
@@ -42,10 +42,11 @@ Não há views nem materialized views: todas as fontes leem tabelas já indexada
 
 ## Segurança
 
-- As funções são `SECURITY DEFINER` com `search_path` fixo, sem execução para `anon`. A autorização é feita dentro delas por `allowed_companies(<grupo>, 'visualizar' | 'exportar')`, a mesma regra de todos os módulos (vínculo ativo, empresa ativa, perfil ativo e permissões individuais).
+- `report_run` é `SECURITY DEFINER` com `search_path` fixo e execução exclusiva do papel de serviço; `anon` e `authenticated` não podem chamá-lo diretamente.
+- Antes de usar esse leitor, as server functions consultam `allowed_companies(<grupo>, 'visualizar' | 'exportar')` com a sessão do usuário. Assim, a autorização usa a mesma regra dos demais módulos: vínculo ativo, empresa ativa, perfil ativo e permissões individuais.
 - As tabelas continuam com as políticas RLS existentes; nenhuma política foi criada ou alterada.
 - A ordenação recebida da tela é tratada como identificador (`%I`); os filtros entram como parâmetros, nunca concatenados.
-- As server functions (`runReport`, `runReports`, `reportOptions`) exigem sessão e validam a entrada com zod; o relatório é resolvido no servidor a partir do catálogo, e os filtros fixos do relatório prevalecem.
+- As server functions (`runReport`, `runReports`, `reportOptions`) exigem sessão e validam a entrada com zod; o relatório é resolvido no servidor a partir do catálogo, e os filtros fixos do relatório prevalecem. O cliente administrativo é carregado somente depois dessas validações.
 
 ## Regras de cálculo
 

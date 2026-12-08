@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { findReport } from "./config";
+import { findReport, reportModule } from "./config";
 import { batchSchema, optionsSchema, runSchema } from "./validation";
 type Row = Record<string, string | null>;
 export type ReportResult = { total: number; totals: Row; rows: Row[] };
@@ -23,8 +23,25 @@ async function run(
   pagina: number,
   exportar: boolean,
 ) {
-  // The database function checks the permission and applies filters, ordering, paging and totals.
-  const result = await db.rpc("report_run", {
+  const module = reportModule(source);
+  if (!module)
+    return { error: { code: "NX001", message: "Relatório não encontrado." }, data: null };
+  // Authorize as the caller before using the privileged, server-only report reader.
+  for (const action of exportar ? ["visualizar", "exportar"] : ["visualizar"]) {
+    const allowed = await db.rpc("allowed_companies", { _modulo: module, _acao: action });
+    if (allowed.error) return { error: allowed.error, data: null };
+    if (!allowed.data?.includes(companyId))
+      return {
+        error: {
+          code: "42501",
+          message: `Você não tem permissão para ${action === "exportar" ? "exportar" : "visualizar"} este relatório.`,
+        },
+        data: null,
+      };
+  }
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  // Filters, ordering, paging and totals still run in PostgreSQL with fixed parameters.
+  const result = await supabaseAdmin.rpc("report_run", {
     _empresa: companyId,
     _relatorio: source,
     _filtros: filters as Json,

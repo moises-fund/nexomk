@@ -33,6 +33,17 @@ export const reportGroups = {
   },
 } as const;
 export type ReportGroup = keyof typeof reportGroups;
+/** Permission group checked as the signed-in user before the privileged database read. */
+export function reportModule(source: string): string | null {
+  if (source.startsWith("vendas-")) return reportGroups.vendas.module;
+  if (source.startsWith("compras-")) return reportGroups.compras.module;
+  if (source.startsWith("estoque-")) return reportGroups.estoque.module;
+  if (source.startsWith("pagar-") || source.startsWith("receber-"))
+    return reportGroups.financeiro.module;
+  if (source.startsWith("fluxo-")) return reportGroups["fluxo-caixa"].module;
+  if (source.startsWith("ger-")) return reportGroups.gerenciais.module;
+  return null;
+}
 export type ColumnType = "text" | "int" | "money" | "qty" | "percent" | "date" | "period" | "enum";
 export type Column = {
   key: string;
