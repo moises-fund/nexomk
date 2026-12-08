@@ -91,3 +91,10 @@ Em `src/modules/orders`: `config.ts` (status, transições, permissões), `money
 ## Limites desta etapa
 
 Sem contas a pagar/receber, NF-e ou dados fiscais. Sem cadastro reutilizável de condições de pagamento: a condição é um texto do pedido e as parcelas são geradas na própria tela. A unidade do item é a unidade do produto (múltiplas unidades permanecem como extensão futura). Não há impressão/PDF do pedido.
+
+## Estoque no lançamento, espelho e WhatsApp
+
+- **Estoque disponível**: em pedidos em rascunho, cada item mostra o saldo do produto no local padrão (onde o pedido lança) e o saldo previsto após o pedido, somando todas as linhas do mesmo produto. A leitura é a função `order_stock_available`, que exige permissão de visualizar pedidos daquele tipo; é só informativa, o bloqueio de estoque negativo continua na conclusão do pedido.
+- **Imprimir espelho**: pedido salvo pode ser impresso (ou salvo em PDF) pelo botão "Imprimir espelho"; o conteúdo vem do pedido gravado, não do rascunho em edição.
+- **Enviar no WhatsApp** (pedidos de saída): abre a conversa com o telefone do cadastro do cliente e o resumo do pedido já escrito (`src/modules/orders/share.ts`). O sistema não envia mensagens sozinho.
+- **Prazo do cliente**: se o cliente tem prazo de pagamento, o pedido preenche a condição de pagamento e oferece "Usar prazo do cliente", que gera uma parcela por prazo a partir da data do pedido.

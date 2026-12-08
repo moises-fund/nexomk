@@ -65,4 +65,5 @@ use the editor.
 - A concluded order can only be cancelled; `change_order_status` then reverses stock and cancels the financial document in the same transaction, and refuses while settlements are active (the user rejected automatic settlement reversal).
 - Dashboard indicators and the order's related-documents panel come from the permission-aware read functions `dashboard_summary` and `order_trace`; never compute them in the client or from static values. Integration rules are in `docs/integracao.md`.
 
+- Order stock preview, print mirror, WhatsApp copy and customer payment term: see `src/modules/orders/AGENTS.md`.
 - Access management extends existing identities and permission readers in `src/modules/access`; see its `AGENTS.md` for authorization and session rules.

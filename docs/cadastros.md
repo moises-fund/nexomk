@@ -72,3 +72,6 @@ Em `src/modules/catalogs`:
 Não foram implementados pedidos, estoque operacional, movimentos financeiros, saldos atuais calculados, emissão fiscal, NCM/CEST/CST/CFOP, tributação, múltiplas unidades, lotes ou validade. A opção de movimento financeiro automático é apenas configuração persistida; não gera movimentos ainda.
 
 As tabelas de futuros documentos deverão referenciar os cadastros por identificador e empresa com exclusão restrita, e preservar os dados históricos necessários. Essa integração não pode ser verificada antes da criação desses módulos. Os cadastros iniciam vazios: exemplos do documento não foram convertidos em registros da empresa.
+## Prazo de pagamento do cliente
+
+Campo opcional `clientes.prazo_pagamento`: dias após a data do pedido, um por parcela, gravado como `30/60/90` (`0` = à vista, vazio = sem prazo; até 24 parcelas, em ordem crescente). A regra fica em `src/modules/catalogs/terms.ts` e é repetida por uma restrição no banco.

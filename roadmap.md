@@ -55,5 +55,5 @@
 - [x] Estoque disponível e saldo previsto por item ao lançar o pedido.
 - [x] Imprimir espelho do pedido e enviar cópia ao cliente pelo WhatsApp (conversa pronta).
 - [x] Prazo de pagamento opcional no cadastro do cliente, aplicado nas parcelas do pedido.
-- [ ] Verificar as três melhorias na tela.
-- [ ] Limpar a base: manter empresa SOFTWARES MK, seus usuários e perfis e o plano de contas; apagar todo o resto.
+- [x] Verificar as três melhorias na tela.
+- [x] Limpar a base: manter empresa SOFTWARES MK, seus usuários e perfis e o plano de contas; apagar todo o resto.
