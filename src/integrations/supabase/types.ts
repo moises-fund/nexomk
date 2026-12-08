@@ -181,6 +181,7 @@ export type Database = {
           nome_fantasia: string
           numero: string
           observacoes: string
+          prazo_pagamento: string
           status: string
           telefone: string
           tipo_pessoa: string
@@ -205,6 +206,7 @@ export type Database = {
           nome_fantasia?: string
           numero?: string
           observacoes?: string
+          prazo_pagamento?: string
           status?: string
           telefone?: string
           tipo_pessoa?: string
@@ -228,6 +230,7 @@ export type Database = {
           nome_fantasia?: string
           numero?: string
           observacoes?: string
+          prazo_pagamento?: string
           status?: string
           telefone?: string
           tipo_pessoa?: string
@@ -2867,6 +2870,10 @@ export type Database = {
       }
       order_finance_state: {
         Args: { _empresa: string; _pedido: string }
+        Returns: Json
+      }
+      order_stock_available: {
+        Args: { _empresa: string; _produtos: string[]; _tipo: string }
         Returns: Json
       }
       order_stock_state: {

@@ -142,6 +142,10 @@ export const orderListSchema = z.object({
 export type OrderListInput = z.infer<typeof orderListSchema>;
 export const orderSearchSchema = orderListSchema.omit({ companyId: true, kind: true });
 export type OrderSearch = z.infer<typeof orderSearchSchema>;
+export const stockAvailableSchema = z.object({
+  ...scope,
+  produtos: z.array(z.uuid()).max(200),
+});
 export const pickerSchema = z.object({
   companyId: z.uuid(),
   source: z.enum(["clientes", "fornecedores", "produtos"]),

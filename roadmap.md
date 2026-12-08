@@ -49,3 +49,11 @@
 - [x] Telas de usuários, detalhes do usuário, perfis, permissões e auditoria; bloqueio de inativo e troca de senha no primeiro acesso.
 - [x] Ações separadas para confirmar, processar e concluir pedidos e para entradas, saídas e ajustes de estoque.
 - [x] Testes funcionais e de segurança (18 cenários) e documentação em `docs/usuarios.md`.
+
+## Pedido: estoque, espelho, WhatsApp e prazo do cliente
+
+- [x] Estoque disponível e saldo previsto por item ao lançar o pedido.
+- [x] Imprimir espelho do pedido e enviar cópia ao cliente pelo WhatsApp (conversa pronta).
+- [x] Prazo de pagamento opcional no cadastro do cliente, aplicado nas parcelas do pedido.
+- [ ] Verificar as três melhorias na tela.
+- [ ] Limpar a base: manter empresa SOFTWARES MK, seus usuários e perfis e o plano de contas; apagar todo o resto.

@@ -24,6 +24,8 @@ export type Field = {
   options?: readonly Option[];
   relation?: "categorias" | "unidades";
   group?: string;
+  placeholder?: string;
+  hint?: string;
 };
 const status: Field = {
   key: "status",
@@ -139,8 +141,20 @@ export type CatalogConfig = {
   };
   defaults: Record<string, string | number | boolean | null>;
 };
+const clientFields: Field[] = [
+  ...personFields.slice(0, -1),
+  {
+    key: "prazo_pagamento",
+    label: "Prazo de pagamento (dias)",
+    max: 100,
+    group: "Condições comerciais",
+    placeholder: "Ex.: 30/60/90",
+    hint: "Opcional. Dias após a data do pedido, um por parcela; use 0 para à vista.",
+  },
+  ...personFields.slice(-1),
+];
 const personDefaults = Object.fromEntries(
-  personFields.map((f) => [
+  clientFields.map((f) => [
     f.key,
     f.key === "tipo_pessoa" ? "juridica" : f.key === "status" ? "ativo" : "",
   ]),
@@ -149,13 +163,14 @@ const people = (
   title: string,
   singular: string,
   table: "clientes" | "fornecedores",
+  fields: Field[] = personFields,
 ): CatalogConfig => ({
   title,
   singular,
   table,
   primary: "nome",
   search: ["nome", "cpf_cnpj"],
-  fields: personFields,
+  fields,
   columns: [
     { key: "nome", label: "Nome / razão social" },
     { key: "cpf_cnpj", label: "CPF / CNPJ" },
@@ -166,7 +181,7 @@ const people = (
   defaults: personDefaults,
 });
 export const catalogs: Record<CatalogKind, CatalogConfig> = {
-  clientes: people("Clientes", "cliente", "clientes"),
+  clientes: people("Clientes", "cliente", "clientes", clientFields),
   fornecedores: people("Fornecedores", "fornecedor", "fornecedores"),
   produtos: {
     title: "Produtos",

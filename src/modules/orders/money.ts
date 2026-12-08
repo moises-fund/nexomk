@@ -91,6 +91,16 @@ export function buildInstallments(
     valor: toCanonical(value, 2),
   }));
 }
+/** One installment per term day, due that many days after the order date. */
+export function buildTermInstallments(total: bigint, orderDate: string, days: number[]) {
+  return splitInstallments(total, days.length).map((value, index) => ({
+    vencimento: addDays(orderDate, days[index] ?? 0),
+    valor: toCanonical(value, 2),
+  }));
+}
+/** Stock balance after the order (3 decimal places): an entry adds, an exit removes. */
+export const stockAfter = (kind: "entrada" | "saida", balance: bigint, quantity: bigint) =>
+  kind === "entrada" ? balance + quantity : balance - quantity;
 export function dateText(date: string | null) {
   if (!date) return "—";
   const [year = "", month = "", day = ""] = date.slice(0, 10).split("-");

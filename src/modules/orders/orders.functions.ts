@@ -10,6 +10,7 @@ import {
   pickerSchema,
   saveOrderSchema,
   statusSchema,
+  stockAvailableSchema,
 } from "./validation";
 type Row = Record<string, unknown>;
 const text = (row: Row, key: string) => (row[key] == null ? "" : String(row[key]));
@@ -146,6 +147,16 @@ export const getOrder = createServerFn({ method: "POST" })
       throw new Error("Não foi possível carregar o pedido.");
     if (!header.data) throw new Error("Pedido não encontrado.");
     const row = header.data as unknown as Row;
+    // Phone and payment term come from the customer registry, so they follow its permission.
+    const clientId = data.kind === "saida" ? nullable(row, "cliente_id") : null;
+    const partner = clientId
+      ? await db
+          .from("clientes")
+          .select("telefone,prazo_pagamento")
+          .eq("empresa_id", data.companyId)
+          .eq("id", clientId)
+          .maybeSingle()
+      : null;
     const posting = (stock.data ?? null) as Row | null;
     const account = (finance.data ?? null) as Row | null;
     return {
@@ -175,6 +186,8 @@ export const getOrder = createServerFn({ method: "POST" })
       parceiro_id: text(row, data.kind === "entrada" ? "fornecedor_id" : "cliente_id"),
       parceiro_nome: text(row, "parceiro_nome"),
       parceiro_documento: text(row, "parceiro_documento"),
+      parceiro_telefone: partner?.data?.telefone ?? "",
+      parceiro_prazo: partner?.data?.prazo_pagamento ?? "",
       data_pedido: text(row, "data_pedido"),
       previsao_entrega: nullable(row, "previsao_entrega"),
       condicao_pagamento: text(row, "condicao_pagamento"),
@@ -259,7 +272,7 @@ export const orderPicker = createServerFn({ method: "POST" })
     const products = data.source === "produtos";
     const columns = products
       ? "id,codigo_interno,descricao,unidade_medida_id,preco_custo::text,preco_venda::text,status"
-      : "id,nome,cpf_cnpj,status";
+      : `id,nome,cpf_cnpj,status${data.source === "clientes" ? ",prazo_pagamento" : ""}`;
     let query = db
       .from(data.source)
       .select(columns, { count: "exact" })
@@ -305,12 +318,31 @@ export const orderPicker = createServerFn({ method: "POST" })
       unidade: units.get(text(row, "unidade_medida_id")) ?? "",
       preco_custo: products ? text(row, "preco_custo") : "",
       preco_venda: products ? text(row, "preco_venda") : "",
+      prazo: text(row, "prazo_pagamento"),
     });
     return {
       options: found.map(option),
       total: result.count ?? 0,
       selected: selected?.data ? option(selected.data as unknown as Row) : null,
     };
+  });
+/** Stock balance of the order's products in the location orders post to. */
+export const orderStockAvailable = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => stockAvailableSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const result = await context.supabase.rpc("order_stock_available", {
+      _empresa: data.companyId,
+      _tipo: data.kind,
+      _produtos: data.produtos,
+    });
+    if (result.error || !result.data)
+      throw new Error(failure(result.error, "Não foi possível consultar o estoque."));
+    const row = result.data as Row;
+    const saldos: Record<string, string> = {};
+    for (const item of Array.isArray(row["saldos"]) ? (row["saldos"] as Row[]) : [])
+      saldos[text(item, "produto_id")] = text(item, "quantidade");
+    return { permiteNegativo: row["permite_negativo"] === true, saldos };
   });
 export const paymentMethods = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

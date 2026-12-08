@@ -2141,3 +2141,130 @@
   font-size: 12px;
   color: var(--muted-foreground);
 }
+
+/* Pedido: ferramentas, estoque disponível e espelho para impressão */
+.order-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.order-stock-hint {
+  display: block;
+  margin-top: 4px;
+  white-space: nowrap;
+}
+.order-mirror {
+  display: none;
+}
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  body:has(.order-mirror) {
+    background: #fff;
+  }
+  body:has(.order-mirror)
+    :is(
+      .sidebar,
+      .topbar,
+      .mobile-overlay,
+      .order-screen,
+      .workspace-footer,
+      [data-sonner-toaster]
+    ) {
+    display: none !important;
+  }
+  body:has(.order-mirror) :is(.app-shell, .app-main, .workspace) {
+    display: block !important;
+    width: 100% !important;
+    transition: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  .order-mirror {
+    display: block;
+    color: #000;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+  .order-mirror header {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid #000;
+  }
+  .order-mirror header > div {
+    display: flex;
+    flex-direction: column;
+  }
+  .order-mirror header strong {
+    font-size: 15px;
+  }
+  .order-mirror-id {
+    text-align: right;
+  }
+  .order-mirror section {
+    margin-top: 14px;
+  }
+  .order-mirror h2 {
+    margin-bottom: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .order-mirror table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .order-mirror :is(th, td) {
+    padding: 4px 6px;
+    border-bottom: 1px solid #bbb;
+    text-align: left;
+    vertical-align: top;
+  }
+  .order-mirror th {
+    border-bottom-color: #000;
+    font-weight: 700;
+  }
+  .order-mirror .num {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .order-mirror tr {
+    break-inside: avoid;
+  }
+  .order-mirror dl {
+    width: 240px;
+    margin: 8px 0 0 auto;
+  }
+  .order-mirror dl > div {
+    display: flex;
+    justify-content: space-between;
+    padding: 2px 6px;
+  }
+  .order-mirror dl .total {
+    margin-top: 2px;
+    border-top: 1.5px solid #000;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .order-mirror .notes {
+    white-space: pre-wrap;
+  }
+  .order-mirror footer {
+    margin-top: 24px;
+    font-size: 9px;
+    color: #444;
+  }
+}

@@ -1,5 +1,11 @@
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
-import { getOrder, getOrderTrace, listOrders, paymentMethods } from "./orders.functions";
+import {
+  getOrder,
+  getOrderTrace,
+  listOrders,
+  orderStockAvailable,
+  paymentMethods,
+} from "./orders.functions";
 import { orderMeta, type OrderKind } from "./config";
 import { orderSearchSchema, type OrderListInput, type OrderSearch } from "./validation";
 import { foundationOptions } from "@/modules/foundation/queries";
@@ -20,6 +26,13 @@ export const orderTraceOptions = (companyId: string, kind: OrderKind, id: string
   queryOptions({
     queryKey: ["orders", companyId, kind, "trace", id],
     queryFn: () => getOrderTrace({ data: { companyId, kind, id } }),
+  });
+// Lives under ["stock", companyId] so every stock write refreshes it.
+export const orderStockOptions = (companyId: string, kind: OrderKind, produtos: string[]) =>
+  queryOptions({
+    queryKey: ["stock", companyId, "order-available", kind, produtos],
+    queryFn: () => orderStockAvailable({ data: { companyId, kind, produtos } }),
+    staleTime: 10_000,
   });
 export const paymentMethodOptions = (companyId: string) =>
   queryOptions({

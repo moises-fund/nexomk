@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { catalogKinds, states } from "./config";
+import { normalizeTerm } from "./terms";
 const text = (max: number) => z.string().trim().max(max, `Use no máximo ${max} caracteres.`);
 const name = (max: number) => text(max).min(2, "Informe pelo menos 2 caracteres.");
 const status = z.enum(["ativo", "inativo"]);
@@ -29,34 +30,47 @@ export function validDocument(document: string, kind: "fisica" | "juridica") {
   }
   return true;
 }
-export const personSchema = z
+const personShape = {
+  tipo_pessoa: z.enum(["fisica", "juridica"]),
+  nome: name(200),
+  nome_fantasia: text(200),
+  cpf_cnpj: text(18)
+    .refine((v) => /^[\d.\-/\s]*$/.test(v), "Informe apenas o CPF ou CNPJ.")
+    .transform((v) => v.replace(/\D/g, "")),
+  inscricao_estadual: text(30),
+  telefone: text(30),
+  email: text(254).refine((v) => v === "" || z.email().safeParse(v).success, "E-mail inválido."),
+  cep: text(9)
+    .refine((v) => /^[\d\-\s]*$/.test(v), "CEP inválido.")
+    .transform((v) => v.replace(/\D/g, ""))
+    .refine((v) => v === "" || v.length === 8, "O CEP deve ter 8 dígitos."),
+  endereco: text(200),
+  numero: text(20),
+  complemento: text(100),
+  bairro: text(100),
+  cidade: text(100),
+  uf: z.union([z.literal(""), z.enum(states)]),
+  observacoes: text(4000),
+  status,
+};
+const validPerson = (v: { cpf_cnpj: string; tipo_pessoa: "fisica" | "juridica" }) =>
+  validDocument(v.cpf_cnpj, v.tipo_pessoa);
+const documentIssue = {
+  path: ["cpf_cnpj"],
+  message: "CPF ou CNPJ inválido para o tipo de pessoa.",
+};
+export const personSchema = z.object(personShape).refine(validPerson, documentIssue);
+export const clientSchema = z
   .object({
-    tipo_pessoa: z.enum(["fisica", "juridica"]),
-    nome: name(200),
-    nome_fantasia: text(200),
-    cpf_cnpj: text(18)
-      .refine((v) => /^[\d.\-/\s]*$/.test(v), "Informe apenas o CPF ou CNPJ.")
-      .transform((v) => v.replace(/\D/g, "")),
-    inscricao_estadual: text(30),
-    telefone: text(30),
-    email: text(254).refine((v) => v === "" || z.email().safeParse(v).success, "E-mail inválido."),
-    cep: text(9)
-      .refine((v) => /^[\d\-\s]*$/.test(v), "CEP inválido.")
-      .transform((v) => v.replace(/\D/g, ""))
-      .refine((v) => v === "" || v.length === 8, "O CEP deve ter 8 dígitos."),
-    endereco: text(200),
-    numero: text(20),
-    complemento: text(100),
-    bairro: text(100),
-    cidade: text(100),
-    uf: z.union([z.literal(""), z.enum(states)]),
-    observacoes: text(4000),
-    status,
+    ...personShape,
+    prazo_pagamento: text(100)
+      .refine(
+        (v) => normalizeTerm(v) !== null,
+        "Informe os dias em ordem crescente, como 30/60/90 (até 24 parcelas).",
+      )
+      .transform((v) => normalizeTerm(v) ?? ""),
   })
-  .refine((v) => validDocument(v.cpf_cnpj, v.tipo_pessoa), {
-    path: ["cpf_cnpj"],
-    message: "CPF ou CNPJ inválido para o tipo de pessoa.",
-  });
+  .refine(validPerson, documentIssue);
 export const productSchema = z
   .object({
     codigo_interno: text(50).min(1, "Informe o código interno."),
@@ -125,7 +139,7 @@ export const bankSchema = z
 const common = { companyId: z.uuid(), id: z.uuid().nullable() };
 export const saveSchema = z
   .discriminatedUnion("kind", [
-    z.object({ ...common, kind: z.literal("clientes"), values: personSchema }),
+    z.object({ ...common, kind: z.literal("clientes"), values: clientSchema }),
     z.object({ ...common, kind: z.literal("fornecedores"), values: personSchema }),
     z.object({ ...common, kind: z.literal("produtos"), values: productSchema }),
     z.object({ ...common, kind: z.literal("categorias"), values: categorySchema }),

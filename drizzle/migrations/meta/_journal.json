@@ -127,6 +127,13 @@
       "when": 1796734875639,
       "tag": "0017_auditoria_somente_leitura",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796735932335,
+      "tag": "0018_cliente_prazo_e_estoque_no_pedido",
+      "breakpoints": true
     }
   ]
 }

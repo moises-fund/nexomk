@@ -177,6 +177,7 @@ export function CatalogEditor({
                             value={String(values[field.key] ?? "")}
                             maxLength={field.max}
                             step={field.step}
+                            placeholder={field.placeholder}
                             required={field.required}
                             disabled={disabled}
                             onChange={(e) => setValue(field.key, e.target.value)}
@@ -188,6 +189,9 @@ export function CatalogEditor({
                           <span id={`${id}-error`} className="catalog-field-error" role="alert">
                             {fieldError}
                           </span>
+                        )}
+                        {field.hint && !fieldError && (
+                          <span className="order-hint">{field.hint}</span>
                         )}
                       </div>
                     );
