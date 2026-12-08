@@ -14,6 +14,7 @@ export const actionOrder = [
   "cancelar",
   "baixar",
   "estornar",
+  "exportar",
 ] as const;
 export type Action = (typeof actionOrder)[number];
 export const moduleGroups = [
@@ -66,6 +67,7 @@ export const moduleGroups = [
       { key: "relatorios-estoque", title: "Relatório de estoque" },
       { key: "relatorios-financeiro", title: "Relatório financeiro" },
       { key: "relatorios-fluxo-caixa", title: "Relatório de fluxo de caixa" },
+      { key: "relatorios-gerenciais", title: "Relatórios gerenciais" },
     ],
   },
   {
@@ -95,6 +97,7 @@ const defaults: Record<Action, string> = {
   cancelar: "Cancelar",
   baixar: "Registrar baixa",
   estornar: "Estornar",
+  exportar: "Exportar (Excel e PDF)",
 };
 const orders = {
   criar: "Criar pedidos",

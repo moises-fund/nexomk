@@ -1,0 +1,84 @@
+# Relatórios
+
+Módulo de relatórios gerenciais sobre Pedidos, Estoque e Financeiro. Não tem tabelas próprias: lê os lançamentos reais dos outros módulos.
+
+## Telas
+
+| Tela                 | Rota                      | Permissão                                                  |
+| -------------------- | ------------------------- | ---------------------------------------------------------- |
+| Painel de relatórios | `/relatorios/painel`      | qualquer grupo de relatório; cada bloco exige o grupo dele |
+| Vendas               | `/relatorios/vendas`      | `relatorios-vendas`                                        |
+| Compras              | `/relatorios/compras`     | `relatorios-compras`                                       |
+| Estoque              | `/relatorios/estoque`     | `relatorios-estoque`                                       |
+| Financeiro           | `/relatorios/financeiro`  | `relatorios-financeiro`                                    |
+| Fluxo de caixa       | `/relatorios/fluxo-caixa` | `relatorios-fluxo-caixa`                                   |
+| Gerenciais           | `/relatorios/gerenciais`  | `relatorios-gerenciais`                                    |
+
+Cada grupo tem as ações `visualizar` e `exportar` (Excel e PDF). Filtros, ordenação e página ficam na URL.
+
+## Relatórios (57)
+
+O catálogo fica em `src/modules/reports/config.ts`. Cada relatório aponta para uma fonte do banco e pode fixar um filtro.
+
+- **Vendas (9)**: relação de pedidos de saída, vendas por período, por cliente, ranking de clientes, por produto, produtos mais vendidos, por categoria, por status, ticket médio.
+- **Compras (7)**: relação de pedidos de entrada, compras por período, por fornecedor, ranking de fornecedores, por produto, produtos mais comprados, por categoria.
+- **Estoque (15)**: posição atual, por produto, por categoria, abaixo do mínimo, sem estoque, acima do máximo, histórico de movimentações, kardex por produto, entradas por período, saídas por período, transferências, ajustes de inventário, divergências de inventário, valorização, evolução do valor do estoque.
+- **Financeiro (14)**: para contas a pagar e a receber: em aberto, vencidas, a vencer, pagas/recebidas, pagamentos/recebimentos por período, por fornecedor/cliente, despesas/receitas por categoria.
+- **Fluxo de caixa (6)**: diário, semanal, mensal, por conta bancária, por categoria, comparativo entre entradas e saídas (todos com saldo inicial, total de entradas, total de saídas e saldo final).
+- **Gerenciais (6)**: resultado financeiro por período (comparativo e evolução de receitas e despesas), evolução das vendas e das compras, margem bruta estimada, rentabilidade por produto, rentabilidade por categoria, capital imobilizado em estoque.
+
+## Banco de dados
+
+| Objeto                                                                                   | Papel                                                                                                                                                                                               |
+| ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `report_run(_empresa, _relatorio, _filtros, _ordem, _desc, _limite, _pagina, _exportar)` | Leitor único. Confere a permissão do grupo na empresa, monta a consulta da fonte pedida, aplica filtros, ordenação e paginação e devolve `total`, `totais` e `linhas` (valores como texto decimal). |
+| `report_options(_empresa, _fonte, _q, _selecionado)`                                     | Opções dos filtros (clientes, fornecedores, produtos, categorias, categorias financeiras, contas) para quem pode ver algum relatório.                                                               |
+| `pedidos_concluidos_idx`                                                                 | `pedidos (empresa_id, tipo, concluido_em) WHERE status = 'concluido'`.                                                                                                                              |
+| `estoque_movimentacoes_data_idx`                                                         | `estoque_movimentacoes (empresa_id, data_movimento)`.                                                                                                                                               |
+
+As consultas completas estão em `drizzle/migrations/0019_relatorios_gerenciais.sql`. Fontes: `vendas-*`/`compras-*` (`pedidos`, `periodo`, `parceiro`, `produto`, `categoria`, `status`), `estoque-*` (`posicao`, `categoria`, `movimentacoes`, `transferencias`, `divergencias`, `evolucao`), `pagar-*`/`receber-*` (`parcelas`, `baixas`, `parceiro`, `categoria`), `fluxo-*` (`periodo`, `conta`, `categoria`) e `ger-*` (`resultado`, `evolucao`, `margem-produto`, `margem-categoria`, `margem-periodo`, `capital`).
+
+Não há views nem materialized views: todas as fontes leem tabelas já indexadas por empresa e data, e a paginação e os totais rodam na mesma consulta. Materialized views ficam como opção se o volume crescer.
+
+## Segurança
+
+- As funções são `SECURITY DEFINER` com `search_path` fixo, sem execução para `anon`. A autorização é feita dentro delas por `allowed_companies(<grupo>, 'visualizar' | 'exportar')`, a mesma regra de todos os módulos (vínculo ativo, empresa ativa, perfil ativo e permissões individuais).
+- As tabelas continuam com as políticas RLS existentes; nenhuma política foi criada ou alterada.
+- A ordenação recebida da tela é tratada como identificador (`%I`); os filtros entram como parâmetros, nunca concatenados.
+- As server functions (`runReport`, `runReports`, `reportOptions`) exigem sessão e validam a entrada com zod; o relatório é resolvido no servidor a partir do catálogo, e os filtros fixos do relatório prevalecem.
+
+## Regras de cálculo
+
+- **Vendas e compras**: pedidos concluídos, pela data de conclusão (fuso de São Paulo), mesma regra do dashboard. A relação de pedidos e o relatório por status usam a data do pedido e todos os status.
+- **Rateio**: o desconto e o acréscimo do pedido são distribuídos entre os itens proporcionalmente ao subtotal; a diferença de centavos vai para o primeiro item, então a soma dos itens é igual ao valor líquido do pedido.
+- **Ticket médio**: valor ÷ quantidade de pedidos concluídos.
+- **Estoque**: valor = quantidade × custo médio (`estoque_produtos`), nunca preço de venda. Situação: sem estoque (≤ 0), abaixo do mínimo, acima do máximo, normal.
+- **Evolução do estoque**: saldo × custo médio de cada produto após a última movimentação até o fim de cada período.
+- **Divergências de inventário**: valorizadas pelo custo médio atual (estimativa).
+- **Previsto**: parcelas em aberto ou parciais, pelo vencimento e saldo pendente. Vencida = em aberto com vencimento anterior a hoje, calculado na consulta.
+- **Realizado**: baixas não estornadas, pela data da baixa, por `valor_movimento` (valor + juros + multa − desconto). No fluxo de caixa, os movimentos de `financeiro_movimentos`.
+- **Transferências**: fora de entradas e saídas quando não há filtro de conta; no relatório por conta aparecem em coluna própria.
+- **Saldo inicial**: saldo de abertura das contas + movimentos anteriores ao período.
+- **Margem bruta estimada**: valor líquido vendido − (quantidade × custo médio registrado na saída de estoque do item). Não inclui despesas, impostos nem custos financeiros.
+- **Resultado financeiro**: regime de caixa, receitas recebidas − despesas pagas; não é resultado contábil.
+- Filtros de categoria incluem as subcategorias.
+
+## Exportação e impressão
+
+- **Excel (.xlsx)** e **PDF** são gerados no navegador (`src/modules/reports/export.ts`) a partir de todas as linhas do relatório, lidas com a permissão `exportar` (limite de 20.000 linhas). Trazem Nexo MK, empresa, título, período, data e hora, filtros, dados, totais e regras de cálculo; o PDF numera as páginas.
+- No Excel, números e datas mantêm o tipo (formato numérico e de data), com cabeçalho congelado e filtro automático.
+- **Imprimir** usa a impressão do navegador para a página exibida, com cabeçalho próprio.
+
+## Testes de consistência
+
+Executados no banco dentro de uma transação desfeita ao final (nada fica gravado): compra de 10 un. a R$ 8,00, venda de 4 un. a R$ 20,00 com desconto de R$ 5,00, recebimento de R$ 40,00 + R$ 2,00 de juros e pagamento de R$ 80,00.
+
+- As 35 fontes executam, com e sem filtro de produto e em modo de exportação.
+- Vendas R$ 75,00 e compras R$ 80,00, iguais ao dashboard.
+- Estoque: 6 un., R$ 48,00 a custo médio.
+- Margem: receita R$ 75,00, custo R$ 32,00, margem R$ 43,00 (57,33%).
+- A receber em aberto R$ 35,00, igual ao dashboard; nenhuma vencida.
+- Receitas R$ 42,00, despesas R$ 80,00; fluxo com saldo inicial R$ 1.000,00, entradas R$ 42,00, saídas R$ 80,00, saldo final R$ 962,00, previsto R$ 35,00 — iguais à tela de fluxo de caixa e ao saldo do dashboard.
+- Ordenação inválida e chamada sem sessão são recusadas.
+
+Testes automáticos: `src/test/reports.test.ts` e `src/test/reports-export.test.ts`.

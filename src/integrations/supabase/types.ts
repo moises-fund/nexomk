@@ -2897,6 +2897,28 @@ export type Database = {
         Args: { _empresa: string; _lancamento: string; _movimentos: string[] }
         Returns: string
       }
+      report_options: {
+        Args: {
+          _empresa: string
+          _fonte: string
+          _q: string
+          _selecionado: string
+        }
+        Returns: Json
+      }
+      report_run: {
+        Args: {
+          _desc: boolean
+          _empresa: string
+          _exportar: boolean
+          _filtros: Json
+          _limite: number
+          _ordem: string
+          _pagina: number
+          _relatorio: string
+        }
+        Returns: Json
+      }
       role_permissions: { Args: { _role: string }; Returns: string[] }
       save_access_profile: {
         Args: { _dados: Json; _empresa: string; _id: string }

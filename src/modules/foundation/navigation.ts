@@ -82,11 +82,13 @@ export const navigation = [
     label: "Relatórios",
     icon: ChartNoAxesCombined,
     items: [
+      { title: "Painel", key: "relatorios", path: "/relatorios/painel" },
       { title: "Vendas", key: "relatorios-vendas", path: "/relatorios/vendas" },
       { title: "Compras", key: "relatorios-compras", path: "/relatorios/compras" },
       { title: "Estoque", key: "relatorios-estoque", path: "/relatorios/estoque" },
       { title: "Financeiro", key: "relatorios-financeiro", path: "/relatorios/financeiro" },
       { title: "Fluxo de caixa", key: "relatorios-fluxo-caixa", path: "/relatorios/fluxo-caixa" },
+      { title: "Gerenciais", key: "relatorios-gerenciais", path: "/relatorios/gerenciais" },
     ],
   },
   {
@@ -107,6 +109,9 @@ export const allPages = navigation.flatMap((group) =>
 );
 export type Permission = { modulo: string; acao: string };
 export function can(permissions: readonly Permission[], module: string, action = "visualizar") {
+  // The reports panel has no permission of its own: it opens with any report group.
+  if (module === "relatorios")
+    return permissions.some((p) => p.modulo.startsWith("relatorios-") && p.acao === action);
   return permissions.some((p) => p.modulo === module && p.acao === action);
 }
 export function safeRedirect(value: unknown) {

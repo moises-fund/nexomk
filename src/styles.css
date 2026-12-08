@@ -2268,3 +2268,150 @@
     color: #444;
   }
 }
+
+/* Relatórios */
+.report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.report-select {
+  flex: 1 1 260px;
+}
+.report-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--accent);
+  font-size: 12px;
+}
+.report-cards {
+  margin-bottom: 20px;
+}
+.report-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  white-space: nowrap;
+}
+.report-sort:hover {
+  color: var(--primary);
+}
+.report-table td {
+  white-space: nowrap;
+}
+.report-table tfoot td {
+  border-top: 2px solid var(--border);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.report-notes {
+  margin-top: 24px;
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.report-notes h2 {
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.report-notes ul {
+  padding-left: 16px;
+  list-style: disc;
+}
+.report-print-head {
+  display: none;
+}
+.report-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px;
+}
+.report-preset {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--card);
+  font-size: 12px;
+}
+.report-preset.active {
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 600;
+}
+.report-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 32px;
+  margin: 8px 0 30px;
+}
+.report-panel {
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .report-panels {
+    grid-template-columns: 1fr;
+  }
+}
+@media print {
+  body:has(.report-page) {
+    background: #fff;
+  }
+  body:has(.report-page)
+    :is(
+      .sidebar,
+      .topbar,
+      .mobile-overlay,
+      .workspace-footer,
+      .report-noprint,
+      [data-sonner-toaster]
+    ) {
+    display: none !important;
+  }
+  body:has(.report-page) :is(.app-shell, .app-main, .workspace) {
+    display: block !important;
+    width: 100% !important;
+    transition: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+  .report-print-head {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 10px;
+    color: #000;
+  }
+  .report-print-head h1 {
+    margin: 4px 0;
+    font-size: 16px;
+  }
+  .report-page .data-table-wrap {
+    overflow: visible;
+    border: 0;
+  }
+  .report-page .report-table {
+    font-size: 9px;
+  }
+  .report-page .report-table :is(th, td) {
+    padding: 3px 5px;
+    white-space: normal;
+  }
+  .report-page tr {
+    break-inside: avoid;
+  }
+}

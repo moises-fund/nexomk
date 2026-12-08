@@ -42,6 +42,8 @@ import { Route as AuthenticatedRelatoriosComprasRouteImport } from './routes/_au
 import { Route as AuthenticatedRelatoriosEstoqueRouteImport } from './routes/_authenticated/relatorios.estoque'
 import { Route as AuthenticatedRelatoriosFinanceiroRouteImport } from './routes/_authenticated/relatorios.financeiro'
 import { Route as AuthenticatedRelatoriosFluxoCaixaRouteImport } from './routes/_authenticated/relatorios.fluxo-caixa'
+import { Route as AuthenticatedRelatoriosGerenciaisRouteImport } from './routes/_authenticated/relatorios.gerenciais'
+import { Route as AuthenticatedRelatoriosPainelRouteImport } from './routes/_authenticated/relatorios.painel'
 import { Route as AuthenticatedRelatoriosVendasRouteImport } from './routes/_authenticated/relatorios.vendas'
 import { Route as AuthenticatedUsuariosIndexRouteImport } from './routes/_authenticated/usuarios.index'
 import { Route as AuthenticatedUsuariosIdRouteImport } from './routes/_authenticated/usuarios.$id'
@@ -244,6 +246,18 @@ const AuthenticatedRelatoriosFluxoCaixaRoute =
     path: '/relatorios/fluxo-caixa',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedRelatoriosGerenciaisRoute =
+  AuthenticatedRelatoriosGerenciaisRouteImport.update({
+    id: '/relatorios/gerenciais',
+    path: '/relatorios/gerenciais',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRelatoriosPainelRoute =
+  AuthenticatedRelatoriosPainelRouteImport.update({
+    id: '/relatorios/painel',
+    path: '/relatorios/painel',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedRelatoriosVendasRoute =
   AuthenticatedRelatoriosVendasRouteImport.update({
     id: '/relatorios/vendas',
@@ -337,6 +351,8 @@ export interface FileRoutesByFullPath {
   '/relatorios/estoque': typeof AuthenticatedRelatoriosEstoqueRoute
   '/relatorios/financeiro': typeof AuthenticatedRelatoriosFinanceiroRoute
   '/relatorios/fluxo-caixa': typeof AuthenticatedRelatoriosFluxoCaixaRoute
+  '/relatorios/gerenciais': typeof AuthenticatedRelatoriosGerenciaisRoute
+  '/relatorios/painel': typeof AuthenticatedRelatoriosPainelRoute
   '/relatorios/vendas': typeof AuthenticatedRelatoriosVendasRoute
   '/usuarios/$id': typeof AuthenticatedUsuariosIdRoute
   '/usuarios/': typeof AuthenticatedUsuariosIndexRoute
@@ -381,6 +397,8 @@ export interface FileRoutesByTo {
   '/relatorios/estoque': typeof AuthenticatedRelatoriosEstoqueRoute
   '/relatorios/financeiro': typeof AuthenticatedRelatoriosFinanceiroRoute
   '/relatorios/fluxo-caixa': typeof AuthenticatedRelatoriosFluxoCaixaRoute
+  '/relatorios/gerenciais': typeof AuthenticatedRelatoriosGerenciaisRoute
+  '/relatorios/painel': typeof AuthenticatedRelatoriosPainelRoute
   '/relatorios/vendas': typeof AuthenticatedRelatoriosVendasRoute
   '/usuarios/$id': typeof AuthenticatedUsuariosIdRoute
   '/usuarios': typeof AuthenticatedUsuariosIndexRoute
@@ -427,6 +445,8 @@ export interface FileRoutesById {
   '/_authenticated/relatorios/estoque': typeof AuthenticatedRelatoriosEstoqueRoute
   '/_authenticated/relatorios/financeiro': typeof AuthenticatedRelatoriosFinanceiroRoute
   '/_authenticated/relatorios/fluxo-caixa': typeof AuthenticatedRelatoriosFluxoCaixaRoute
+  '/_authenticated/relatorios/gerenciais': typeof AuthenticatedRelatoriosGerenciaisRoute
+  '/_authenticated/relatorios/painel': typeof AuthenticatedRelatoriosPainelRoute
   '/_authenticated/relatorios/vendas': typeof AuthenticatedRelatoriosVendasRoute
   '/_authenticated/usuarios/$id': typeof AuthenticatedUsuariosIdRoute
   '/_authenticated/usuarios/': typeof AuthenticatedUsuariosIndexRoute
@@ -473,6 +493,8 @@ export interface FileRouteTypes {
     | '/relatorios/estoque'
     | '/relatorios/financeiro'
     | '/relatorios/fluxo-caixa'
+    | '/relatorios/gerenciais'
+    | '/relatorios/painel'
     | '/relatorios/vendas'
     | '/usuarios/$id'
     | '/usuarios/'
@@ -517,6 +539,8 @@ export interface FileRouteTypes {
     | '/relatorios/estoque'
     | '/relatorios/financeiro'
     | '/relatorios/fluxo-caixa'
+    | '/relatorios/gerenciais'
+    | '/relatorios/painel'
     | '/relatorios/vendas'
     | '/usuarios/$id'
     | '/usuarios'
@@ -562,6 +586,8 @@ export interface FileRouteTypes {
     | '/_authenticated/relatorios/estoque'
     | '/_authenticated/relatorios/financeiro'
     | '/_authenticated/relatorios/fluxo-caixa'
+    | '/_authenticated/relatorios/gerenciais'
+    | '/_authenticated/relatorios/painel'
     | '/_authenticated/relatorios/vendas'
     | '/_authenticated/usuarios/$id'
     | '/_authenticated/usuarios/'
@@ -814,6 +840,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRelatoriosFluxoCaixaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/relatorios/gerenciais': {
+      id: '/_authenticated/relatorios/gerenciais'
+      path: '/relatorios/gerenciais'
+      fullPath: '/relatorios/gerenciais'
+      preLoaderRoute: typeof AuthenticatedRelatoriosGerenciaisRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/relatorios/painel': {
+      id: '/_authenticated/relatorios/painel'
+      path: '/relatorios/painel'
+      fullPath: '/relatorios/painel'
+      preLoaderRoute: typeof AuthenticatedRelatoriosPainelRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/relatorios/vendas': {
       id: '/_authenticated/relatorios/vendas'
       path: '/relatorios/vendas'
@@ -917,6 +957,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedRelatoriosEstoqueRoute: typeof AuthenticatedRelatoriosEstoqueRoute
   AuthenticatedRelatoriosFinanceiroRoute: typeof AuthenticatedRelatoriosFinanceiroRoute
   AuthenticatedRelatoriosFluxoCaixaRoute: typeof AuthenticatedRelatoriosFluxoCaixaRoute
+  AuthenticatedRelatoriosGerenciaisRoute: typeof AuthenticatedRelatoriosGerenciaisRoute
+  AuthenticatedRelatoriosPainelRoute: typeof AuthenticatedRelatoriosPainelRoute
   AuthenticatedRelatoriosVendasRoute: typeof AuthenticatedRelatoriosVendasRoute
   AuthenticatedUsuariosIdRoute: typeof AuthenticatedUsuariosIdRoute
   AuthenticatedUsuariosIndexRoute: typeof AuthenticatedUsuariosIndexRoute
@@ -978,6 +1020,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedRelatoriosFinanceiroRoute,
   AuthenticatedRelatoriosFluxoCaixaRoute:
     AuthenticatedRelatoriosFluxoCaixaRoute,
+  AuthenticatedRelatoriosGerenciaisRoute:
+    AuthenticatedRelatoriosGerenciaisRoute,
+  AuthenticatedRelatoriosPainelRoute: AuthenticatedRelatoriosPainelRoute,
   AuthenticatedRelatoriosVendasRoute: AuthenticatedRelatoriosVendasRoute,
   AuthenticatedUsuariosIdRoute: AuthenticatedUsuariosIdRoute,
   AuthenticatedUsuariosIndexRoute: AuthenticatedUsuariosIndexRoute,

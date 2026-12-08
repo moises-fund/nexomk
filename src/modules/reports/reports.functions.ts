@@ -1,0 +1,105 @@
+import { createServerFn } from "@tanstack/react-start";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database, Json } from "@/integrations/supabase/types";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { findReport } from "./config";
+import { batchSchema, optionsSchema, runSchema } from "./validation";
+type Row = Record<string, string | null>;
+export type ReportResult = { total: number; totals: Row; rows: Row[] };
+function failure(error: { code?: string; message?: string } | null) {
+  if ((error?.code === "NX001" || error?.code === "42501") && error.message) return error.message;
+  if (error?.code === "22007" || error?.code === "22008" || error?.code === "22P02")
+    return "Confira os filtros informados.";
+  return "Não foi possível gerar o relatório.";
+}
+async function run(
+  db: SupabaseClient<Database>,
+  companyId: string,
+  source: string,
+  filters: Record<string, string>,
+  ordem: string,
+  desc: boolean,
+  tamanho: number,
+  pagina: number,
+  exportar: boolean,
+) {
+  // The database function checks the permission and applies filters, ordering, paging and totals.
+  const result = await db.rpc("report_run", {
+    _empresa: companyId,
+    _relatorio: source,
+    _filtros: filters as Json,
+    _ordem: ordem,
+    _desc: desc,
+    _limite: tamanho,
+    _pagina: pagina,
+    _exportar: exportar,
+  });
+  if (result.error || !result.data) return { error: result.error ?? { message: "" }, data: null };
+  const data = result.data as { total: number; totais: Row | null; linhas: Row[] | null };
+  return {
+    error: null,
+    data: { total: Number(data.total ?? 0), totals: data.totais ?? {}, rows: data.linhas ?? [] },
+  };
+}
+export const runReport = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => runSchema.parse(input))
+  .handler(async ({ data, context }): Promise<ReportResult> => {
+    const report = findReport(data.report);
+    if (!report) throw new Error("Relatório não encontrado.");
+    // Fixed filters of the report always win over what the screen sent.
+    const filters = { ...data.filters, ...report.fixed };
+    const result = await run(
+      context.supabase,
+      data.companyId,
+      report.source,
+      filters,
+      data.ordem || report.sort.key,
+      data.ordem ? data.desc : !!report.sort.desc,
+      data.tamanho,
+      data.pagina,
+      data.exportar,
+    );
+    if (!result.data) throw new Error(failure(result.error));
+    return result.data;
+  });
+/** Reads for the reports panel; a block the user may not see comes back as null. */
+export const runReports = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => batchSchema.parse(input))
+  .handler(async ({ data, context }): Promise<(ReportResult | null)[]> =>
+    Promise.all(
+      data.items.map(async (item) => {
+        const result = await run(
+          context.supabase,
+          data.companyId,
+          item.source,
+          item.filters,
+          item.ordem,
+          item.desc,
+          item.tamanho,
+          1,
+          false,
+        );
+        return result.data;
+      }),
+    ),
+  );
+export const reportOptions = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => optionsSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const result = await context.supabase.rpc("report_options", {
+      _empresa: data.companyId,
+      _fonte: data.source,
+      _q: data.q,
+      // The generated argument type omits null.
+      _selecionado: data.selected as unknown as string,
+    });
+    if (result.error || !result.data) throw new Error("Não foi possível carregar as opções.");
+    const value = result.data as {
+      opcoes: { id: string; label: string }[] | null;
+      selecionado: { id: string; label: string } | null;
+    };
+    return { options: value.opcoes ?? [], selected: value.selecionado };
+  });

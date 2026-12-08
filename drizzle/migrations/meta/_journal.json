@@ -134,6 +134,20 @@
       "when": 1796735932335,
       "tag": "0018_cliente_prazo_e_estoque_no_pedido",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796737447078,
+      "tag": "0019_relatorios_gerenciais",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796738043086,
+      "tag": "0020_relatorios_totais_sem_soma",
+      "breakpoints": true
     }
   ]
 }

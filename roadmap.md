@@ -57,3 +57,11 @@
 - [x] Prazo de pagamento opcional no cadastro do cliente, aplicado nas parcelas do pedido.
 - [x] Verificar as três melhorias na tela.
 - [x] Limpar a base: manter empresa SOFTWARES MK, seus usuários e perfis e o plano de contas; apagar todo o resto.
+
+## Relatórios
+
+- [x] Leitor único no banco com filtros, ordenação, paginação e totais; permissões de visualizar e exportar por grupo.
+- [x] 57 relatórios de vendas, compras, estoque, financeiro, fluxo de caixa e gerenciais.
+- [x] Painel de relatórios com indicadores e gráficos por período.
+- [x] Exportação para Excel e PDF e impressão.
+- [x] Testes de consistência com o dashboard e o fluxo de caixa; documentação em `docs/relatorios.md`.
