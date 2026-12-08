@@ -47,3 +47,7 @@ Consulte [a documentação do módulo](docs/financeiro.md) para tabelas, relacio
 ## Nexo MK — Integração
 
 Pedidos, estoque, financeiro e auditoria funcionam em uma única transação por mudança de status. Consulte [a documentação da integração](docs/integracao.md) para o fluxo, cancelamentos, idempotência, navegação entre documentos, dashboard e testes.
+
+## Gestão de usuários, perfis e permissões
+
+Cadastro de usuários, perfis configuráveis, permissões por módulo e ação, permissões individuais e auditoria. Detalhes em `docs/usuarios.md`.

@@ -120,6 +120,13 @@
       "when": 1796692677939,
       "tag": "0016_access_security_granular_actions",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796734875639,
+      "tag": "0017_auditoria_somente_leitura",
+      "breakpoints": true
     }
   ]
 }

@@ -45,6 +45,7 @@
 ## Gestão de usuários, perfis e permissões
 
 - [x] Base no banco: nome de usuário, status de perfil, permissões individuais, proteções e operações protegidas.
-- [ ] Operações do servidor: cadastrar, editar, ativar/desativar, redefinir senha, perfis, permissões e auditoria.
-- [ ] Telas de usuários, detalhes do usuário, perfis, permissões e auditoria; bloqueio de inativo e troca de senha no primeiro acesso.
-- [ ] Testes funcionais e de segurança (18 cenários) e documentação.
+- [x] Operações do servidor: cadastrar, editar, ativar/desativar, redefinir senha, perfis, permissões e auditoria.
+- [x] Telas de usuários, detalhes do usuário, perfis, permissões e auditoria; bloqueio de inativo e troca de senha no primeiro acesso.
+- [x] Ações separadas para confirmar, processar e concluir pedidos e para entradas, saídas e ajustes de estoque.
+- [x] Testes funcionais e de segurança (18 cenários) e documentação em `docs/usuarios.md`.
