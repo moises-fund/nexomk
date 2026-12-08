@@ -111,20 +111,22 @@ export function PermissionMatrix({
                     <legend>{module.title}</legend>
                     {editable && ids.some(mayToggle) && (
                       <div className="access-module-actions">
-                        <button
+                        <Button
+                          variant="link"
                           type="button"
                           aria-label={`Selecionar todas de ${module.title}`}
                           onClick={() => setMany(ids, true)}
                         >
                           Selecionar todas
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          variant="link"
                           type="button"
                           aria-label={`Remover todas de ${module.title}`}
                           onClick={() => setMany(ids, false)}
                         >
                           Remover todas
-                        </button>
+                        </Button>
                       </div>
                     )}
                     {module.items.map((item) => {

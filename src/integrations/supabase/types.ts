@@ -2598,10 +2598,12 @@ export type Database = {
         Args: { _acao: string; _empresa: string; _modulo: string; _uid: string }
         Returns: boolean
       }
+      access_identity_ready: { Args: { _uid: string }; Returns: boolean }
       access_is_admin: {
         Args: { _empresa: string; _uid: string }
         Returns: boolean
       }
+      access_lock: { Args: { _empresa: string }; Returns: undefined }
       access_person_check: {
         Args: { _nome: string; _username: string }
         Returns: undefined

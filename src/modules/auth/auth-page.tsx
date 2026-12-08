@@ -90,7 +90,9 @@ export function AuthPage({
       } else {
         const result = await supabase.auth.signInWithPassword({ email, password });
         if (result.error)
-          throw new Error("E-mail ou senha inválidos, ou e-mail ainda não confirmado.");
+          throw new Error(result.error.code === "user_banned"
+            ? "Seu acesso está desativado. Procure o administrador."
+            : "E-mail ou senha inválidos, ou e-mail ainda não confirmado.");
         await navigate({ to: safeRedirect(redirect) });
       }
     } catch (e) {

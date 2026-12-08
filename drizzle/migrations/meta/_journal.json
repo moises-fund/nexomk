@@ -113,6 +113,13 @@
       "when": 1796609320545,
       "tag": "0015_gestao_usuarios_permissoes",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796692677939,
+      "tag": "0016_access_security_granular_actions",
+      "breakpoints": true
     }
   ]
 }

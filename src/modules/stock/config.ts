@@ -35,9 +35,9 @@ export const manualKinds = [
   { value: "ajuste-saida", label: "Ajuste de saída", tipo: "ajuste", sentido: "saida" },
 ] as const;
 export type ManualKind = (typeof manualKinds)[number]["value"];
-/** Manual entries and exits need "criar"; adjustments need the separate "editar" permission. */
+/** Each manual stock operation has its own permission, mirrored by stock_manual. */
 export const manualPermission = (tipo: "entrada" | "saida" | "ajuste") =>
-  tipo === "ajuste" ? "editar" : "criar";
+  tipo === "ajuste" ? "ajustar" : tipo;
 export const adjustReasons = [
   "Correção de lançamento",
   "Perda ou quebra",

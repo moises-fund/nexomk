@@ -58,9 +58,9 @@ describe("Estoque: movimentações manuais", () => {
     ).toBe(true);
   });
   it("needs a separate permission for adjustments", () => {
-    expect(manualPermission("entrada")).toBe("criar");
-    expect(manualPermission("saida")).toBe("criar");
-    expect(manualPermission("ajuste")).toBe("editar");
+    expect(manualPermission("entrada")).toBe("entrada");
+    expect(manualPermission("saida")).toBe("saida");
+    expect(manualPermission("ajuste")).toBe("ajustar");
   });
 });
 describe("Estoque: estorno em vez de edição", () => {

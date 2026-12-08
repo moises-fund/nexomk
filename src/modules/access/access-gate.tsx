@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { KeyRound, LogOut, ShieldX } from "lucide-react";
@@ -24,6 +24,16 @@ function useSignOut() {
  */
 export function SessionGate({ children }: { children: ReactNode }) {
   const { data } = useSuspenseQuery(foundationOptions());
+  const queryClient = useQueryClient();
+  const signature = JSON.stringify([data.access, data.mustChangePassword, data.permissions]);
+  const previous = useRef(signature);
+  useEffect(() => {
+    if (previous.current === signature) return;
+    previous.current = signature;
+    // Permission revocation also drops protected cached results; the refreshed gate hides them.
+    void queryClient.cancelQueries({ predicate: (q) => q.queryKey[0] !== "foundation" });
+    queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== "foundation" });
+  }, [signature, queryClient]);
   if (data.access === "inativo") return <Blocked />;
   if (data.mustChangePassword) return <FirstAccess />;
   return <>{children}</>;

@@ -54,9 +54,15 @@ describe("Pedidos: fluxo de status", () => {
     expect(isEditable("rascunho")).toBe(true);
     expect(isEditable("confirmado")).toBe(false);
   });
-  it("requires the cancel permission to cancel and the approve permission to advance", () => {
+  it("requires the cancel permission to cancel and the confirm permission to confirm", () => {
     expect(transitionPermission("cancelado")).toBe("cancelar");
-    expect(transitionPermission("confirmado")).toBe("aprovar");
+    expect(transitionPermission("confirmado")).toBe("confirmar");
+  });
+  it("requires the process permission to start processing", () => {
+    expect(transitionPermission("em_processamento")).toBe("processar");
+  });
+  it("requires the conclude permission to conclude", () => {
+    expect(transitionPermission("concluido")).toBe("concluir");
   });
   it("requires a reason to cancel", () => {
     const base = { companyId: id, kind: "saida", id, status: "cancelado" };

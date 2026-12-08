@@ -25,8 +25,12 @@ export const transitions: Record<OrderStatus, readonly OrderStatus[]> = {
 };
 export const canTransition = (from: OrderStatus, to: OrderStatus) => transitions[from].includes(to);
 export const isEditable = (status: OrderStatus) => status === "rascunho";
-export const transitionPermission = (to: OrderStatus) =>
-  to === "cancelado" ? "cancelar" : "aprovar";
+export const transitionPermission = (to: OrderStatus) => {
+  if (to === "cancelado") return "cancelar";
+  if (to === "confirmado") return "confirmar";
+  if (to === "em_processamento") return "processar";
+  return "concluir";
+};
 export const transitionLabels: Record<Exclude<OrderStatus, "rascunho">, string> = {
   confirmado: "Confirmar pedido",
   em_processamento: "Iniciar processamento",
