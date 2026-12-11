@@ -16,6 +16,7 @@ import { catalogs, type CatalogKind, type CatalogRow, type Field } from "./confi
 import { saveSchema } from "./validation";
 import { saveCatalog } from "./catalogs.functions";
 import { RelationPicker } from "./relation-picker";
+import { useSettings } from "@/modules/settings/appearance";
 export type EditorState = { mode: "new" | "edit" | "view"; row: CatalogRow | null };
 export function CatalogEditor({
   kind,
@@ -31,10 +32,16 @@ export function CatalogEditor({
   canEdit: boolean;
 }) {
   const config = catalogs[kind];
+  const stock = useSettings().estoque;
+  // New products start with the company's default stock limits.
+  const preset: Record<string, number> =
+    kind === "produtos" && !state.row
+      ? { estoque_minimo: stock.estoque_minimo_padrao, estoque_maximo: stock.estoque_maximo_padrao }
+      : {};
   const [mode, setMode] = useState(state.mode);
   const [values, setValues] = useState<Record<string, string | number | boolean | null>>(() =>
     Object.fromEntries(
-      config.fields.map((f) => [f.key, state.row?.[f.key] ?? config.defaults[f.key] ?? ""]),
+      config.fields.map((f) => [f.key, state.row?.[f.key] ?? preset[f.key] ?? config.defaults[f.key] ?? ""]),
     ),
   );
   const [errors, setErrors] = useState<Record<string, string>>({});

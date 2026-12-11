@@ -69,3 +69,11 @@
 ## Parceiro único
 
 - [x] Escolher cliente ou fornecedor em pedidos e em contas a pagar/receber, sem cadastro duplicado.
+
+## Configurações
+
+- [x] Base no banco: configurações tipadas por empresa, permissões por seção, gravação única com auditoria.
+- [x] Regras ligadas a pedidos, estoque, financeiro, relatórios, notificações, sessão, senha e aparência.
+- [x] Tela de Configurações com dez seções, alterações pendentes, confirmação crítica e histórico.
+- [x] Testes das regras no banco e na tela; documentação em `docs/configuracoes.md`.
+- [ ] Fluxo de aprovações (pedidos, ajustes de estoque, estornos) — aguarda definição de um módulo próprio.

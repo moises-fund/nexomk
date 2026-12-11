@@ -18,6 +18,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { AccessDenied } from "@/components/shared/states";
 import { foundationOptions } from "@/modules/foundation/queries";
+import { defaultPeriod } from "@/modules/settings/config";
+import { logoDataUrl, useLogoUrl, useSettings } from "@/modules/settings/appearance";
 import { can } from "@/modules/foundation/navigation";
 import { CompanyPage } from "@/modules/foundation/company-page";
 import { dateText, todayIso } from "@/modules/orders/money";
@@ -85,8 +87,14 @@ function ReportView({
   const report: Report = list.find((item) => item.id === search.r) ?? list[0]!;
   const has = (key: FilterKey) => report.filters.includes(key);
   const today = todayIso();
-  const de = search.de || `${today.slice(0, 8)}01`;
-  const ate = search.ate || today;
+  // Company defaults: period, page size, totals, export format, header and footer.
+  const settings = useSettings();
+  const cfg = settings.empresa;
+  const range = defaultPeriod(cfg.rel_periodo, today);
+  const de = search.de || range.de;
+  const ate = search.ate || range.ate;
+  const size = search.tamanho || cfg.rel_linhas;
+  const logo = useLogoUrl(cfg.rel_logo ? cfg.logo_path : "");
   const visao = report.fixed?.visao ?? search.visao;
   const sortable = sortableKeys(report);
   const ordem = sortable.includes(search.ordem) ? search.ordem : "";
@@ -108,7 +116,7 @@ function ReportView({
     ordem,
     desc: search.dir === "desc",
     pagina: search.pagina,
-    tamanho: search.tamanho,
+    tamanho: size,
   };
   const missing = report.required === "produto" && !filters.produto;
   const query = useQuery({
@@ -155,7 +163,11 @@ function ReportView({
         notes: report.notes ?? [],
         columns: report.columns,
         rows: all.rows,
-        totals: all.totals,
+        totals: cfg.rel_totais ? all.totals : {},
+        system: cfg.nome_sistema,
+        headerNote: cfg.rel_cabecalho,
+        footerNote: cfg.rel_rodape,
+        logo: kind === "pdf" && cfg.rel_logo ? await logoDataUrl(cfg.logo_path) : "",
         total: all.total,
         visao,
         generatedAt: generatedAt(),
@@ -168,13 +180,17 @@ function ReportView({
       setWorking("");
     }
   }
-  const pages = Math.max(1, Math.ceil((result?.total ?? 0) / search.tamanho));
+  const pages = Math.max(1, Math.ceil((result?.total ?? 0) / size));
   const totals = result?.totals ?? {};
-  const showTotals = !!result?.rows.length && report.columns.some((c) => totals[c.key] != null);
+  const showTotals = cfg.rel_totais && !!result?.rows.length && report.columns.some((c) => totals[c.key] != null);
   return (
     <div className="report-page">
       <div className="report-print-head">
-        <strong>Nexo MK · {companyName}</strong>
+        {logo && <img src={logo} alt="" className="report-print-logo" />}
+        <strong>
+          {cfg.nome_sistema} · {companyName}
+        </strong>
+        {cfg.rel_cabecalho && <p>{cfg.rel_cabecalho}</p>}
         <h1>{report.title}</h1>
         <p>
           Período: {period} · Gerado em: {generatedAt()}
@@ -186,6 +202,7 @@ function ReportView({
           </p>
         )}
       </div>
+      {cfg.rel_rodape && <p className="report-print-foot">{cfg.rel_rodape}</p>}
       <div className="page-heading report-noprint">
         <div>
           <div className="catalog-eyebrow">Relatórios</div>
@@ -196,7 +213,7 @@ function ReportView({
           {canExport && (
             <>
               <Button
-                variant="outline"
+                variant={cfg.rel_formato === "xlsx" ? "default" : "outline"}
                 disabled={!!working || missing}
                 onClick={() => build("xlsx")}
               >
@@ -208,7 +225,7 @@ function ReportView({
                 Excel
               </Button>
               <Button
-                variant="outline"
+                variant={cfg.rel_formato === "pdf" ? "default" : "outline"}
                 disabled={!!working || missing}
                 onClick={() => build("pdf")}
               >
@@ -449,14 +466,14 @@ function ReportView({
         <div className="catalog-pagination report-noprint">
           <div className="flex flex-wrap items-center gap-3">
             <span>
-              {result.total ? (search.pagina - 1) * search.tamanho + 1 : 0}–
-              {Math.min(search.pagina * search.tamanho, result.total)} de {result.total}
+              {result.total ? (search.pagina - 1) * size + 1 : 0}–
+              {Math.min(search.pagina * size, result.total)} de {result.total}
             </span>
             <label className="catalog-page-size">
               Por página
               <select
                 aria-label="Registros por página"
-                value={search.tamanho}
+                value={size}
                 onChange={(e) =>
                   update({ tamanho: Number(e.target.value) as ReportSearch["tamanho"] })
                 }

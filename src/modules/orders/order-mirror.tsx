@@ -1,3 +1,4 @@
+import { useLogoUrl, useSettings } from "@/modules/settings/appearance";
 import { orderMeta, statusLabels, type OrderKind, type OrderStatus } from "./config";
 import { dateText, moneyText, quantityText } from "./money";
 import type { ShareOrder } from "./share";
@@ -35,6 +36,7 @@ export function OrderMirror({
   order: MirrorOrder;
 }) {
   const meta = orderMeta[kind];
+  const logo = useLogoUrl(useSettings().empresa.logo_path);
   const place = [company.endereco, [company.cidade, company.uf].filter(Boolean).join(" / ")]
     .filter(Boolean)
     .join(" — ");
@@ -43,6 +45,7 @@ export function OrderMirror({
     <article className="order-mirror" aria-hidden="true">
       <header>
         <div>
+          {logo && <img src={logo} alt="" className="order-mirror-logo" />}
           <strong>{company.nome_fantasia || company.razao_social}</strong>
           {company.nome_fantasia && <span>{company.razao_social}</span>}
           {company.cnpj && <span>CNPJ: {company.cnpj}</span>}

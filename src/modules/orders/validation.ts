@@ -117,7 +117,7 @@ export const statusSchema = z
   .object({
     ...scope,
     id: z.uuid(),
-    status: z.enum(["confirmado", "em_processamento", "concluido", "cancelado"]),
+    status: z.enum(["rascunho", "confirmado", "em_processamento", "concluido", "cancelado"]),
     motivo: z.string().trim().max(500, "Use no máximo 500 caracteres.").default(""),
   })
   .refine((value) => value.status !== "cancelado" || value.motivo.length >= 5, {

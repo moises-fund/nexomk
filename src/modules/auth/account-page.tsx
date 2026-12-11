@@ -2,7 +2,8 @@ import { useState, type FormEvent } from "react";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { foundationOptions } from "@/modules/foundation/queries";
-import { passwordSchema } from "@/modules/foundation/validation";
+import { passwordHint, passwordIssue } from "@/modules/settings/config";
+import { PreferencesForm } from "@/modules/settings/preferences-form";
 import { Button } from "@/components/ui/button";
 import { Save, LockKeyhole } from "lucide-react";
 import { toast } from "sonner";
@@ -35,9 +36,10 @@ export function AccountPage() {
     const element = event.currentTarget;
     const form = new FormData(element);
     const password = String(form.get("new_password") ?? "");
-    const parsed = passwordSchema.safeParse(password);
-    if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Senha inválida.");
+    // The company's password policy is applied on top of the base rule.
+    const issue = passwordIssue(data.settings.empresa, password);
+    if (issue) {
+      setError(issue);
       return;
     }
     if (password !== form.get("confirmation")) {
@@ -88,8 +90,10 @@ export function AccountPage() {
           </Button>
         </div>
       </form>
+      <PreferencesForm />
       <form onSubmit={changePassword} className="form-section">
         <h2>Alterar senha</h2>
+        <p className="settings-note">{passwordHint(data.settings.empresa)}</p>
         <div className="form-grid">
           <div className="field">
             <label htmlFor="current_password">Senha atual</label>

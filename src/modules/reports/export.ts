@@ -13,11 +13,19 @@ export type ExportData = {
   total: number;
   visao: Visao;
   generatedAt: string;
+  /** Company presentation settings; all optional so a plain export still works. */
+  system?: string;
+  headerNote?: string;
+  footerNote?: string;
+  /** Logo as a data URL (PNG or JPEG), for the PDF header. */
+  logo?: string;
 };
+const systemName = (data: ExportData) => data.system || "Nexo MK";
 const header = (data: ExportData) => [
-  "Nexo MK",
+  systemName(data),
   data.company,
   data.title,
+  ...(data.headerNote ? [data.headerNote] : []),
   `Período: ${data.period}`,
   `Gerado em: ${data.generatedAt}`,
   `Filtros: ${data.filters.length ? data.filters.join(" · ") : "nenhum"}`,
@@ -46,7 +54,7 @@ const formats: Partial<Record<NonNullable<Column["type"]>, string>> = {
 export async function buildXlsx(data: ExportData) {
   const { default: ExcelJS } = await import("exceljs/dist/exceljs.min.js");
   const book = new ExcelJS.Workbook();
-  book.creator = "Nexo MK";
+  book.creator = systemName(data);
   const sheet = book.addWorksheet("Relatório");
   header(data).forEach((line, index) => {
     const row = sheet.addRow([line]);
@@ -102,6 +110,10 @@ export async function buildXlsx(data: ExportData) {
           ? 13
           : Math.min(42, Math.max(14, column.label.length + 4));
   });
+  if (data.footerNote) {
+    sheet.addRow([]);
+    sheet.addRow([data.footerNote]);
+  }
   const buffer = await book.xlsx.writeBuffer();
   return new Blob([buffer], {
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -122,6 +134,16 @@ export async function buildPdf(data: ExportData) {
   const width = doc.internal.pageSize.getWidth();
   const height = doc.internal.pageSize.getHeight();
   const lines = header(data).map(plain);
+  if (data.logo) {
+    try {
+      const props = doc.getImageProperties(data.logo);
+      const h = 40;
+      const w = Math.min(160, (props.width / props.height) * h);
+      doc.addImage(data.logo, props.fileType, width - 40 - w, 22, w, h);
+    } catch {
+      /* an unreadable logo never blocks the report */
+    }
+  }
   doc
     .setFont("helvetica", "bold")
     .setFontSize(9)
@@ -188,7 +210,11 @@ export async function buildPdf(data: ExportData) {
   for (let page = 1; page <= pages; page++) {
     doc.setPage(page);
     doc.setFont("helvetica", "normal").setFontSize(7.5).setTextColor(100);
-    doc.text(plain(`Nexo MK · ${data.title}`), 40, height - 22);
+    doc.text(
+      plain([systemName(data), data.title, data.footerNote].filter(Boolean).join(" · ")).slice(0, 150),
+      40,
+      height - 22,
+    );
     doc.text(`Página ${page} de ${pages}`, width - 40, height - 22, { align: "right" });
   }
   return doc.output("blob");

@@ -78,6 +78,12 @@ export const moduleGroups = [
       { key: "permissoes", title: "Permissões" },
       { key: "empresa", title: "Empresa" },
       { key: "configuracoes", title: "Configurações" },
+      { key: "configuracoes-gerais", title: "Configurações gerais" },
+      { key: "configuracoes-pedidos", title: "Configurações de pedidos" },
+      { key: "configuracoes-estoque", title: "Configurações de estoque" },
+      { key: "configuracoes-financeiro", title: "Configurações financeiras" },
+      { key: "configuracoes-seguranca", title: "Configurações de segurança" },
+      { key: "configuracoes-personalizacao", title: "Personalização" },
       { key: "auditoria", title: "Auditoria" },
     ],
   },
@@ -145,6 +151,13 @@ const specific: Record<string, Partial<Record<Action, string>>> = {
   perfis: { criar: "Criar perfis", editar: "Editar, ativar e desativar perfis" },
   permissoes: { editar: "Gerenciar permissões de perfis e usuários" },
   auditoria: { visualizar: "Consultar registros e detalhes" },
+  configuracoes: { visualizar: "Visualizar configurações e histórico" },
+  "configuracoes-gerais": { editar: "Alterar geral, documentos, notificações e relatórios" },
+  "configuracoes-pedidos": { editar: "Alterar configurações de pedidos" },
+  "configuracoes-estoque": { editar: "Alterar configurações de estoque" },
+  "configuracoes-financeiro": { editar: "Alterar configurações financeiras" },
+  "configuracoes-seguranca": { editar: "Alterar configurações de segurança" },
+  "configuracoes-personalizacao": { editar: "Alterar personalização da empresa" },
 };
 export function actionLabel(module: string, action: string) {
   return specific[module]?.[action as Action] ?? defaults[action as Action] ?? action;
@@ -210,6 +223,10 @@ export const auditTableLabels: Record<string, string> = {
   perfil_permissoes: "Permissão do perfil",
   usuario_permissoes: "Permissão individual",
   empresas: "Empresa",
+  configuracoes_empresa: "Configurações da empresa",
+  pedido_configuracoes: "Configurações de pedidos",
+  estoque_configuracoes: "Configurações de estoque",
+  financeiro_configuracoes: "Configurações financeiras",
 };
 export const auditAction = (value: string) => auditActionLabels[value] ?? value;
 export const auditTable = (value: string) => auditTableLabels[value] ?? value.replaceAll("_", " ");

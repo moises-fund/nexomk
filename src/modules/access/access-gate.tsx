@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/shared/brand";
 import { supabase } from "@/integrations/supabase/client";
 import { foundationOptions } from "@/modules/foundation/queries";
-import { strongPasswordSchema } from "./validation";
+import { passwordHint, passwordIssue } from "@/modules/settings/config";
 function useSignOut() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -57,6 +57,7 @@ function Blocked() {
 }
 function FirstAccess() {
   const signOut = useSignOut();
+  const policy = useSuspenseQuery(foundationOptions()).data.settings.empresa;
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -66,8 +67,8 @@ function FirstAccess() {
     const form = new FormData(event.currentTarget);
     const password = String(form.get("new_password") ?? "");
     const current = String(form.get("current_password") ?? "");
-    const parsed = strongPasswordSchema.safeParse(password);
-    if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Senha inválida.");
+    const issue = passwordIssue(policy, password);
+    if (issue) return setError(issue);
     if (password !== form.get("confirmation")) return setError("As senhas não coincidem.");
     if (password === current) return setError("A nova senha deve ser diferente da atual.");
     setBusy(true);
@@ -86,7 +87,10 @@ function FirstAccess() {
       <Brand />
       <form onSubmit={submit} className="form-section access-gate-form">
         <h2>Defina uma nova senha</h2>
-        <p>Por segurança, troque a senha recebida do administrador antes de continuar.</p>
+        <p>
+          Por segurança, troque a senha recebida do administrador antes de continuar.{" "}
+          {passwordHint(policy)}
+        </p>
         <div className="field">
           <label htmlFor="first-current">Senha atual</label>
           <input

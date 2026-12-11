@@ -1,3 +1,5 @@
+import { defaultPeriod } from "@/modules/settings/config";
+import { useSettings } from "@/modules/settings/appearance";
 import { useSuspenseQuery, useQuery, keepPreviousData } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis } from "recharts";
@@ -158,8 +160,9 @@ export function ReportsHome({
 }) {
   const { data: account } = useSuspenseQuery(foundationOptions());
   const today = todayIso();
-  const de = search.de || `${today.slice(0, 8)}01`;
-  const ate = search.ate || today;
+  const range = defaultPeriod(useSettings().empresa.rel_periodo, today);
+  const de = search.de || range.de;
+  const ate = search.ate || range.ate;
   const visao = autoVisao(de, ate);
   const period = { ...empty, de, ate, visao };
   const companyId = account.company?.id ?? "";

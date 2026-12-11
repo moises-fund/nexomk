@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Json } from "@/integrations/supabase/types";
 import type { CatalogItem, Override } from "./catalog";
+import { normalizeSettings, passwordIssue } from "@/modules/settings/config";
 import {
   auditSchema,
   companyScopeSchema,
@@ -13,6 +14,15 @@ import {
   userUpdateSchema,
 } from "./validation";
 type Row = Record<string, unknown>;
+/** Passwords set by an administrator follow the company's password policy, checked on the server. */
+async function enforcePassword(
+  read: () => PromiseLike<{ data: unknown }>,
+  password: string,
+) {
+  const settings = await read();
+  const issue = passwordIssue(normalizeSettings(settings.data).empresa, password);
+  if (issue) throw new Error(issue);
+}
 const text = (row: Row, key: string) => (row[key] == null ? "" : String(row[key]));
 const nullable = (row: Row, key: string) => (row[key] == null ? null : String(row[key]));
 const rows = (data: unknown) => (Array.isArray(data) ? (data as Row[]) : []);
@@ -142,6 +152,10 @@ export const createAccessUser = createServerFn({ method: "POST" })
     });
     if (check.error)
       throw new Error(failure(check.error, "Não foi possível validar o novo usuário."));
+    await enforcePassword(
+      () => context.supabase.rpc("settings_read", { _empresa: data.companyId }),
+      data.password,
+    );
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // The authentication service stores only the password hash.
     const created = await supabaseAdmin.auth.admin.createUser({
@@ -238,6 +252,10 @@ export const resetAccessPassword = createServerFn({ method: "POST" })
     });
     if (target.error || !target.data)
       throw new Error(failure(target.error, "Não foi possível redefinir a senha."));
+    await enforcePassword(
+      () => context.supabase.rpc("settings_read", { _empresa: data.companyId }),
+      data.password,
+    );
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const result = await supabaseAdmin.auth.admin.updateUserById(target.data, {
       password: data.password,

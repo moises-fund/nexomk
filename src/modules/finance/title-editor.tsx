@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSettings } from "@/modules/settings/appearance";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { LoaderCircle, Plus, Trash2 } from "lucide-react";
@@ -51,7 +52,11 @@ export function TitleEditor({
   });
   const [description, setDescription] = useState(title?.descricao ?? "");
   const [document, setDocument] = useState(title?.documento ?? "");
-  const [category, setCategory] = useState(title?.categoria_id ?? "");
+  // A new account starts with the company's default category for its kind.
+  const defaults = useSettings().financeiro[kind];
+  const [category, setCategory] = useState(
+    title ? (title.categoria_id ?? "") : (defaults.categoria_padrao_id ?? ""),
+  );
   const [issue, setIssue] = useState(title?.data_emissao ?? todayIso());
   const [note, setNote] = useState(title?.observacoes ?? "");
   const [lines, setLines] = useState<Line[]>(

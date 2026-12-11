@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
   AlertTriangle,
@@ -18,7 +18,7 @@ import { cents, periodLabel, signedMoney } from "@/modules/finance/calc";
 import { dateText, formatMoney, todayIso } from "@/modules/orders/money";
 import { qtyText } from "@/modules/stock/amounts";
 import { periodLabels, periodRange } from "./dashboard-calc";
-import { dashboardOptions } from "./queries";
+import { dashboardOptions, foundationOptions } from "./queries";
 import { dashboardPeriods, type DashboardPeriod } from "./validation";
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 const chartConfig = {
@@ -54,9 +54,17 @@ export function DashboardIndicators({
   onPeriod: (period: DashboardPeriod) => void;
 }) {
   const range = periodRange(period, todayIso());
-  const { data, isPending, isError, error } = useQuery(
-    dashboardOptions(companyId, range.de, range.ate),
-  );
+  const {
+    data: loaded,
+    isPending,
+    isError,
+    error,
+  } = useQuery(dashboardOptions(companyId, range.de, range.ate));
+  // Blocks the user chose to hide in their preferences are treated like blocks without access.
+  const hidden = useSuspenseQuery(foundationOptions()).data.preferences.dashboard_ocultos;
+  const data = loaded
+    ? { ...loaded, ...Object.fromEntries(hidden.map((key) => [key, null])) }
+    : loaded;
   const cards: Card[] = [];
   if (data?.vendas)
     cards.push({

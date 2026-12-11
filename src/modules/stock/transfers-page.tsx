@@ -1,3 +1,4 @@
+import { useSettings } from "@/modules/settings/appearance";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -36,7 +37,9 @@ function Transfers({ search, onSearch, companyId, permissions }: Props & StockSc
   const [creating, setCreating] = useState(false);
   const [locations, setLocations] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
-  const canCreate = can(permissions, "transferencias", "criar");
+  const rules = useSettings().estoque;
+  const enabled = rules.controle_ativo && rules.permitir_transferencia;
+  const canCreate = enabled && can(permissions, "transferencias", "criar");
   const canLocations =
     can(permissions, "estoque-atual", "criar") || can(permissions, "estoque-atual", "editar");
   return (
@@ -138,7 +141,7 @@ function Transfers({ search, onSearch, companyId, permissions }: Props & StockSc
         <TransferDialog
           companyId={companyId}
           id={open}
-          canPost={can(permissions, "transferencias", "aprovar")}
+          canPost={enabled && can(permissions, "transferencias", "aprovar")}
           canCancel={can(permissions, "transferencias", "cancelar")}
           onClose={() => setOpen(null)}
         />

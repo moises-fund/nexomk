@@ -12,6 +12,8 @@ import { defaultOrderSearch, orderListOptions } from "./queries";
 import type { OrderSearch } from "./validation";
 import { OrderPicker } from "./order-picker";
 import { OrderLink } from "./order-links";
+import { orderNumber } from "@/modules/settings/config";
+import { useSettings } from "@/modules/settings/appearance";
 type Props = { kind: OrderKind; search: OrderSearch; onSearch: (next: OrderSearch) => void };
 export function OrdersListPage(props: Props) {
   const { data } = useSuspenseQuery(foundationOptions());
@@ -34,6 +36,7 @@ function OrdersList({
   canCreate,
 }: Props & { companyId: string; canCreate: boolean }) {
   const meta = orderMeta[kind];
+  const rules = useSettings().pedidos[kind];
   const { data, isFetching } = useSuspenseQuery(orderListOptions({ ...search, kind, companyId }));
   const [number, setNumber] = useState(search.numero);
   useEffect(() => setNumber(search.numero), [search.numero]);
@@ -171,7 +174,7 @@ function OrdersList({
               <tr key={row.id}>
                 <td className="catalog-primary-cell">
                   <OrderLink kind={kind} id={row.id} className="order-number-link">
-                    {row.numero}
+                    {orderNumber(rules, row.numero)}
                   </OrderLink>
                 </td>
                 <td>{dateText(row.data_pedido)}</td>

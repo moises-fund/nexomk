@@ -6,14 +6,12 @@ import {
   ChevronDown,
   ChevronRight,
   PanelLeft,
-  Bell,
   LogOut,
   Settings2,
   ShieldCheck,
   Home,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -36,6 +34,9 @@ import { navigation, allPages, can } from "@/modules/foundation/navigation";
 import { foundationOptions } from "@/modules/foundation/queries";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useAppearance, useLogoUrl } from "@/modules/settings/appearance";
+import { NotificationBell } from "@/modules/settings/notifications";
+import { clearActivity, useSessionRules } from "@/modules/settings/session";
 export function AppShell({ children }: { children: ReactNode }) {
   const { data } = useSuspenseQuery(foundationOptions());
   const location = useLocation();
@@ -50,9 +51,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
   const [open, setOpen] = useState<string[]>(active ? [active.group] : []);
   const name = data.profile.display_name || data.email.split("@")[0] || "Usuário";
+  const rules = data.settings.empresa;
+  const system = rules.nome_sistema;
+  const logo = useLogoUrl(rules.logo_path);
+  useAppearance();
   async function signOut() {
     setSigningOut(true);
     try {
+      clearActivity();
       await queryClient.cancelQueries();
       queryClient.clear();
       const result = await supabase.auth.signOut();
@@ -64,6 +70,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       setSigningOut(false);
     }
   }
+  useSessionRules(data.userId, rules.sessao_inatividade_min, rules.sessao_unica, signOut);
   return (
     <div className="app-shell">
       <div
@@ -73,7 +80,19 @@ export function AppShell({ children }: { children: ReactNode }) {
       />
       <aside className={`sidebar ${mini ? "mini" : ""} ${mobile ? "mobile-open" : ""}`}>
         <div className="sidebar-brand">
-          <Brand compact={mini} />
+          {logo ? (
+            <div className="brand brand-custom">
+              <img src={logo} alt="" />
+              {!mini && <span>{system}</span>}
+            </div>
+          ) : system === "Nexo MK" ? (
+            <Brand compact={mini} />
+          ) : (
+            <div className="brand brand-custom">
+              <Brand compact />
+              {!mini && <span>{system}</span>}
+            </div>
+          )}
         </div>
         <Link to="/administracao/empresa" className="company-select">
           <div className="company-icon">
@@ -162,7 +181,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           })}
         </nav>
         <div className="sidebar-foot">
-          <span>Nexo MK · v1.0</span>
+          <span>{system} · v1.0</span>
           <ShieldCheck size={13} />
         </div>
       </aside>
@@ -196,18 +215,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </div>
           <div className="topbar-right">
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button variant="ghost" size="icon" title="Notificações" aria-label="Notificações">
-                  <Bell size={18} />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="notification-panel" align="end">
-                <h3>Notificações</h3>
-                <p>Nenhuma notificação no momento.</p>
-                <span className="subtle-label">Tudo em dia por aqui.</span>
-              </PopoverContent>
-            </Popover>
+            {data.company && data.access === "ativo" && (
+              <NotificationBell companyId={data.company.id} />
+            )}
             <div className="topbar-divider" />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -237,7 +247,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main className="workspace">
           {children}
           <footer className="workspace-footer">
-            <span>© {new Date().getFullYear()} Nexo MK</span>
+            <span>
+              © {new Date().getFullYear()} {system}
+            </span>
             <span>Gestão empresarial conectada</span>
           </footer>
         </main>
@@ -247,7 +259,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <AlertDialogHeader>
             <AlertDialogTitle>Sair da sua conta?</AlertDialogTitle>
             <AlertDialogDescription>
-              Você precisará entrar novamente para acessar o Nexo MK.
+              Você precisará entrar novamente para acessar o {system}.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

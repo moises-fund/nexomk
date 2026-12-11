@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { FolderOpen, LoaderCircle, Plus, Undo2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useSettings } from "@/modules/settings/appearance";
 import { can } from "@/modules/foundation/navigation";
 import {
   adjustReasons,
@@ -50,8 +51,13 @@ function Movements({ search, onSearch, companyId, permissions }: Props & StockSc
   const [open, setOpen] = useState<string | null>(null);
   // A link from an order opens its movement through the URL.
   const shown = open ?? (search.ver || null);
-  const kinds = manualKinds.filter((kind) =>
-    can(permissions, "movimentacoes", manualPermission(kind.tipo)),
+  const rules = useSettings().estoque;
+  // Company rules: no manual posting with stock control off; entries and exits only when allowed.
+  const kinds = manualKinds.filter(
+    (kind) =>
+      rules.controle_ativo &&
+      (kind.tipo === "ajuste" || rules.permitir_movimentacao_manual) &&
+      can(permissions, "movimentacoes", manualPermission(kind.tipo)),
   );
   const update = (values: Partial<MovementsSearch>) => onSearch({ ...search, ...values, page: 1 });
   const filtered = search.tipo !== "todos" || !!search.de || !!search.ate;

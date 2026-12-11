@@ -61,7 +61,8 @@ describe("entrada dos relatórios", () => {
   it("recusa filtros e ordenações fora do formato", () => {
     expect(reportSearchSchema.safeParse({ ordem: "valor; drop" }).success).toBe(false);
     expect(reportSearchSchema.safeParse({ cliente: "abc" }).success).toBe(false);
-    expect(reportSearchSchema.parse({}).tamanho).toBe(25);
+    // 0 = page size from the company settings.
+    expect(reportSearchSchema.parse({}).tamanho).toBe(0);
     expect(
       runSchema.safeParse({ companyId: "x", report: "vendas-periodo", filters: {} }).success,
     ).toBe(false);

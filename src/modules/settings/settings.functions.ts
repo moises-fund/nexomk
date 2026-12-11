@@ -6,6 +6,18 @@ import { companySchema, historySchema, preferencesSchema, saveSchema } from "./v
 type Row = Record<string, unknown>;
 const rows = (value: unknown) => (Array.isArray(value) ? (value as Row[]) : []);
 const text = (row: Row, key: string) => (row[key] == null ? "" : String(row[key]));
+type Value = string | number | boolean | null;
+/** Audit values as plain scalars, safe to send to the browser. */
+function plain(value: unknown): Record<string, Value> {
+  const output: Record<string, Value> = {};
+  if (value && typeof value === "object" && !Array.isArray(value))
+    for (const [key, item] of Object.entries(value))
+      output[key] =
+        item === null || ["string", "number", "boolean"].includes(typeof item)
+          ? (item as Value)
+          : JSON.stringify(item);
+  return output;
+}
 function failure(error: { code?: string; message?: string } | null, fallback: string) {
   return (error?.code === "NX001" || error?.code === "42501") && error.message
     ? error.message
@@ -80,8 +92,8 @@ export const getSettingsHistory = createServerFn({ method: "POST" })
         created_at: text(row, "created_at"),
         tabela: text(row, "tabela"),
         responsavel: text(row, "responsavel"),
-        antes: (row["antes"] ?? {}) as Record<string, unknown>,
-        depois: (row["depois"] ?? {}) as Record<string, unknown>,
+        antes: plain(row["antes"]),
+        depois: plain(row["depois"]),
       })),
     };
   });

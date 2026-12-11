@@ -9,6 +9,7 @@ import {
 import { useServerFn } from "@tanstack/react-start";
 import { useNavigate } from "@tanstack/react-router";
 import {
+  Undo2,
   ArrowLeft,
   Ban,
   Check,
@@ -32,6 +33,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { foundationOptions } from "@/modules/foundation/queries";
+import { orderNumber } from "@/modules/settings/config";
+import { useSettings } from "@/modules/settings/appearance";
 import { can, type Permission } from "@/modules/foundation/navigation";
 import { CompanyPage } from "@/modules/foundation/company-page";
 import { AccessDenied } from "@/components/shared/states";
@@ -110,7 +113,7 @@ const emptyItem = (key: string): ItemDraft => ({
   desconto: "0,00",
   acrescimo: "0,00",
 });
-function initialDraft(order: Detail | null): Draft {
+function initialDraft(order: Detail | null, notes = ""): Draft {
   if (!order)
     return {
       parceiro_id: "",
@@ -119,7 +122,7 @@ function initialDraft(order: Detail | null): Draft {
       data_pedido: todayIso(),
       previsao_entrega: "",
       condicao_pagamento: "",
-      observacoes: "",
+      observacoes: notes,
       desconto: "0,00",
       acrescimo: "0,00",
       itens: [emptyItem("i0")],
@@ -211,10 +214,17 @@ function OrderDocument({
   const editable = order
     ? isEditable(status) && can(permissions, meta.module, "editar")
     : can(permissions, meta.module, "criar");
-  const initial = useMemo(() => initialDraft(order), [order]);
+  const settings = useSettings();
+  const rules = settings.pedidos[kind];
+  const stockOn = settings.estoque.controle_ativo;
+  // A new order starts with the company's default notes; they stay fixed while it is being typed.
+  const [notes] = useState(rules.observacoes_padrao);
+  const initial = useMemo(() => initialDraft(order, notes), [order, notes]);
+  const label = order ? orderNumber(rules, order.numero) : "";
+  const shown = useMemo(() => (order ? { ...order, numero: label } : null), [order, label]);
   const [draft, setDraft] = useState(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [pending, setPending] = useState<NextStatus | null>(null);
+  const [pending, setPending] = useState<OrderStatus | null>(null);
   const [reason, setReason] = useState("");
   // Payment term registered on the selected customer (optional).
   const [term, setTerm] = useState(order?.parceiro_prazo ?? "");
@@ -237,7 +247,7 @@ function OrderDocument({
   );
   const stock = useQuery({
     ...orderStockOptions(companyId, kind, productIds),
-    enabled: editable && productIds.length > 0,
+    enabled: editable && stockOn && productIds.length > 0,
     placeholderData: keepPreviousData,
   });
   // The same product may be on several lines: the preview uses the order's total quantity.
@@ -398,15 +408,15 @@ function OrderDocument({
   function print() {
     if (!order) return;
     const title = document.title;
-    document.title = `Pedido ${order.numero} - ${order.parceiro_nome}`;
+    document.title = `Pedido ${label} - ${order.parceiro_nome}`;
     window.print();
     document.title = title;
   }
   function share() {
-    if (!order) return;
+    if (!order || !shown) return;
     if (!whatsappNumber(order.parceiro_telefone))
       toast.info("Cliente sem telefone válido no cadastro. Escolha o contato no WhatsApp.");
-    const message = orderMessage(company.nome_fantasia || company.razao_social, order);
+    const message = orderMessage(company.nome_fantasia || company.razao_social, shown);
     window.open(whatsappUrl(order.parceiro_telefone, message), "_blank", "noopener,noreferrer");
   }
   function confirmStatus() {
@@ -425,10 +435,22 @@ function OrderDocument({
     changing.mutate({ data: parsed.data });
   }
   const actions = order
-    ? transitions[status].filter((next) =>
-        can(permissions, meta.module, transitionPermission(next)),
+    ? transitions[status].filter(
+        (next) =>
+          can(permissions, meta.module, transitionPermission(next)) &&
+          // Company rules: reopening a confirmed order and cancelling a concluded one.
+          (next !== "rascunho" || rules.permitir_reabrir) &&
+          (next !== "cancelado" || status !== "concluido" || rules.permitir_cancelar_concluido),
       )
     : [];
+  // Discounts and increases the company switched off stay locked unless they already hold a value to clear.
+  const blocked = (field: string, value: string) => {
+    const off =
+      parseAmount(value, 2) === 0n &&
+      ((field === "desconto" && !rules.permitir_desconto) ||
+      (field === "acrescimo" && !rules.permitir_acrescimo));
+    return off ? "Não permitido nas configurações da empresa" : undefined;
+  };
   const difference = totals.installments - totals.net;
   const messages = [...new Set(Object.values(errors))];
   const methodName = (id: string) =>
@@ -437,7 +459,7 @@ function OrderDocument({
     "";
   return (
     <>
-      {order && <OrderMirror kind={kind} company={company} order={order} />}
+      {shown && <OrderMirror kind={kind} company={company} order={shown} />}
       <div className="order-screen">
         <div className="page-heading">
           <div>
@@ -445,7 +467,7 @@ function OrderDocument({
               <ArrowLeft size={14} />
               {meta.title}
             </OrderListLink>
-            <h1>{order ? `Pedido nº ${order.numero}` : `Novo ${meta.singular}`}</h1>
+            <h1>{order ? `Pedido nº ${label}` : `Novo ${meta.singular}`}</h1>
             <p>
               {order
                 ? `${meta.partner}: ${order.parceiro_nome}`
@@ -619,7 +641,8 @@ function OrderDocument({
                           inputMode="decimal"
                           aria-label={`${label} do item ${number}`}
                           value={item[field]}
-                          disabled={locked}
+                          title={blocked(field, item[field])}
+                          disabled={locked || !!blocked(field, item[field])}
                           aria-invalid={!!errors[`itens.${index}.${field}`]}
                           onChange={(e) => setItem(item.key, { [field]: e.target.value })}
                         />
@@ -726,7 +749,8 @@ function OrderDocument({
                     className="order-input order-num"
                     inputMode="decimal"
                     value={draft.desconto}
-                    disabled={locked}
+                    title={blocked("desconto", draft.desconto)}
+                    disabled={locked || !!blocked("desconto", draft.desconto)}
                     aria-invalid={!!errors["desconto"]}
                     onChange={(e) => set({ desconto: e.target.value })}
                   />
@@ -742,7 +766,8 @@ function OrderDocument({
                     className="order-input order-num"
                     inputMode="decimal"
                     value={draft.acrescimo}
-                    disabled={locked}
+                    title={blocked("acrescimo", draft.acrescimo)}
+                    disabled={locked || !!blocked("acrescimo", draft.acrescimo)}
                     aria-invalid={!!errors["acrescimo"]}
                     onChange={(e) => set({ acrescimo: e.target.value })}
                   />
@@ -979,6 +1004,17 @@ function OrderDocument({
                 {transitionLabels.cancelado}
               </Button>
             )}
+            {actions.includes("rascunho") && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy}
+                onClick={() => setPending("rascunho")}
+              >
+                <Undo2 />
+                {transitionLabels.rascunho}
+              </Button>
+            )}
             {editable && (
               <Button type="submit" variant={order ? "outline" : "default"} disabled={busy}>
                 {saving.isPending ? <LoaderCircle className="animate-spin" /> : <Save />}
@@ -1026,7 +1062,7 @@ function OrderDocument({
           />
         )}
         {order && order.status !== "rascunho" && (
-          <OrderTrace companyId={companyId} kind={kind} orderId={order.id} numero={order.numero} />
+          <OrderTrace companyId={companyId} kind={kind} orderId={order.id} numero={label} />
         )}
         {order && (
           <section className="order-section">
@@ -1069,7 +1105,9 @@ function OrderDocument({
                   ? status === "concluido"
                     ? `O pedido não será apagado. A movimentação de estoque será estornada e a ${kind === "entrada" ? "conta a pagar" : "conta a receber"} será cancelada. Se a conta já tiver baixas, estorne as baixas antes. Informe o motivo.`
                     : "O pedido não será apagado, mas não poderá voltar a ser confirmado. Informe o motivo."
-                  : pending === "confirmado"
+                  : pending === "rascunho"
+                    ? "O pedido volta para rascunho e pode ser editado. Será preciso confirmá-lo de novo."
+                    : pending === "confirmado"
                     ? "Após a confirmação o pedido não poderá mais ser editado. Estoque e financeiro não são movimentados nesta etapa."
                     : pending === "concluido"
                       ? `Ao concluir, o estoque é movimentado e a ${kind === "entrada" ? "conta a pagar" : "conta a receber"} é gerada. Um pedido concluído não pode mais ser alterado nem cancelado.`

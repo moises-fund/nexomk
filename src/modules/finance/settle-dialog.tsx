@@ -4,9 +4,11 @@ import { useServerFn } from "@tanstack/react-start";
 import { LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { dateText, formatMoney, inputText, todayIso } from "@/modules/orders/money";
+import { dateText, formatAmount, formatMoney, inputText, todayIso } from "@/modules/orders/money";
+import { lateCharges } from "@/modules/settings/config";
+import { useSettings } from "@/modules/settings/appearance";
 import { paymentMethodOptions } from "@/modules/orders/queries";
-import { settlementTotals, signedMoney } from "./calc";
+import { cents, settlementTotals, signedMoney } from "./calc";
 import { kindMeta, type TitleKind } from "./config";
 import { settleInstallment } from "./finance.functions";
 import { AccountSelect, ErrorList, FinanceDialog, issueMap, useFinanceRefresh } from "./finance-ui";
@@ -35,11 +37,16 @@ export function SettleDialog({
   // One key per opened dialog: repeating the same submit never creates a second settlement.
   const [key] = useState(() => crypto.randomUUID());
   const [date, setDate] = useState(todayIso());
-  const [account, setAccount] = useState("");
+  // Company rules for this kind of account: default account, suggested charges and what is allowed.
+  const rules = useSettings().financeiro[target.kind];
+  const [suggested] = useState(() =>
+    lateCharges(cents(target.saldo) ?? 0n, target.vencimento, todayIso(), rules),
+  );
+  const [account, setAccount] = useState(rules.conta_padrao_id ?? "");
   const [method, setMethod] = useState(target.formaPagamentoId ?? "");
   const [value, setValue] = useState(inputText(target.saldo));
-  const [interest, setInterest] = useState("");
-  const [fine, setFine] = useState("");
+  const [interest, setInterest] = useState(suggested.juros > 0n ? formatAmount(suggested.juros, 2) : "");
+  const [fine, setFine] = useState(suggested.multa > 0n ? formatAmount(suggested.multa, 2) : "");
   const [discount, setDiscount] = useState("");
   const [note, setNote] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -89,6 +96,12 @@ export function SettleDialog({
   }
   const busy = saving.isPending;
   const meta = kindMeta[target.kind];
+  const off: Record<string, boolean> = {
+    valor: !rules.permitir_baixa_parcial,
+    juros: !rules.permitir_juros,
+    multa: !rules.permitir_multa,
+    desconto: !rules.permitir_desconto,
+  };
   const amount = (
     id: string,
     label: string,
@@ -103,7 +116,8 @@ export function SettleDialog({
         inputMode="decimal"
         placeholder="0,00"
         value={current}
-        disabled={busy}
+        title={off[field] ? "Não permitido nas configurações da empresa" : undefined}
+        disabled={busy || !!off[field]}
         aria-invalid={!!errors[`values.${field}`] || (field === "valor" && !!errors["valor"])}
         onChange={(e) => set(e.target.value)}
       />
@@ -187,6 +201,12 @@ export function SettleDialog({
             />
           </div>
         </div>
+        {(suggested.juros > 0n || suggested.multa > 0n) && (
+          <p className="settings-hint">
+            Parcela com {suggested.dias} {suggested.dias === 1 ? "dia" : "dias"} de atraso: juros e
+            multa sugeridos pelos percentuais padrão da empresa. Ajuste se necessário.
+          </p>
+        )}
         {totals.ok ? (
           <div className="order-balance" aria-live="polite">
             <span>

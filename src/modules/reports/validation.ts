@@ -22,7 +22,8 @@ export const reportSearchSchema = z.object({
   ordem: key.default(""),
   dir: z.enum(["asc", "desc"]).default("asc"),
   pagina: z.number().int().min(1).max(100000).default(1),
-  tamanho: z.union([z.literal(25), z.literal(50), z.literal(100)]).default(25),
+  // 0 means "use the company's default page size".
+  tamanho: z.union([z.literal(0), z.literal(25), z.literal(50), z.literal(100)]).default(0),
 });
 export type ReportSearch = z.infer<typeof reportSearchSchema>;
 export const runSchema = z.object({

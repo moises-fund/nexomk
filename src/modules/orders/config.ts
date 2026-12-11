@@ -18,7 +18,8 @@ export const statusLabels: Record<OrderStatus, string> = {
 /** Allowed status flow. Cancelled is final; a concluded order can only be cancelled, which reverses its effects. */
 export const transitions: Record<OrderStatus, readonly OrderStatus[]> = {
   rascunho: ["confirmado", "cancelado"],
-  confirmado: ["em_processamento", "cancelado"],
+  // Back to draft only when the company allows changing confirmed orders (checked in the database).
+  confirmado: ["em_processamento", "cancelado", "rascunho"],
   em_processamento: ["concluido", "cancelado"],
   concluido: ["cancelado"],
   cancelado: [],
@@ -27,11 +28,13 @@ export const canTransition = (from: OrderStatus, to: OrderStatus) => transitions
 export const isEditable = (status: OrderStatus) => status === "rascunho";
 export const transitionPermission = (to: OrderStatus) => {
   if (to === "cancelado") return "cancelar";
+  if (to === "rascunho") return "editar";
   if (to === "confirmado") return "confirmar";
   if (to === "em_processamento") return "processar";
   return "concluir";
 };
-export const transitionLabels: Record<Exclude<OrderStatus, "rascunho">, string> = {
+export const transitionLabels: Record<OrderStatus, string> = {
+  rascunho: "Reabrir para edição",
   confirmado: "Confirmar pedido",
   em_processamento: "Iniciar processamento",
   concluido: "Concluir pedido",
@@ -44,6 +47,7 @@ export const eventLabels: Record<string, string> = {
   processamento: "Processamento iniciado",
   conclusao: "Pedido concluído",
   cancelamento: "Pedido cancelado",
+  reabertura: "Pedido reaberto para edição",
 };
 export const orderMeta = {
   entrada: {
