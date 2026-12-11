@@ -247,6 +247,108 @@ export type Database = {
           },
         ]
       }
+      configuracoes_empresa: {
+        Row: {
+          atualizado_por: string | null
+          cor_principal: string
+          created_at: string
+          empresa_id: string
+          logo_path: string
+          nome_sistema: string
+          notif_dias_pagar: number
+          notif_dias_receber: number
+          notif_estoque_minimo: boolean
+          notif_inventarios: boolean
+          notif_pagar_vencendo: boolean
+          notif_pedidos_confirmados: boolean
+          notif_receber_vencendo: boolean
+          notif_sem_estoque: boolean
+          notif_vencidas: boolean
+          rel_cabecalho: string
+          rel_formato: string
+          rel_linhas: number
+          rel_logo: boolean
+          rel_periodo: string
+          rel_rodape: string
+          rel_totais: boolean
+          senha_maiuscula: boolean
+          senha_minimo: number
+          senha_simbolo: boolean
+          sessao_inatividade_min: number
+          sessao_unica: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_por?: string | null
+          cor_principal?: string
+          created_at?: string
+          empresa_id: string
+          logo_path?: string
+          nome_sistema?: string
+          notif_dias_pagar?: number
+          notif_dias_receber?: number
+          notif_estoque_minimo?: boolean
+          notif_inventarios?: boolean
+          notif_pagar_vencendo?: boolean
+          notif_pedidos_confirmados?: boolean
+          notif_receber_vencendo?: boolean
+          notif_sem_estoque?: boolean
+          notif_vencidas?: boolean
+          rel_cabecalho?: string
+          rel_formato?: string
+          rel_linhas?: number
+          rel_logo?: boolean
+          rel_periodo?: string
+          rel_rodape?: string
+          rel_totais?: boolean
+          senha_maiuscula?: boolean
+          senha_minimo?: number
+          senha_simbolo?: boolean
+          sessao_inatividade_min?: number
+          sessao_unica?: boolean
+          updated_at?: string
+        }
+        Update: {
+          atualizado_por?: string | null
+          cor_principal?: string
+          created_at?: string
+          empresa_id?: string
+          logo_path?: string
+          nome_sistema?: string
+          notif_dias_pagar?: number
+          notif_dias_receber?: number
+          notif_estoque_minimo?: boolean
+          notif_inventarios?: boolean
+          notif_pagar_vencendo?: boolean
+          notif_pedidos_confirmados?: boolean
+          notif_receber_vencendo?: boolean
+          notif_sem_estoque?: boolean
+          notif_vencidas?: boolean
+          rel_cabecalho?: string
+          rel_formato?: string
+          rel_linhas?: number
+          rel_logo?: boolean
+          rel_periodo?: string
+          rel_rodape?: string
+          rel_totais?: boolean
+          senha_maiuscula?: boolean
+          senha_minimo?: number
+          senha_simbolo?: boolean
+          sessao_inatividade_min?: number
+          sessao_unica?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "configuracoes_empresa_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: true
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contas_bancarias: {
         Row: {
           agencia: string
@@ -358,22 +460,40 @@ export type Database = {
       }
       estoque_configuracoes: {
         Row: {
+          atualizado_por: string | null
+          controle_ativo: boolean
           created_at: string
           empresa_id: string
+          estoque_maximo_padrao: number
+          estoque_minimo_padrao: number
           permitir_estoque_negativo: boolean
+          permitir_movimentacao_manual: boolean
+          permitir_transferencia: boolean
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          atualizado_por?: string | null
+          controle_ativo?: boolean
           created_at?: string
           empresa_id: string
+          estoque_maximo_padrao?: number
+          estoque_minimo_padrao?: number
           permitir_estoque_negativo?: boolean
+          permitir_movimentacao_manual?: boolean
+          permitir_transferencia?: boolean
           updated_at?: string
         }
         Update: {
+          atualizado_por?: string | null
+          controle_ativo?: boolean
           created_at?: string
           empresa_id?: string
+          estoque_maximo_padrao?: number
+          estoque_minimo_padrao?: number
           permitir_estoque_negativo?: boolean
+          permitir_movimentacao_manual?: boolean
+          permitir_transferencia?: boolean
           updated_at?: string
         }
         Relationships: [
@@ -1342,6 +1462,83 @@ export type Database = {
           },
         ]
       }
+      financeiro_configuracoes: {
+        Row: {
+          atualizado_por: string | null
+          categoria_padrao_id: string | null
+          conta_padrao_id: string | null
+          created_at: string
+          empresa_id: string
+          juros_padrao: number
+          multa_padrao: number
+          permitir_alterar_vencimento: boolean
+          permitir_baixa_parcial: boolean
+          permitir_desconto: boolean
+          permitir_juros: boolean
+          permitir_multa: boolean
+          tipo: string
+          tolerancia: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_por?: string | null
+          categoria_padrao_id?: string | null
+          conta_padrao_id?: string | null
+          created_at?: string
+          empresa_id: string
+          juros_padrao?: number
+          multa_padrao?: number
+          permitir_alterar_vencimento?: boolean
+          permitir_baixa_parcial?: boolean
+          permitir_desconto?: boolean
+          permitir_juros?: boolean
+          permitir_multa?: boolean
+          tipo: string
+          tolerancia?: number
+          updated_at?: string
+        }
+        Update: {
+          atualizado_por?: string | null
+          categoria_padrao_id?: string | null
+          conta_padrao_id?: string | null
+          created_at?: string
+          empresa_id?: string
+          juros_padrao?: number
+          multa_padrao?: number
+          permitir_alterar_vencimento?: boolean
+          permitir_baixa_parcial?: boolean
+          permitir_desconto?: boolean
+          permitir_juros?: boolean
+          permitir_multa?: boolean
+          tipo?: string
+          tolerancia?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "financeiro_configuracoes_categoria_padrao_id_empresa_id_fkey"
+            columns: ["categoria_padrao_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "categorias_financeiras"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "financeiro_configuracoes_conta_padrao_id_empresa_id_fkey"
+            columns: ["conta_padrao_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "contas_bancarias"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "financeiro_configuracoes_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       financeiro_movimentos: {
         Row: {
           baixa_id: string | null
@@ -1893,6 +2090,63 @@ export type Database = {
           },
         ]
       }
+      pedido_configuracoes: {
+        Row: {
+          atualizado_por: string | null
+          created_at: string
+          digitos: number
+          empresa_id: string
+          numero_inicial: number
+          observacoes_padrao: string
+          permitir_acrescimo: boolean
+          permitir_cancelar_concluido: boolean
+          permitir_desconto: boolean
+          permitir_reabrir: boolean
+          prefixo: string
+          tipo: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_por?: string | null
+          created_at?: string
+          digitos?: number
+          empresa_id: string
+          numero_inicial?: number
+          observacoes_padrao?: string
+          permitir_acrescimo?: boolean
+          permitir_cancelar_concluido?: boolean
+          permitir_desconto?: boolean
+          permitir_reabrir?: boolean
+          prefixo?: string
+          tipo: string
+          updated_at?: string
+        }
+        Update: {
+          atualizado_por?: string | null
+          created_at?: string
+          digitos?: number
+          empresa_id?: string
+          numero_inicial?: number
+          observacoes_padrao?: string
+          permitir_acrescimo?: boolean
+          permitir_cancelar_concluido?: boolean
+          permitir_desconto?: boolean
+          permitir_reabrir?: boolean
+          prefixo?: string
+          tipo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pedido_configuracoes_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pedido_historico: {
         Row: {
           created_at: string
@@ -2238,6 +2492,7 @@ export type Database = {
           descricao: string
           empresa_id: string
           id: string
+          limite_desconto: number | null
           nome: string
           status: string
           updated_at: string
@@ -2248,6 +2503,7 @@ export type Database = {
           descricao?: string
           empresa_id: string
           id?: string
+          limite_desconto?: number | null
           nome: string
           status?: string
           updated_at?: string
@@ -2257,6 +2513,7 @@ export type Database = {
           descricao?: string
           empresa_id?: string
           id?: string
+          limite_desconto?: number | null
           nome?: string
           status?: string
           updated_at?: string
@@ -2864,6 +3121,7 @@ export type Database = {
           modulo: string
         }[]
       }
+      notifications_summary: { Args: { _empresa: string }; Returns: Json }
       order_amount: {
         Args: { _scale: number; _value: string }
         Returns: number
@@ -2936,9 +3194,14 @@ export type Database = {
         Args: { _dados: Json; _empresa: string; _id: string; _tipo: string }
         Returns: string
       }
+      save_my_preferences: { Args: { _prefs: Json }; Returns: Json }
       save_order: {
         Args: { _dados: Json; _empresa: string; _id: string; _tipo: string }
         Returns: string
+      }
+      save_settings: {
+        Args: { _dados: Json; _empresa: string; _secao: string }
+        Returns: undefined
       }
       save_stock_location: {
         Args: { _dados: Json; _empresa: string; _id: string }
@@ -2950,6 +3213,64 @@ export type Database = {
       }
       save_user_permissions: {
         Args: { _empresa: string; _itens: Json; _role: string }
+        Returns: number
+      }
+      settings_admin: { Args: { _empresa: string }; Returns: Json }
+      settings_due_check: {
+        Args: {
+          _empresa: string
+          _parcelas: Json
+          _tipo: string
+          _titulo: string
+        }
+        Returns: undefined
+      }
+      settings_history: {
+        Args: { _empresa: string; _limit: number; _offset: number }
+        Returns: Json
+      }
+      settings_order_check: {
+        Args: {
+          _acr: number
+          _desc: number
+          _empresa: string
+          _linhas: Json
+          _tipo: string
+          _total: number
+        }
+        Returns: undefined
+      }
+      settings_partial: {
+        Args: { _empresa: string; _tipo: string }
+        Returns: boolean
+      }
+      settings_pick: {
+        Args: { _chaves: string[]; _dados: Json }
+        Returns: Json
+      }
+      settings_read: { Args: { _empresa: string }; Returns: Json }
+      settings_settle_check: {
+        Args: {
+          _desconto: number
+          _empresa: string
+          _juros: number
+          _multa: number
+          _tipo: string
+        }
+        Returns: undefined
+      }
+      settings_status_check: {
+        Args: {
+          _de: string
+          _empresa: string
+          _id: string
+          _para: string
+          _tipo: string
+        }
+        Returns: undefined
+      }
+      settings_tolerance: {
+        Args: { _empresa: string; _tipo: string }
         Returns: number
       }
       start_stock_inventory: {

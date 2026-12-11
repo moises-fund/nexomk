@@ -2,22 +2,27 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { companySchema, dashboardSchema } from "./validation";
+import { normalizePreferences, normalizeSettings } from "@/modules/settings/config";
 export const getFoundation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const [profile, companies] = await Promise.all([
       context.supabase
         .from("profiles")
-        .select("display_name,avatar_url")
+        .select("display_name,avatar_url,preferences")
         .eq("id", context.userId)
         .single(),
       context.supabase.from("empresas").select("*").order("created_at").limit(100),
     ]);
     if (profile.error || companies.error) throw new Error("Não foi possível carregar sua conta.");
     const company = companies.data?.[0] ?? null;
-    const permissions = company
-      ? await context.supabase.rpc("my_permissions", { _empresa: company.id })
-      : { data: [], error: null };
+    const [permissions, settings] = await Promise.all([
+      company
+        ? context.supabase.rpc("my_permissions", { _empresa: company.id })
+        : { data: [], error: null },
+      // A user without an active membership gets the defaults; the gate blocks the workspace anyway.
+      company ? context.supabase.rpc("settings_read", { _empresa: company.id }) : { data: null },
+    ]);
     if (permissions.error) throw new Error("Não foi possível carregar as permissões.");
     // Own memberships are always readable; an inactive one must block the app instead of
     // looking like an account without a company.
@@ -31,7 +36,12 @@ export const getFoundation = createServerFn({ method: "POST" })
     return {
       userId: context.userId,
       email: String(context.claims["email"] ?? ""),
-      profile: profile.data,
+      profile: {
+        display_name: profile.data.display_name,
+        avatar_url: profile.data.avatar_url,
+      },
+      preferences: normalizePreferences(profile.data.preferences),
+      settings: normalizeSettings(settings.data),
       company,
       permissions: permissions.data ?? [],
       roleName: role?.perfis?.nome ?? "Sem vínculo",
