@@ -74,6 +74,7 @@ function Categories({ companyId, permissions }: FinanceScope) {
                       <span className={item.status === "ativo" ? undefined : "fin-muted"}>
                         {item.nome}
                         {item.status === "ativo" ? "" : " (inativa)"}
+                        {item.investimento && <em className="fin-flag">Investimento</em>}
                       </span>
                       <span className="catalog-row-actions">
                         {canCreate && (
@@ -149,6 +150,7 @@ function CategoryEditor({
   const [parent, setParent] = useState(draft.parent);
   const [description, setDescription] = useState(draft.category?.descricao ?? "");
   const [status, setStatus] = useState(draft.category?.status ?? "ativo");
+  const [investment, setInvestment] = useState(draft.category?.investimento ?? false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const save = useServerFn(saveCategory);
   const saving = useMutation({
@@ -170,6 +172,7 @@ function CategoryEditor({
       categoria_pai_id: parent,
       descricao: description,
       status,
+      investimento: type === "despesa" && investment,
     });
     if (!parsed.success) {
       setErrors(issueMap(parsed.error.issues));
@@ -253,6 +256,23 @@ function CategoryEditor({
               <option value="inativo">Inativa</option>
             </select>
           </div>
+          {type === "despesa" && (
+            <label className="fin-check catalog-field-wide">
+              <input
+                type="checkbox"
+                checked={investment}
+                disabled={busy}
+                onChange={(e) => setInvestment(e.target.checked)}
+              />
+              <span>
+                Investimento
+                <small>
+                  No Balanço Financeiro, os pagamentos desta categoria e das subcategorias dela
+                  aparecem em Investimentos, fora das despesas.
+                </small>
+              </span>
+            </label>
+          )}
           <div className="field catalog-field-wide">
             <label htmlFor="fin-category-description">Descrição (opcional)</label>
             <textarea

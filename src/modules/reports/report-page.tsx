@@ -35,7 +35,9 @@ import {
 import { buildPdf, buildXlsx, deliverFile, type ExportData } from "./export";
 import { cellText, numeric } from "./format";
 import { reportOptionsFor } from "./queries";
+import { BalancePage } from "./balance-page";
 import { ReportPicker, type PickerSource } from "./report-picker";
+import { ReportSelect, reportReset } from "./report-select";
 import { runReport } from "./reports.functions";
 import type { ReportSearch, RunInput } from "./validation";
 type Props = {
@@ -66,6 +68,14 @@ export function ReportGroupPage(props: Props) {
   const module = reportGroups[props.group].module;
   if (!data.company) return <CompanyPage />;
   if (!can(data.permissions, module)) return <AccessDenied />;
+  const list = reportsOf(props.group);
+  const scope = {
+    companyId: data.company.id,
+    companyName: data.company.nome_fantasia || data.company.razao_social,
+    canExport: can(data.permissions, module, "exportar"),
+  };
+  if (list.find((item) => item.id === props.search.r)?.view === "balanco")
+    return <BalancePage {...props} {...scope} list={list} permissions={data.permissions} />;
   return (
     <ReportView
       {...props}
@@ -250,22 +260,11 @@ function ReportView({
         </div>
       )}
       <div className="catalog-toolbar report-noprint">
-        <div className="field catalog-filter report-select">
-          <label htmlFor="report-select">Relatório</label>
-          <select
-            id="report-select"
-            value={report.id}
-            onChange={(e) =>
-              update({ r: e.target.value, status: "", categoria: "", ordem: "", dir: "asc" })
-            }
-          >
-            {list.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.title}
-              </option>
-            ))}
-          </select>
-        </div>
+        <ReportSelect
+          list={list}
+          value={report.id}
+          onChange={(r) => update({ r, ...reportReset })}
+        />
         {has("periodo") && (
           <>
             <div className="field catalog-filter">

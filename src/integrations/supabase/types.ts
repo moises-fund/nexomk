@@ -118,6 +118,7 @@ export type Database = {
           descricao: string
           empresa_id: string
           id: string
+          investimento: boolean
           nome: string
           status: string
           tipo: string
@@ -130,6 +131,7 @@ export type Database = {
           descricao?: string
           empresa_id: string
           id?: string
+          investimento?: boolean
           nome: string
           status?: string
           tipo: string
@@ -141,6 +143,7 @@ export type Database = {
           descricao?: string
           empresa_id?: string
           id?: string
+          investimento?: boolean
           nome?: string
           status?: string
           tipo?: string
@@ -3154,6 +3157,46 @@ export type Database = {
       reconcile_statement_entry: {
         Args: { _empresa: string; _lancamento: string; _movimentos: string[] }
         Returns: string
+      }
+      report_balance: {
+        Args: { _empresa: string; _filtros: Json }
+        Returns: Json
+      }
+      report_balance_base: {
+        Args: { _ate: string; _de: string; _empresa: string; _f: Json }
+        Returns: {
+          categoria: string
+          conta: string
+          data: string
+          descricao: string
+          destino_conta: string
+          documento: string
+          estorno: boolean
+          grupo: string
+          id: string
+          ordem: number
+          origem_conta: string
+          parceiro: string
+          raiz_id: string
+          sub_id: string
+          subcategoria: string
+          titulo_id: string
+          titulo_numero: number
+          titulo_tipo: string
+          valor: number
+        }[]
+      }
+      report_balance_moves: {
+        Args: {
+          _desc: boolean
+          _empresa: string
+          _exportar: boolean
+          _filtros: Json
+          _limite: number
+          _ordem: string
+          _pagina: number
+        }
+        Returns: Json
       }
       report_options: {
         Args: {

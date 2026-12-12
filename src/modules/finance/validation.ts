@@ -159,6 +159,8 @@ export const categorySchema = z.object({
   categoria_pai_id: optionalId.default(""),
   descricao: z.string().trim().max(500, "Use no máximo 500 caracteres na descrição."),
   status: z.enum(["ativo", "inativo"]),
+  /** Expense category reported apart from ordinary expenses in the balance report. */
+  investimento: z.boolean().default(false),
 });
 export const reconciliationFilters = ["pendente", "conciliado", "ignorado", "todos"] as const;
 export const reconciliationSearchSchema = z.object({

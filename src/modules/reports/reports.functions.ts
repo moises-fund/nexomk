@@ -3,7 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { findReport, reportModule } from "./config";
-import { batchSchema, optionsSchema, runSchema } from "./validation";
+import { balanceMovesSchema, balanceSchema, batchSchema, optionsSchema, runSchema } from "./validation";
+import type { BalanceMoves, BalanceSummary } from "./balance";
 type Row = Record<string, string | null>;
 export type ReportResult = { total: number; totals: Row; rows: Row[] };
 function failure(error: { code?: string; message?: string } | null) {
@@ -119,4 +120,52 @@ export const reportOptions = createServerFn({ method: "POST" })
       selecionado: { id: string; label: string } | null;
     };
     return { options: value.opcoes ?? [], selected: value.selecionado };
+  });
+/** Balance report: the caller is authorized with their own session before the server-only readers run. */
+async function allowBalance(db: SupabaseClient<Database>, companyId: string, exportar: boolean) {
+  const module = reportModule("ger-balanco") ?? "";
+  for (const action of exportar ? ["visualizar", "exportar"] : ["visualizar"]) {
+    const allowed = await db.rpc("allowed_companies", { _modulo: module, _acao: action });
+    if (allowed.error) throw new Error("Não foi possível gerar o relatório.");
+    if (!allowed.data?.includes(companyId))
+      throw new Error(
+        `Você não tem permissão para ${action === "exportar" ? "exportar" : "visualizar"} este relatório.`,
+      );
+  }
+}
+export const balanceSummary = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => balanceSchema.parse(input))
+  .handler(async ({ data, context }): Promise<BalanceSummary> => {
+    await allowBalance(context.supabase, data.companyId, false);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const result = await supabaseAdmin.rpc("report_balance", {
+      _empresa: data.companyId,
+      _filtros: data.filters as Json,
+    });
+    if (result.error || !result.data) throw new Error(failure(result.error));
+    return result.data as unknown as BalanceSummary;
+  });
+export const balanceMoves = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => balanceMovesSchema.parse(input))
+  .handler(async ({ data, context }): Promise<BalanceMoves> => {
+    await allowBalance(context.supabase, data.companyId, data.exportar);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const result = await supabaseAdmin.rpc("report_balance_moves", {
+      _empresa: data.companyId,
+      _filtros: data.filters as Json,
+      _ordem: data.ordem,
+      _desc: data.desc,
+      _limite: data.tamanho,
+      _pagina: data.pagina,
+      _exportar: data.exportar,
+    });
+    if (result.error || !result.data) throw new Error(failure(result.error));
+    const value = result.data as unknown as {
+      total: number;
+      totais: BalanceMoves["totals"];
+      linhas: BalanceMoves["rows"] | null;
+    };
+    return { total: Number(value.total ?? 0), totals: value.totais, rows: value.linhas ?? [] };
   });

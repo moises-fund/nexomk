@@ -83,3 +83,28 @@ Executados no banco dentro de uma transação desfeita ao final (nada fica grava
 - Ordenação inválida e chamada sem sessão são recusadas.
 
 Testes automáticos: `src/test/reports.test.ts` e `src/test/reports-export.test.ts`.
+
+## Balanço Financeiro
+
+Aberto em **Relatórios → Gerenciais → Relatório → Balanço Financeiro** (`r=ger-balanco`), sem item de menu nem rota própria. Tela em `src/modules/reports/balance-page.tsx`; gráficos em `balance-charts.tsx`; Excel e PDF em `balance-export.ts`.
+
+| Objeto | Papel |
+| --- | --- |
+| `categorias_financeiras.investimento` | Marca uma categoria de despesa (e as subcategorias dela) como investimento. Única alteração de estrutura; nenhuma tabela nova. |
+| `report_balance_base(_empresa, _de, _ate, _f)` | Uma linha classificada por movimento realizado (`financeiro_movimentos`): grupo, valor com sinal, categoria raiz, subcategoria, conta, parceiro e documento. Fonte única dos demais leitores. |
+| `report_balance(_empresa, _filtros)` | Indicadores, comparativo, categorias, subcategorias, transferências, evolução e opções de filtro. |
+| `report_balance_moves(_empresa, _filtros, _ordem, _desc, _limite, _pagina, _exportar)` | Movimentações com pesquisa, ordenação, paginação e totais por grupo (limite de 20.000 linhas na exportação). |
+
+Os três são executáveis somente pelo papel de serviço; `balanceSummary` e `balanceMoves` conferem antes `allowed_companies('relatorios-gerenciais', 'visualizar' | 'exportar')` com a sessão do usuário. A consulta usa o índice existente `financeiro_movimentos_data_idx`.
+
+Regras:
+
+- **Regime de caixa**, pela data do movimento. Contas em aberto não entram; baixa parcial entra pelo valor baixado (com juros e multa, menos desconto).
+- **Receitas**: movimentos de baixas a receber. **Despesas**: baixas a pagar em categorias não marcadas. **Investimentos**: baixas a pagar em categoria marcada como investimento (ou descendente de uma).
+- **Estornos**: valor negativo na data do estorno; o lançamento original permanece na data dele.
+- **Transferências**: só a perna de débito é contada (e o estorno dela, negativo); ficam fora de receitas, despesas e resultado. Com filtro de conta, entram as que têm a conta como origem ou destino. Com filtro de situação do documento, ficam fora.
+- **Resultado** = receitas − despesas, antes dos investimentos. **Margem** = resultado ÷ receitas × 100, nula sem receitas.
+- **Comparativo**: período imediatamente anterior de mesma duração ou mesmo período do ano anterior; sem movimentações no período comparado, as variações ficam indisponíveis (nulas).
+- Filtros: período (com atalhos), conta, categoria, subcategoria, tipo de movimentação, situação do documento. O detalhamento por categoria usa `dg`/`dr`/`ds` na URL.
+
+Teste no banco (transação desfeita): recebimento total com juros (R$ 1.010), parcial (R$ 200 de R$ 600), conta a receber em aberto, pagamento total (R$ 400), parcial (R$ 150 de R$ 500), conta a pagar em aberto, transferência de R$ 250, investimento de R$ 2.000, estornos de pagamento (R$ 90) e de recebimento (R$ 120) e conta em 3 parcelas com 2 recebidas. Novembro: receitas R$ 1.530, despesas R$ 640, investimentos R$ 2.000, transferências R$ 250 (uma vez), resultado R$ 890, margem 58,17%; os totais das 10 movimentações são iguais aos indicadores; os estornos aparecem negativos em dezembro; outra empresa e usuário sem permissão não recebem dados.

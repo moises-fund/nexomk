@@ -84,6 +84,8 @@ export type Report = {
   cards?: { key: string; label: string; type: ColumnType }[];
   /** Calculation rules shown with the report and in the exports. */
   notes?: string[];
+  /** Report with a screen of its own (indicators, charts and drill-down) instead of the generic table. */
+  view?: "balanco";
 };
 const orderStatus = {
   rascunho: "Rascunho",
@@ -935,6 +937,26 @@ const managerialReports: Report[] = [
     notes: [
       "Capital imobilizado = quantidade em estoque × custo médio, no momento da consulta.",
       averageCost,
+    ],
+  },
+  {
+    id: "ger-balanco",
+    source: "ger-balanco",
+    group: "gerenciais",
+    view: "balanco",
+    title: "Balanço Financeiro",
+    description: "Análise gerencial de receitas, despesas e movimentações financeiras.",
+    columns: [],
+    filters: ["periodo", "conta", "categoriaFin", "status"],
+    sort: { key: "data" },
+    notes: [
+      "Regime de caixa: considera a data em que o pagamento ou recebimento foi efetivamente realizado, não o vencimento nem a emissão. Contas em aberto não entram.",
+      "Baixas parciais entram somente pelo valor efetivamente baixado, incluindo juros e multa e descontando abatimentos.",
+      "Resultado financeiro = receitas realizadas − despesas realizadas, antes da análise separada dos investimentos.",
+      "Investimentos são os pagamentos em categorias de despesa marcadas como investimento (e suas subcategorias); não entram nas despesas.",
+      "Transferências entre contas próprias aparecem à parte, uma única vez, e não alteram receitas, despesas nem o resultado.",
+      "Estornos não apagam o lançamento original: entram com valor negativo na data em que foram realizados.",
+      "Margem financeira = resultado ÷ receitas × 100; fica indisponível quando não há receitas no período.",
     ],
   },
 ];

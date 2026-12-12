@@ -77,3 +77,10 @@
 - [x] Tela de Configurações com dez seções, alterações pendentes, confirmação crítica e histórico.
 - [x] Testes das regras no banco e na tela; documentação em `docs/configuracoes.md`.
 - [ ] Fluxo de aprovações (pedidos, ajustes de estoque, estornos) — aguarda definição de um módulo próprio.
+
+## Balanço Financeiro
+
+- [x] Marcação "Investimento" nas categorias de despesa.
+- [x] Leitores do balanço no banco (indicadores, comparativo, categorias, transferências, evolução, movimentações).
+- [x] Tela dentro de Relatórios → Gerenciais → Relatório, com filtros, gráficos, detalhamento, Excel, PDF e impressão.
+- [x] Testes dos 12 cenários no banco, da tela e documentação.

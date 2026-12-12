@@ -169,6 +169,13 @@
       "when": 1797015585737,
       "tag": "0023_configuracoes_do_sistema",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797078583975,
+      "tag": "0024_balanco_financeiro",
+      "breakpoints": true
     }
   ]
 }

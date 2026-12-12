@@ -2355,6 +2355,314 @@
 .report-print-head {
   display: none;
 }
+/* Balanço Financeiro */
+.tone-danger {
+  --tone: var(--destructive);
+  --tone-bg: color-mix(in oklab, var(--destructive) 10%, var(--card));
+}
+.fin-flag {
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--amber-bg);
+  color: var(--amber);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 600;
+}
+.fin-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.fin-check input {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  accent-color: var(--primary);
+}
+.fin-check small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted-foreground);
+}
+.balance-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.balance-meta span:first-child {
+  font-weight: 600;
+  color: var(--foreground);
+}
+.balance-kpis {
+  margin-bottom: 14px;
+}
+.balance-kpis .metric-value {
+  font-size: 24px;
+  margin: 14px 0 8px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.balance-negative {
+  color: var(--destructive);
+}
+.balance-var {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.balance-var b {
+  font-weight: 600;
+}
+.balance-var.good :is(b, svg) {
+  color: var(--success);
+}
+.balance-var.bad :is(b, svg) {
+  color: var(--destructive);
+}
+.balance-result-note {
+  margin-bottom: 22px;
+  font-size: 11.5px;
+  color: var(--muted-foreground);
+}
+.balance-card {
+  min-width: 0;
+  margin-bottom: 22px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.balance-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 22px;
+}
+.balance-chart .section-heading {
+  align-items: flex-start;
+}
+.balance-empty {
+  padding: 28px 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.balance-inline-select {
+  width: auto;
+  height: 32px;
+  padding: 0 28px 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--card);
+  font-size: 12px;
+}
+.balance-donut {
+  display: grid;
+  grid-template-columns: minmax(0, 190px) minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+}
+.balance-donut-chart {
+  width: 100%;
+  height: 190px;
+  aspect-ratio: auto;
+}
+.balance-legend {
+  display: grid;
+  gap: 7px;
+  font-size: 12px;
+}
+.balance-legend li {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 8px;
+}
+.balance-legend i,
+.balance-keys i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.balance-legend b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.balance-legend em {
+  grid-column: 2 / -1;
+  font-size: 11px;
+  font-style: normal;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.balance-keys {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.balance-keys li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.balance-group {
+  border-left: 3px solid var(--tone, var(--border));
+}
+.balance-group-total {
+  text-align: right;
+}
+.balance-group-total strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.balance-group-total span {
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+.balance-table td {
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+.balance-root td {
+  font-weight: 600;
+}
+.balance-sub td:first-child {
+  padding-left: 44px;
+}
+.balance-sub td {
+  color: var(--muted-foreground);
+}
+.balance-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.balance-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  color: var(--muted-foreground);
+}
+button.balance-toggle:hover {
+  background: var(--muted);
+}
+.balance-link {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+.balance-link:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.balance-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--tone);
+  opacity: 0.55;
+}
+.balance-transfers {
+  --tone: var(--muted-foreground);
+  background: var(--muted);
+  box-shadow: none;
+}
+.balance-transfers :is(h2, strong, td) {
+  color: var(--muted-foreground);
+}
+.balance-transfers > .balance-link {
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.balance-search {
+  margin-bottom: 14px;
+}
+.balance-wrap {
+  min-width: 240px;
+  white-space: normal !important;
+}
+.balance-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+.balance-tag.receita {
+  border-color: transparent;
+  background: var(--success-bg);
+  color: var(--success);
+}
+.balance-tag.despesa {
+  border-color: transparent;
+  background: color-mix(in oklab, var(--destructive) 10%, var(--card));
+  color: var(--destructive);
+}
+.balance-tag.investimento {
+  border-color: transparent;
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+@media (max-width: 900px) {
+  .balance-charts {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .balance-kpis .metric-value {
+    font-size: 17px;
+  }
+}
+@media (max-width: 520px) {
+  .balance-donut {
+    grid-template-columns: 1fr;
+  }
+  .balance-card {
+    padding: 16px 14px;
+  }
+  .balance-group .section-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .balance-group-total {
+    text-align: left;
+  }
+}
+@media print {
+  .balance-card {
+    break-inside: avoid;
+    box-shadow: none;
+    padding: 10px;
+    margin-bottom: 12px;
+  }
+  .balance-moves {
+    break-inside: auto;
+  }
+}
 .report-presets {
   display: flex;
   flex-wrap: wrap;

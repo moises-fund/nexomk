@@ -77,3 +77,50 @@ describe("acesso ao painel de relatórios", () => {
     );
   });
 });
+import { periodShortcuts, shortcutOf, variationTone } from "@/modules/reports/balance";
+import { balanceMovesSchema, balanceSchema } from "@/modules/reports/validation";
+describe("balanço financeiro", () => {
+  it("entra na lista de relatórios gerenciais, sem grupo ou menu próprio", () => {
+    const report = findReport("ger-balanco");
+    expect(report?.group).toBe("gerenciais");
+    expect(report?.title).toBe("Balanço Financeiro");
+    expect(reportsOf("gerenciais").map((r) => r.id)).toContain("ger-balanco");
+    expect(reportModule("ger-balanco")).toBe("relatorios-gerenciais");
+    expect(Object.keys(reportGroups)).toHaveLength(6);
+  });
+  it("documenta que o resultado vem antes dos investimentos e que transferências ficam fora", () => {
+    const notes = findReport("ger-balanco")?.notes?.join(" ") ?? "";
+    expect(notes).toContain("antes da análise separada dos investimentos");
+    expect(notes).toContain("não alteram receitas, despesas nem o resultado");
+    expect(notes).toContain("valor negativo na data em que foram realizados");
+  });
+  it("calcula os atalhos de período a partir de hoje", () => {
+    const by = Object.fromEntries(periodShortcuts("2026-12-12").map((s) => [s.id, s]));
+    expect(by["hoje"]).toMatchObject({ de: "2026-12-12", ate: "2026-12-12" });
+    expect(by["semana"]).toMatchObject({ de: "2026-12-07", ate: "2026-12-12" });
+    expect(by["mes"]).toMatchObject({ de: "2026-12-01", ate: "2026-12-12" });
+    expect(by["mes_anterior"]).toMatchObject({ de: "2026-11-01", ate: "2026-11-30" });
+    expect(by["trimestre"]).toMatchObject({ de: "2026-10-01", ate: "2026-12-12" });
+    expect(by["semestre"]).toMatchObject({ de: "2026-07-01", ate: "2026-12-12" });
+    expect(by["ano"]).toMatchObject({ de: "2026-01-01", ate: "2026-12-12" });
+    expect(shortcutOf("2026-12-12", "2026-11-01", "2026-11-30")).toBe("mes_anterior");
+    expect(shortcutOf("2026-12-12", "2026-11-02", "2026-11-30")).toBe("personalizado");
+  });
+  it("lê a variação: mais receita é bom, mais despesa é ruim, sem comparativo fica indisponível", () => {
+    expect(variationTone("12.50", true)).toBe("good");
+    expect(variationTone("-12.50", true)).toBe("bad");
+    expect(variationTone("12.50", false)).toBe("bad");
+    expect(variationTone("-12.50", false)).toBe("good");
+    expect(variationTone("0.00", true)).toBe("flat");
+    expect(variationTone(null, true)).toBe("none");
+  });
+  it("recusa período, tipo e ordenação inválidos", () => {
+    const companyId = "bf71ac88-0ca3-4e17-9a3e-14a32e97fead";
+    const filters = { de: "2026-11-01", ate: "2026-11-30" };
+    expect(balanceSchema.safeParse({ companyId, filters }).success).toBe(true);
+    expect(balanceSchema.safeParse({ companyId, filters: { ...filters, de: "" } }).success).toBe(false);
+    expect(balanceSchema.safeParse({ companyId, filters: { ...filters, tipo: "lucro" } }).success).toBe(false);
+    expect(balanceMovesSchema.safeParse({ companyId, filters, ordem: "id; drop" }).success).toBe(false);
+    expect(balanceMovesSchema.safeParse({ companyId, filters: { ...filters, dr: "-" }, ordem: "valor" }).success).toBe(true);
+  });
+});

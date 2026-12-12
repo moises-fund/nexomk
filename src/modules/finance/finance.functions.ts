@@ -414,7 +414,7 @@ export const financeCategories = createServerFn({ method: "POST" })
     // Read through row-level security: without a finance permission the list is empty.
     const result = await context.supabase
       .from("categorias_financeiras")
-      .select("id,nome,tipo,categoria_pai_id,descricao,status")
+      .select("id,nome,tipo,categoria_pai_id,descricao,status,investimento")
       .eq("empresa_id", data.companyId)
       .order("nome")
       .limit(1000);
