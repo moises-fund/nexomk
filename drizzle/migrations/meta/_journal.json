@@ -176,6 +176,13 @@
       "when": 1797078583975,
       "tag": "0024_balanco_financeiro",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797876355707,
+      "tag": "0025_nexo_mk_vendas",
+      "breakpoints": true
     }
   ]
 }

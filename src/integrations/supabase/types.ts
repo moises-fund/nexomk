@@ -2336,6 +2336,7 @@ export type Database = {
           atualizado_por: string | null
           cancelado_em: string | null
           cancelado_por: string | null
+          chave_idempotencia: string | null
           cliente_id: string | null
           concluido_em: string | null
           concluido_por: string | null
@@ -2352,6 +2353,7 @@ export type Database = {
           motivo_cancelamento: string
           numero: number
           observacoes: string
+          origem: string
           parceiro_documento: string
           parceiro_nome: string
           previsao_entrega: string | null
@@ -2362,13 +2364,17 @@ export type Database = {
           updated_at: string
           valor_liquido: number
           valor_total: number
+          vendedor_id: string | null
+          vendedor_nome: string
+          sales_order_row: Json | null
         }
-        ComputedFields: never
+        ComputedFields: "sales_order_row"
         Insert: {
           acrescimo?: number
           atualizado_por?: string | null
           cancelado_em?: string | null
           cancelado_por?: string | null
+          chave_idempotencia?: string | null
           cliente_id?: string | null
           concluido_em?: string | null
           concluido_por?: string | null
@@ -2385,6 +2391,7 @@ export type Database = {
           motivo_cancelamento?: string
           numero: number
           observacoes?: string
+          origem?: string
           parceiro_documento?: string
           parceiro_nome?: string
           previsao_entrega?: string | null
@@ -2395,12 +2402,15 @@ export type Database = {
           updated_at?: string
           valor_liquido?: number
           valor_total?: number
+          vendedor_id?: string | null
+          vendedor_nome?: string
         }
         Update: {
           acrescimo?: number
           atualizado_por?: string | null
           cancelado_em?: string | null
           cancelado_por?: string | null
+          chave_idempotencia?: string | null
           cliente_id?: string | null
           concluido_em?: string | null
           concluido_por?: string | null
@@ -2417,6 +2427,7 @@ export type Database = {
           motivo_cancelamento?: string
           numero?: number
           observacoes?: string
+          origem?: string
           parceiro_documento?: string
           parceiro_nome?: string
           previsao_entrega?: string | null
@@ -2427,6 +2438,8 @@ export type Database = {
           updated_at?: string
           valor_liquido?: number
           valor_total?: number
+          vendedor_id?: string | null
+          vendedor_nome?: string
         }
         Relationships: [
           {
@@ -2803,6 +2816,53 @@ export type Database = {
             columns: ["user_role_id"]
             isOneToOne: false
             referencedRelation: "user_roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vendedor_clientes: {
+        Row: {
+          cliente_id: string
+          created_at: string
+          criado_por: string | null
+          empresa_id: string
+          vendedor_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cliente_id: string
+          created_at?: string
+          criado_por?: string | null
+          empresa_id: string
+          vendedor_id: string
+        }
+        Update: {
+          cliente_id?: string
+          created_at?: string
+          criado_por?: string | null
+          empresa_id?: string
+          vendedor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendedor_clientes_cliente_id_empresa_id_fkey"
+            columns: ["cliente_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "vendedor_clientes_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vendedor_clientes_vendedor_id_fkey"
+            columns: ["vendedor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -3221,6 +3281,70 @@ export type Database = {
         Returns: Json
       }
       role_permissions: { Args: { _role: string }; Returns: string[] }
+      sales_client: { Args: { _empresa: string; _id: string }; Returns: Json }
+      sales_client_visible: {
+        Args: { _cliente: string; _empresa: string }
+        Returns: boolean
+      }
+      sales_clients: {
+        Args: { _empresa: string; _pagina: number; _q: string }
+        Returns: Json
+      }
+      sales_home: { Args: { _empresa: string }; Returns: Json }
+      sales_like: { Args: { _q: string }; Returns: string }
+      sales_options: { Args: { _empresa: string }; Returns: Json }
+      sales_order: { Args: { _empresa: string; _id: string }; Returns: Json }
+      sales_order_row: {
+        Args: {
+          p: Omit<
+            Database["public"]["Tables"]["pedidos"]["Row"],
+            Database["public"]["Tables"]["pedidos"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
+      sales_orders: {
+        Args: {
+          _ate: string
+          _de: string
+          _empresa: string
+          _ordem: string
+          _pagina: number
+          _q: string
+          _status: string
+        }
+        Returns: Json
+      }
+      sales_portfolio: {
+        Args: { _empresa: string; _role: string }
+        Returns: Json
+      }
+      sales_portfolio_set: {
+        Args: {
+          _cliente: string
+          _empresa: string
+          _role: string
+          _vincular: boolean
+        }
+        Returns: undefined
+      }
+      sales_products: {
+        Args: {
+          _categoria: string
+          _empresa: string
+          _pagina: number
+          _q: string
+        }
+        Returns: Json
+      }
+      sales_require: {
+        Args: { _acao: string; _empresa: string }
+        Returns: undefined
+      }
+      sales_save_order: {
+        Args: { _chave: string; _dados: Json; _empresa: string }
+        Returns: Json
+      }
       save_access_profile: {
         Args: { _dados: Json; _empresa: string; _id: string }
         Returns: string
