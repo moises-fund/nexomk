@@ -183,6 +183,13 @@
       "when": 1797876355707,
       "tag": "0025_nexo_mk_vendas",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798025538840,
+      "tag": "0026_vendas_lista_pedidos",
+      "breakpoints": true
     }
   ]
 }
