@@ -267,6 +267,10 @@ export type Database = {
           notif_receber_vencendo: boolean
           notif_sem_estoque: boolean
           notif_vencidas: boolean
+          preco_acima_limite: string
+          preco_arredondamento: number
+          preco_item_ausente: string
+          preco_sem_tabela: string
           rel_cabecalho: string
           rel_formato: string
           rel_linhas: number
@@ -298,6 +302,10 @@ export type Database = {
           notif_receber_vencendo?: boolean
           notif_sem_estoque?: boolean
           notif_vencidas?: boolean
+          preco_acima_limite?: string
+          preco_arredondamento?: number
+          preco_item_ausente?: string
+          preco_sem_tabela?: string
           rel_cabecalho?: string
           rel_formato?: string
           rel_linhas?: number
@@ -328,6 +336,10 @@ export type Database = {
           notif_receber_vencendo?: boolean
           notif_sem_estoque?: boolean
           notif_vencidas?: boolean
+          preco_acima_limite?: string
+          preco_arredondamento?: number
+          preco_item_ausente?: string
+          preco_sem_tabela?: string
           rel_cabecalho?: string
           rel_formato?: string
           rel_linhas?: number
@@ -2207,8 +2219,15 @@ export type Database = {
           created_at: string
           desconto: number
           empresa_id: string
+          faixa_quantidade: number | null
           id: string
           pedido_id: string
+          preco_alterado_por: string | null
+          preco_alterado_por_nome: string
+          preco_aplicado_em: string | null
+          preco_justificativa: string
+          preco_origem: string
+          preco_tabela: number | null
           preco_unitario: number
           produto_codigo: string
           produto_descricao: string
@@ -2216,6 +2235,8 @@ export type Database = {
           quantidade: number
           sequencia: number
           subtotal: number
+          tabela_preco_id: string | null
+          tabela_preco_nome: string
           unidade: string
           unidade_medida_id: string | null
         }
@@ -2225,8 +2246,15 @@ export type Database = {
           created_at?: string
           desconto?: number
           empresa_id: string
+          faixa_quantidade?: number | null
           id?: string
           pedido_id: string
+          preco_alterado_por?: string | null
+          preco_alterado_por_nome?: string
+          preco_aplicado_em?: string | null
+          preco_justificativa?: string
+          preco_origem?: string
+          preco_tabela?: number | null
           preco_unitario: number
           produto_codigo?: string
           produto_descricao: string
@@ -2234,6 +2262,8 @@ export type Database = {
           quantidade: number
           sequencia: number
           subtotal: number
+          tabela_preco_id?: string | null
+          tabela_preco_nome?: string
           unidade?: string
           unidade_medida_id?: string | null
         }
@@ -2242,8 +2272,15 @@ export type Database = {
           created_at?: string
           desconto?: number
           empresa_id?: string
+          faixa_quantidade?: number | null
           id?: string
           pedido_id?: string
+          preco_alterado_por?: string | null
+          preco_alterado_por_nome?: string
+          preco_aplicado_em?: string | null
+          preco_justificativa?: string
+          preco_origem?: string
+          preco_tabela?: number | null
           preco_unitario?: number
           produto_codigo?: string
           produto_descricao?: string
@@ -2251,6 +2288,8 @@ export type Database = {
           quantidade?: number
           sequencia?: number
           subtotal?: number
+          tabela_preco_id?: string | null
+          tabela_preco_nome?: string
           unidade?: string
           unidade_medida_id?: string | null
         }
@@ -2267,6 +2306,13 @@ export type Database = {
             columns: ["produto_id", "empresa_id"]
             isOneToOne: false
             referencedRelation: "produtos"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "pedido_itens_tabela_preco_fkey"
+            columns: ["tabela_preco_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "tabelas_precos"
             referencedColumns: ["id", "empresa_id"]
           },
           {
@@ -2334,6 +2380,11 @@ export type Database = {
         Row: {
           acrescimo: number
           atualizado_por: string | null
+          autorizacao_percentual: number | null
+          autorizacao_status: string
+          autorizado_em: string | null
+          autorizado_por: string | null
+          autorizado_por_nome: string
           cancelado_em: string | null
           cancelado_por: string | null
           chave_idempotencia: string | null
@@ -2360,6 +2411,7 @@ export type Database = {
           quantidade_itens: number
           status: string
           status_antes_cancelamento: string | null
+          tabela_preco_id: string | null
           tipo: string
           updated_at: string
           valor_liquido: number
@@ -2372,6 +2424,11 @@ export type Database = {
         Insert: {
           acrescimo?: number
           atualizado_por?: string | null
+          autorizacao_percentual?: number | null
+          autorizacao_status?: string
+          autorizado_em?: string | null
+          autorizado_por?: string | null
+          autorizado_por_nome?: string
           cancelado_em?: string | null
           cancelado_por?: string | null
           chave_idempotencia?: string | null
@@ -2398,6 +2455,7 @@ export type Database = {
           quantidade_itens?: number
           status?: string
           status_antes_cancelamento?: string | null
+          tabela_preco_id?: string | null
           tipo: string
           updated_at?: string
           valor_liquido?: number
@@ -2408,6 +2466,11 @@ export type Database = {
         Update: {
           acrescimo?: number
           atualizado_por?: string | null
+          autorizacao_percentual?: number | null
+          autorizacao_status?: string
+          autorizado_em?: string | null
+          autorizado_por?: string | null
+          autorizado_por_nome?: string
           cancelado_em?: string | null
           cancelado_por?: string | null
           chave_idempotencia?: string | null
@@ -2434,6 +2497,7 @@ export type Database = {
           quantidade_itens?: number
           status?: string
           status_antes_cancelamento?: string | null
+          tabela_preco_id?: string | null
           tipo?: string
           updated_at?: string
           valor_liquido?: number
@@ -2461,6 +2525,13 @@ export type Database = {
             columns: ["fornecedor_id", "empresa_id"]
             isOneToOne: false
             referencedRelation: "fornecedores"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "pedidos_tabela_preco_fkey"
+            columns: ["tabela_preco_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "tabelas_precos"
             referencedColumns: ["id", "empresa_id"]
           },
         ]
@@ -2685,6 +2756,300 @@ export type Database = {
           username?: string | null
         }
         Relationships: []
+      }
+      tabela_preco_clientes: {
+        Row: {
+          cliente_id: string
+          created_at: string
+          criado_por: string | null
+          empresa_id: string
+          tabela_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cliente_id: string
+          created_at?: string
+          criado_por?: string | null
+          empresa_id: string
+          tabela_id: string
+        }
+        Update: {
+          cliente_id?: string
+          created_at?: string
+          criado_por?: string | null
+          empresa_id?: string
+          tabela_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tabela_preco_clientes_cliente_id_empresa_id_fkey"
+            columns: ["cliente_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "tabela_preco_clientes_tabela_id_empresa_id_fkey"
+            columns: ["tabela_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "tabelas_precos"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      tabela_preco_faixas: {
+        Row: {
+          a_partir: number
+          empresa_id: string
+          id: string
+          item_id: string
+          preco: number
+        }
+        ComputedFields: never
+        Insert: {
+          a_partir: number
+          empresa_id: string
+          id?: string
+          item_id: string
+          preco: number
+        }
+        Update: {
+          a_partir?: number
+          empresa_id?: string
+          id?: string
+          item_id?: string
+          preco?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tabela_preco_faixas_item_id_empresa_id_fkey"
+            columns: ["item_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "tabela_preco_itens"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      tabela_preco_historico: {
+        Row: {
+          alvo: string
+          created_at: string
+          empresa_id: string
+          id: string
+          justificativa: string
+          operacao: string
+          ordem: number
+          produto_id: string | null
+          tabela_id: string
+          tabela_nome: string
+          user_id: string | null
+          usuario_nome: string
+          valor_anterior: string
+          valor_novo: string
+        }
+        ComputedFields: never
+        Insert: {
+          alvo?: string
+          created_at?: string
+          empresa_id: string
+          id?: string
+          justificativa?: string
+          operacao: string
+          ordem?: never
+          produto_id?: string | null
+          tabela_id: string
+          tabela_nome: string
+          user_id?: string | null
+          usuario_nome?: string
+          valor_anterior?: string
+          valor_novo?: string
+        }
+        Update: {
+          alvo?: string
+          created_at?: string
+          empresa_id?: string
+          id?: string
+          justificativa?: string
+          operacao?: string
+          ordem?: never
+          produto_id?: string | null
+          tabela_id?: string
+          tabela_nome?: string
+          user_id?: string | null
+          usuario_nome?: string
+          valor_anterior?: string
+          valor_novo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tabela_preco_historico_tabela_id_empresa_id_fkey"
+            columns: ["tabela_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "tabelas_precos"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      tabela_preco_itens: {
+        Row: {
+          created_at: string
+          empresa_id: string
+          id: string
+          observacao: string
+          preco: number
+          produto_id: string
+          quantidade_minima: number | null
+          status: string
+          tabela_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          empresa_id: string
+          id?: string
+          observacao?: string
+          preco: number
+          produto_id: string
+          quantidade_minima?: number | null
+          status?: string
+          tabela_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          empresa_id?: string
+          id?: string
+          observacao?: string
+          preco?: number
+          produto_id?: string
+          quantidade_minima?: number | null
+          status?: string
+          tabela_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tabela_preco_itens_produto_id_empresa_id_fkey"
+            columns: ["produto_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "tabela_preco_itens_tabela_id_empresa_id_fkey"
+            columns: ["tabela_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "tabelas_precos"
+            referencedColumns: ["id", "empresa_id"]
+          },
+        ]
+      }
+      tabela_preco_vendedores: {
+        Row: {
+          created_at: string
+          criado_por: string | null
+          empresa_id: string
+          tabela_id: string
+          vendedor_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          criado_por?: string | null
+          empresa_id: string
+          tabela_id: string
+          vendedor_id: string
+        }
+        Update: {
+          created_at?: string
+          criado_por?: string | null
+          empresa_id?: string
+          tabela_id?: string
+          vendedor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tabela_preco_vendedores_tabela_id_empresa_id_fkey"
+            columns: ["tabela_id", "empresa_id"]
+            isOneToOne: false
+            referencedRelation: "tabelas_precos"
+            referencedColumns: ["id", "empresa_id"]
+          },
+          {
+            foreignKeyName: "tabela_preco_vendedores_vendedor_id_fkey"
+            columns: ["vendedor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tabelas_precos: {
+        Row: {
+          atualizado_por: string | null
+          atualizado_por_nome: string
+          codigo: number
+          created_at: string
+          criado_por: string | null
+          criado_por_nome: string
+          descricao: string
+          empresa_id: string
+          fim: string | null
+          id: string
+          inicio: string
+          modalidade: string
+          nome: string
+          observacoes: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_por?: string | null
+          atualizado_por_nome?: string
+          codigo: number
+          created_at?: string
+          criado_por?: string | null
+          criado_por_nome?: string
+          descricao?: string
+          empresa_id: string
+          fim?: string | null
+          id?: string
+          inicio: string
+          modalidade?: string
+          nome: string
+          observacoes?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          atualizado_por?: string | null
+          atualizado_por_nome?: string
+          codigo?: number
+          created_at?: string
+          criado_por?: string | null
+          criado_por_nome?: string
+          descricao?: string
+          empresa_id?: string
+          fim?: string | null
+          id?: string
+          inicio?: string
+          modalidade?: string
+          nome?: string
+          observacoes?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tabelas_precos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       unidades_medida: {
         Row: {
@@ -2992,6 +3357,10 @@ export type Database = {
         Args: { _acao: string; _modulo: string }
         Returns: string[]
       }
+      authorize_order_price: {
+        Args: { _empresa: string; _id: string; _motivo: string }
+        Returns: undefined
+      }
       auto_reconcile_statement: {
         Args: { _conta: string; _empresa: string }
         Returns: number
@@ -3193,6 +3562,14 @@ export type Database = {
         Args: { _empresa: string; _pedido: string }
         Returns: Json
       }
+      order_price_tables: {
+        Args: { _data: string; _empresa: string }
+        Returns: Json
+      }
+      order_prices: {
+        Args: { _dados: Json; _empresa: string; _pedido: string }
+        Returns: Json
+      }
       order_stock_available: {
         Args: { _empresa: string; _produtos: string[]; _tipo: string }
         Returns: Json
@@ -3214,6 +3591,252 @@ export type Database = {
         Args: { _empresa: string; _pedido: string }
         Returns: string
       }
+      price_adjusted: {
+        Args: { _passo: number; _percentual: number; _preco: number }
+        Returns: number
+      }
+      price_applicable: {
+        Args: {
+          _cliente: string
+          _data: string
+          _empresa: string
+          _tabela: string
+          _vendedor: string
+        }
+        Returns: Json
+      }
+      price_candidates: {
+        Args: {
+          _cliente: string
+          _data: string
+          _empresa: string
+          _tabela: string
+          _vendedor: string
+        }
+        Returns: {
+          nivel: number
+          origem: string
+          tabela_id: string
+          vinculado: string
+        }[]
+      }
+      price_client_info: {
+        Args: { _cliente: string; _empresa: string }
+        Returns: Json
+      }
+      price_clients: {
+        Args: { _empresa: string; _pagina: number; _q: string }
+        Returns: Json
+      }
+      price_conflict_check: { Args: { _id: string }; Returns: undefined }
+      price_conflict_text: {
+        Args: { _nivel: number; _nomes: string }
+        Returns: string
+      }
+      price_copy_items: {
+        Args: {
+          _de: string
+          _empresa: string
+          _faixas: boolean
+          _motivo: string
+          _para: string
+          _substituir: boolean
+        }
+        Returns: number
+      }
+      price_date: { Args: { _data: string }; Returns: string }
+      price_history: { Args: { _empresa: string; _f: Json }; Returns: Json }
+      price_item_check: {
+        Args: {
+          _cliente: string
+          _data: string
+          _descricao: string
+          _empresa: string
+          _item: Json
+          _mesmo: boolean
+          _pedido: string
+          _pos: number
+          _preco: number
+          _produto: string
+          _q: number
+          _tabela: string
+          _vendedor: string
+        }
+        Returns: Json
+      }
+      price_items_adjust: {
+        Args: {
+          _aplicar: boolean
+          _dados: Json
+          _empresa: string
+          _tabela: string
+        }
+        Returns: Json
+      }
+      price_items_copy: {
+        Args: {
+          _empresa: string
+          _origem: string
+          _substituir: boolean
+          _tabela: string
+        }
+        Returns: number
+      }
+      price_items_remove: {
+        Args: {
+          _empresa: string
+          _motivo: string
+          _produtos: string[]
+          _tabela: string
+        }
+        Returns: number
+      }
+      price_items_save: {
+        Args: {
+          _empresa: string
+          _itens: Json
+          _motivo: string
+          _tabela: string
+        }
+        Returns: number
+      }
+      price_limit_check: {
+        Args: {
+          _autorizado: number
+          _desc: number
+          _empresa: string
+          _linhas: Json
+          _tipo: string
+          _total: number
+        }
+        Returns: number
+      }
+      price_links: { Args: { _empresa: string; _f: Json }; Returns: Json }
+      price_links_apply: {
+        Args: {
+          _clientes: string[]
+          _empresa: string
+          _id: string
+          _modalidade: string
+          _motivo: string
+          _vendedores: string[]
+        }
+        Returns: undefined
+      }
+      price_lock: { Args: { _empresa: string }; Returns: undefined }
+      price_log: {
+        Args: {
+          _alvo: string
+          _antes: string
+          _depois: string
+          _motivo: string
+          _operacao: string
+          _produto?: string
+          _tabela: string
+        }
+        Returns: undefined
+      }
+      price_open: {
+        Args: { _empresa: string; _id: string }
+        Returns: {
+          atualizado_por: string | null
+          atualizado_por_nome: string
+          codigo: number
+          created_at: string
+          criado_por: string | null
+          criado_por_nome: string
+          descricao: string
+          empresa_id: string
+          fim: string | null
+          id: string
+          inicio: string
+          modalidade: string
+          nome: string
+          observacoes: string
+          status: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "tabelas_precos"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      price_products: {
+        Args: {
+          _codigos: string[]
+          _empresa: string
+          _pagina: number
+          _q: string
+          _tabela: string
+        }
+        Returns: Json
+      }
+      price_qty: { Args: { _valor: number }; Returns: string }
+      price_reason: {
+        Args: { _origem: string; _vinculado: string }
+        Returns: string
+      }
+      price_require: {
+        Args: { _acao: string; _empresa: string; _modulo: string }
+        Returns: undefined
+      }
+      price_resolve: {
+        Args: {
+          _cliente: string
+          _data: string
+          _empresa: string
+          _produto: string
+          _quantidade: number
+          _tabela?: string
+          _vendedor: string
+        }
+        Returns: Json
+      }
+      price_sellers: { Args: { _empresa: string }; Returns: Json }
+      price_situation: {
+        Args: { _fim: string; _inicio: string; _status: string }
+        Returns: string
+      }
+      price_table: { Args: { _empresa: string; _id: string }; Returns: Json }
+      price_table_duplicate: {
+        Args: { _dados: Json; _empresa: string; _id: string }
+        Returns: string
+      }
+      price_table_items: {
+        Args: { _empresa: string; _f: Json; _id: string }
+        Returns: Json
+      }
+      price_table_links: {
+        Args: {
+          _clientes: string[]
+          _empresa: string
+          _id: string
+          _modalidade: string
+          _motivo: string
+          _vendedores: string[]
+        }
+        Returns: undefined
+      }
+      price_table_save: {
+        Args: { _dados: Json; _empresa: string; _id: string }
+        Returns: string
+      }
+      price_table_status: {
+        Args: {
+          _empresa: string
+          _id: string
+          _motivo: string
+          _status: string
+        }
+        Returns: undefined
+      }
+      price_tables: { Args: { _empresa: string; _f: Json }; Returns: Json }
+      price_text: { Args: { _valor: number }; Returns: string }
+      price_tiers_text: { Args: { _item: string }; Returns: string }
+      price_touch: { Args: { _tabela: string }; Returns: undefined }
+      price_user_name: { Args: Record<PropertyKey, never>; Returns: string }
       reconcile_statement_entry: {
         Args: { _empresa: string; _lancamento: string; _movimentos: string[] }
         Returns: string
@@ -3328,9 +3951,14 @@ export type Database = {
         }
         Returns: undefined
       }
+      sales_prices: {
+        Args: { _cliente: string; _empresa: string; _itens: Json }
+        Returns: Json
+      }
       sales_products: {
         Args: {
           _categoria: string
+          _cliente?: string
           _empresa: string
           _pagina: number
           _q: string

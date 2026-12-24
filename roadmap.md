@@ -94,3 +94,11 @@
 - [x] Testes das regras no banco e na tela; documentação em `docs/vendas.md`.
 - [ ] Autorização de desconto acima do limite — depende do fluxo de aprovações.
 
+
+## Gestão de Preços
+
+- [ ] Base no banco: tabelas, itens, faixas, vínculos, histórico, permissões e cálculo central do preço.
+- [ ] Pedido: preço da tabela, cópia congelada, alteração manual com justificativa e autorização acima do limite.
+- [ ] Telas: Tabelas de preços, Vinculações, Histórico, consulta no cliente e configurações.
+- [ ] Nexo MK Vendas usando o mesmo cálculo de preço.
+- [ ] Testes dos 12 cenários e documentação em `docs/precos.md`.
