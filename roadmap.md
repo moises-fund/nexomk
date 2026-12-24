@@ -84,3 +84,13 @@
 - [x] Leitores do balanço no banco (indicadores, comparativo, categorias, transferências, evolução, movimentações).
 - [x] Tela dentro de Relatórios → Gerenciais → Relatório, com filtros, gráficos, detalhamento, Excel, PDF e impressão.
 - [x] Testes dos 12 cenários no banco, da tela e documentação.
+
+## Nexo MK Vendas
+
+- [x] Base no banco: vendedor, origem e chave contra duplicidade no pedido; carteira de clientes; permissões e perfil Vendedor.
+- [x] Leituras do vendedor e envio do pedido pela gravação do ERP (chega aguardando o escritório).
+- [x] Telas do celular: início, clientes, novo pedido em 5 etapas, pedidos, perfil; carteira na tela do usuário.
+- [x] Instalação na tela inicial, rascunho salvo no aparelho e aviso sem conexão.
+- [x] Testes das regras no banco e na tela; documentação em `docs/vendas.md`.
+- [ ] Autorização de desconto acima do limite — depende do fluxo de aprovações.
+

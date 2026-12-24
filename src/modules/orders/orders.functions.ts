@@ -50,6 +50,8 @@ export const listOrders = createServerFn({ method: "POST" })
       "quantidade_itens",
       "valor_liquido::text",
       "status",
+      "vendedor_nome",
+      "origem",
     ].join(",");
     let query = context.supabase
       .from("pedidos")
@@ -78,6 +80,8 @@ export const listOrders = createServerFn({ method: "POST" })
         quantidade_itens: Number(row["quantidade_itens"] ?? 0),
         valor_liquido: text(row, "valor_liquido"),
         status: text(row, "status") as OrderStatus,
+        vendedor_nome: text(row, "vendedor_nome"),
+        origem: text(row, "origem") as "erp" | "mobile",
       })),
     };
   });
@@ -108,6 +112,8 @@ export const getOrder = createServerFn({ method: "POST" })
       "cancelado_em",
       "status_antes_cancelamento",
       "updated_at",
+      "vendedor_nome",
+      "origem",
     ].join(",");
     const itemColumns = [
       "id",
@@ -191,6 +197,8 @@ export const getOrder = createServerFn({ method: "POST" })
           }
         : null,
       id: text(row, "id"),
+      vendedor_nome: text(row, "vendedor_nome"),
+      origem: text(row, "origem") as "erp" | "mobile",
       numero: text(row, "numero"),
       status: text(row, "status") as OrderStatus,
       parceiro_id: clientId ?? supplierId ?? "",

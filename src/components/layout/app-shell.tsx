@@ -37,6 +37,7 @@ import { toast } from "sonner";
 import { useAppearance, useLogoUrl } from "@/modules/settings/appearance";
 import { NotificationBell } from "@/modules/settings/notifications";
 import { clearActivity, useSessionRules } from "@/modules/settings/session";
+import { clearDrafts } from "@/modules/sales/cart";
 export function AppShell({ children }: { children: ReactNode }) {
   const { data } = useSuspenseQuery(foundationOptions());
   const location = useLocation();
@@ -59,6 +60,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     setSigningOut(true);
     try {
       clearActivity();
+      clearDrafts();
       await queryClient.cancelQueries();
       queryClient.clear();
       const result = await supabase.auth.signOut();

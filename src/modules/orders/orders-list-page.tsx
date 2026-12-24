@@ -180,6 +180,12 @@ function OrdersList({
                 <td>{dateText(row.data_pedido)}</td>
                 <td>
                   <span title={row.parceiro_nome}>{row.parceiro_nome}</span>
+                  {kind === "saida" && row.vendedor_nome && (
+                    <small className="order-seller">
+                      Vendedor: {row.vendedor_nome}
+                      {row.origem === "mobile" ? " · pelo aplicativo" : ""}
+                    </small>
+                  )}
                 </td>
                 <td className="order-num">{row.quantidade_itens}</td>
                 <td className="order-num">{moneyText(row.valor_liquido)}</td>

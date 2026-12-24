@@ -27,6 +27,7 @@ import {
 } from "./catalog";
 import { profilesOptions, userDetailOptions } from "./queries";
 import { PasswordReset, UserEditor } from "./user-dialogs";
+import { PortfolioSection } from "@/modules/sales/portfolio-section";
 export function UserPage({ id }: { id: string }) {
   return (
     <AccessGate module="usuarios">
@@ -145,6 +146,7 @@ function UserDetail({ id, companyId, permissions }: AccessScope & { id: string }
           {user.administrador ? " · administrador da empresa" : ""}
         </p>
       </section>
+      <PortfolioSection companyId={companyId} roleId={user.role_id} canEdit={canEdit} />
       <section className="form-section" aria-labelledby="user-individual">
         <h2 id="user-individual">Permissões individuais</h2>
         {overrides.length ? (

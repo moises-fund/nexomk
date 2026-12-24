@@ -47,6 +47,9 @@ import { Route as AuthenticatedRelatoriosPainelRouteImport } from './routes/_aut
 import { Route as AuthenticatedRelatoriosVendasRouteImport } from './routes/_authenticated/relatorios.vendas'
 import { Route as AuthenticatedUsuariosIndexRouteImport } from './routes/_authenticated/usuarios.index'
 import { Route as AuthenticatedUsuariosIdRouteImport } from './routes/_authenticated/usuarios.$id'
+import { Route as AuthenticatedVendasIndexRouteImport } from './routes/_authenticated/vendas.index'
+import { Route as AuthenticatedVendasNovoRouteImport } from './routes/_authenticated/vendas.novo'
+import { Route as AuthenticatedVendasPerfilRouteImport } from './routes/_authenticated/vendas.perfil'
 import { Route as AuthenticatedEstoqueInventarioIndexRouteImport } from './routes/_authenticated/estoque.inventario.index'
 import { Route as AuthenticatedEstoqueInventarioIdRouteImport } from './routes/_authenticated/estoque.inventario.$id'
 import { Route as AuthenticatedEstoqueKardexIdRouteImport } from './routes/_authenticated/estoque.kardex.$id'
@@ -54,6 +57,10 @@ import { Route as AuthenticatedPedidosEntradaIndexRouteImport } from './routes/_
 import { Route as AuthenticatedPedidosEntradaIdRouteImport } from './routes/_authenticated/pedidos.entrada.$id'
 import { Route as AuthenticatedPedidosSaidaIndexRouteImport } from './routes/_authenticated/pedidos.saida.index'
 import { Route as AuthenticatedPedidosSaidaIdRouteImport } from './routes/_authenticated/pedidos.saida.$id'
+import { Route as AuthenticatedVendasClientesIndexRouteImport } from './routes/_authenticated/vendas.clientes.index'
+import { Route as AuthenticatedVendasClientesIdRouteImport } from './routes/_authenticated/vendas.clientes.$id'
+import { Route as AuthenticatedVendasPedidosIndexRouteImport } from './routes/_authenticated/vendas.pedidos.index'
+import { Route as AuthenticatedVendasPedidosIdRouteImport } from './routes/_authenticated/vendas.pedidos.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -275,6 +282,23 @@ const AuthenticatedUsuariosIdRoute = AuthenticatedUsuariosIdRouteImport.update({
   path: '/usuarios/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedVendasIndexRoute =
+  AuthenticatedVendasIndexRouteImport.update({
+    id: '/vendas/',
+    path: '/vendas/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedVendasNovoRoute = AuthenticatedVendasNovoRouteImport.update({
+  id: '/vendas/novo',
+  path: '/vendas/novo',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedVendasPerfilRoute =
+  AuthenticatedVendasPerfilRouteImport.update({
+    id: '/vendas/perfil',
+    path: '/vendas/perfil',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedEstoqueInventarioIndexRoute =
   AuthenticatedEstoqueInventarioIndexRouteImport.update({
     id: '/estoque/inventario/',
@@ -317,6 +341,30 @@ const AuthenticatedPedidosSaidaIdRoute =
     path: '/pedidos/saida/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedVendasClientesIndexRoute =
+  AuthenticatedVendasClientesIndexRouteImport.update({
+    id: '/vendas/clientes/',
+    path: '/vendas/clientes/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedVendasClientesIdRoute =
+  AuthenticatedVendasClientesIdRouteImport.update({
+    id: '/vendas/clientes/$id',
+    path: '/vendas/clientes/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedVendasPedidosIndexRoute =
+  AuthenticatedVendasPedidosIndexRouteImport.update({
+    id: '/vendas/pedidos/',
+    path: '/vendas/pedidos/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedVendasPedidosIdRoute =
+  AuthenticatedVendasPedidosIdRouteImport.update({
+    id: '/vendas/pedidos/$id',
+    path: '/vendas/pedidos/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -355,14 +403,21 @@ export interface FileRoutesByFullPath {
   '/relatorios/painel': typeof AuthenticatedRelatoriosPainelRoute
   '/relatorios/vendas': typeof AuthenticatedRelatoriosVendasRoute
   '/usuarios/$id': typeof AuthenticatedUsuariosIdRoute
+  '/vendas/novo': typeof AuthenticatedVendasNovoRoute
+  '/vendas/perfil': typeof AuthenticatedVendasPerfilRoute
   '/usuarios/': typeof AuthenticatedUsuariosIndexRoute
+  '/vendas/': typeof AuthenticatedVendasIndexRoute
   '/estoque/inventario/$id': typeof AuthenticatedEstoqueInventarioIdRoute
   '/estoque/kardex/$id': typeof AuthenticatedEstoqueKardexIdRoute
   '/pedidos/entrada/$id': typeof AuthenticatedPedidosEntradaIdRoute
   '/pedidos/saida/$id': typeof AuthenticatedPedidosSaidaIdRoute
+  '/vendas/clientes/$id': typeof AuthenticatedVendasClientesIdRoute
+  '/vendas/pedidos/$id': typeof AuthenticatedVendasPedidosIdRoute
   '/estoque/inventario/': typeof AuthenticatedEstoqueInventarioIndexRoute
   '/pedidos/entrada/': typeof AuthenticatedPedidosEntradaIndexRoute
   '/pedidos/saida/': typeof AuthenticatedPedidosSaidaIndexRoute
+  '/vendas/clientes/': typeof AuthenticatedVendasClientesIndexRoute
+  '/vendas/pedidos/': typeof AuthenticatedVendasPedidosIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -401,14 +456,21 @@ export interface FileRoutesByTo {
   '/relatorios/painel': typeof AuthenticatedRelatoriosPainelRoute
   '/relatorios/vendas': typeof AuthenticatedRelatoriosVendasRoute
   '/usuarios/$id': typeof AuthenticatedUsuariosIdRoute
+  '/vendas/novo': typeof AuthenticatedVendasNovoRoute
+  '/vendas/perfil': typeof AuthenticatedVendasPerfilRoute
   '/usuarios': typeof AuthenticatedUsuariosIndexRoute
+  '/vendas': typeof AuthenticatedVendasIndexRoute
   '/estoque/inventario/$id': typeof AuthenticatedEstoqueInventarioIdRoute
   '/estoque/kardex/$id': typeof AuthenticatedEstoqueKardexIdRoute
   '/pedidos/entrada/$id': typeof AuthenticatedPedidosEntradaIdRoute
   '/pedidos/saida/$id': typeof AuthenticatedPedidosSaidaIdRoute
+  '/vendas/clientes/$id': typeof AuthenticatedVendasClientesIdRoute
+  '/vendas/pedidos/$id': typeof AuthenticatedVendasPedidosIdRoute
   '/estoque/inventario': typeof AuthenticatedEstoqueInventarioIndexRoute
   '/pedidos/entrada': typeof AuthenticatedPedidosEntradaIndexRoute
   '/pedidos/saida': typeof AuthenticatedPedidosSaidaIndexRoute
+  '/vendas/clientes': typeof AuthenticatedVendasClientesIndexRoute
+  '/vendas/pedidos': typeof AuthenticatedVendasPedidosIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -449,14 +511,21 @@ export interface FileRoutesById {
   '/_authenticated/relatorios/painel': typeof AuthenticatedRelatoriosPainelRoute
   '/_authenticated/relatorios/vendas': typeof AuthenticatedRelatoriosVendasRoute
   '/_authenticated/usuarios/$id': typeof AuthenticatedUsuariosIdRoute
+  '/_authenticated/vendas/novo': typeof AuthenticatedVendasNovoRoute
+  '/_authenticated/vendas/perfil': typeof AuthenticatedVendasPerfilRoute
   '/_authenticated/usuarios/': typeof AuthenticatedUsuariosIndexRoute
+  '/_authenticated/vendas/': typeof AuthenticatedVendasIndexRoute
   '/_authenticated/estoque/inventario/$id': typeof AuthenticatedEstoqueInventarioIdRoute
   '/_authenticated/estoque/kardex/$id': typeof AuthenticatedEstoqueKardexIdRoute
   '/_authenticated/pedidos/entrada/$id': typeof AuthenticatedPedidosEntradaIdRoute
   '/_authenticated/pedidos/saida/$id': typeof AuthenticatedPedidosSaidaIdRoute
+  '/_authenticated/vendas/clientes/$id': typeof AuthenticatedVendasClientesIdRoute
+  '/_authenticated/vendas/pedidos/$id': typeof AuthenticatedVendasPedidosIdRoute
   '/_authenticated/estoque/inventario/': typeof AuthenticatedEstoqueInventarioIndexRoute
   '/_authenticated/pedidos/entrada/': typeof AuthenticatedPedidosEntradaIndexRoute
   '/_authenticated/pedidos/saida/': typeof AuthenticatedPedidosSaidaIndexRoute
+  '/_authenticated/vendas/clientes/': typeof AuthenticatedVendasClientesIndexRoute
+  '/_authenticated/vendas/pedidos/': typeof AuthenticatedVendasPedidosIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -497,14 +566,21 @@ export interface FileRouteTypes {
     | '/relatorios/painel'
     | '/relatorios/vendas'
     | '/usuarios/$id'
+    | '/vendas/novo'
+    | '/vendas/perfil'
     | '/usuarios/'
+    | '/vendas/'
     | '/estoque/inventario/$id'
     | '/estoque/kardex/$id'
     | '/pedidos/entrada/$id'
     | '/pedidos/saida/$id'
+    | '/vendas/clientes/$id'
+    | '/vendas/pedidos/$id'
     | '/estoque/inventario/'
     | '/pedidos/entrada/'
     | '/pedidos/saida/'
+    | '/vendas/clientes/'
+    | '/vendas/pedidos/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -543,14 +619,21 @@ export interface FileRouteTypes {
     | '/relatorios/painel'
     | '/relatorios/vendas'
     | '/usuarios/$id'
+    | '/vendas/novo'
+    | '/vendas/perfil'
     | '/usuarios'
+    | '/vendas'
     | '/estoque/inventario/$id'
     | '/estoque/kardex/$id'
     | '/pedidos/entrada/$id'
     | '/pedidos/saida/$id'
+    | '/vendas/clientes/$id'
+    | '/vendas/pedidos/$id'
     | '/estoque/inventario'
     | '/pedidos/entrada'
     | '/pedidos/saida'
+    | '/vendas/clientes'
+    | '/vendas/pedidos'
   id:
     | '__root__'
     | '/'
@@ -590,14 +673,21 @@ export interface FileRouteTypes {
     | '/_authenticated/relatorios/painel'
     | '/_authenticated/relatorios/vendas'
     | '/_authenticated/usuarios/$id'
+    | '/_authenticated/vendas/novo'
+    | '/_authenticated/vendas/perfil'
     | '/_authenticated/usuarios/'
+    | '/_authenticated/vendas/'
     | '/_authenticated/estoque/inventario/$id'
     | '/_authenticated/estoque/kardex/$id'
     | '/_authenticated/pedidos/entrada/$id'
     | '/_authenticated/pedidos/saida/$id'
+    | '/_authenticated/vendas/clientes/$id'
+    | '/_authenticated/vendas/pedidos/$id'
     | '/_authenticated/estoque/inventario/'
     | '/_authenticated/pedidos/entrada/'
     | '/_authenticated/pedidos/saida/'
+    | '/_authenticated/vendas/clientes/'
+    | '/_authenticated/vendas/pedidos/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -875,6 +965,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedUsuariosIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/vendas/': {
+      id: '/_authenticated/vendas/'
+      path: '/vendas'
+      fullPath: '/vendas/'
+      preLoaderRoute: typeof AuthenticatedVendasIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/vendas/novo': {
+      id: '/_authenticated/vendas/novo'
+      path: '/vendas/novo'
+      fullPath: '/vendas/novo'
+      preLoaderRoute: typeof AuthenticatedVendasNovoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/vendas/perfil': {
+      id: '/_authenticated/vendas/perfil'
+      path: '/vendas/perfil'
+      fullPath: '/vendas/perfil'
+      preLoaderRoute: typeof AuthenticatedVendasPerfilRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/estoque/inventario/': {
       id: '/_authenticated/estoque/inventario/'
       path: '/estoque/inventario'
@@ -924,6 +1035,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPedidosSaidaIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/vendas/clientes/': {
+      id: '/_authenticated/vendas/clientes/'
+      path: '/vendas/clientes'
+      fullPath: '/vendas/clientes/'
+      preLoaderRoute: typeof AuthenticatedVendasClientesIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/vendas/clientes/$id': {
+      id: '/_authenticated/vendas/clientes/$id'
+      path: '/vendas/clientes/$id'
+      fullPath: '/vendas/clientes/$id'
+      preLoaderRoute: typeof AuthenticatedVendasClientesIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/vendas/pedidos/': {
+      id: '/_authenticated/vendas/pedidos/'
+      path: '/vendas/pedidos'
+      fullPath: '/vendas/pedidos/'
+      preLoaderRoute: typeof AuthenticatedVendasPedidosIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/vendas/pedidos/$id': {
+      id: '/_authenticated/vendas/pedidos/$id'
+      path: '/vendas/pedidos/$id'
+      fullPath: '/vendas/pedidos/$id'
+      preLoaderRoute: typeof AuthenticatedVendasPedidosIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -961,14 +1100,21 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedRelatoriosPainelRoute: typeof AuthenticatedRelatoriosPainelRoute
   AuthenticatedRelatoriosVendasRoute: typeof AuthenticatedRelatoriosVendasRoute
   AuthenticatedUsuariosIdRoute: typeof AuthenticatedUsuariosIdRoute
+  AuthenticatedVendasNovoRoute: typeof AuthenticatedVendasNovoRoute
+  AuthenticatedVendasPerfilRoute: typeof AuthenticatedVendasPerfilRoute
   AuthenticatedUsuariosIndexRoute: typeof AuthenticatedUsuariosIndexRoute
+  AuthenticatedVendasIndexRoute: typeof AuthenticatedVendasIndexRoute
   AuthenticatedEstoqueInventarioIdRoute: typeof AuthenticatedEstoqueInventarioIdRoute
   AuthenticatedEstoqueKardexIdRoute: typeof AuthenticatedEstoqueKardexIdRoute
   AuthenticatedPedidosEntradaIdRoute: typeof AuthenticatedPedidosEntradaIdRoute
   AuthenticatedPedidosSaidaIdRoute: typeof AuthenticatedPedidosSaidaIdRoute
+  AuthenticatedVendasClientesIdRoute: typeof AuthenticatedVendasClientesIdRoute
+  AuthenticatedVendasPedidosIdRoute: typeof AuthenticatedVendasPedidosIdRoute
   AuthenticatedEstoqueInventarioIndexRoute: typeof AuthenticatedEstoqueInventarioIndexRoute
   AuthenticatedPedidosEntradaIndexRoute: typeof AuthenticatedPedidosEntradaIndexRoute
   AuthenticatedPedidosSaidaIndexRoute: typeof AuthenticatedPedidosSaidaIndexRoute
+  AuthenticatedVendasClientesIndexRoute: typeof AuthenticatedVendasClientesIndexRoute
+  AuthenticatedVendasPedidosIndexRoute: typeof AuthenticatedVendasPedidosIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -1025,15 +1171,22 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedRelatoriosPainelRoute: AuthenticatedRelatoriosPainelRoute,
   AuthenticatedRelatoriosVendasRoute: AuthenticatedRelatoriosVendasRoute,
   AuthenticatedUsuariosIdRoute: AuthenticatedUsuariosIdRoute,
+  AuthenticatedVendasNovoRoute: AuthenticatedVendasNovoRoute,
+  AuthenticatedVendasPerfilRoute: AuthenticatedVendasPerfilRoute,
   AuthenticatedUsuariosIndexRoute: AuthenticatedUsuariosIndexRoute,
+  AuthenticatedVendasIndexRoute: AuthenticatedVendasIndexRoute,
   AuthenticatedEstoqueInventarioIdRoute: AuthenticatedEstoqueInventarioIdRoute,
   AuthenticatedEstoqueKardexIdRoute: AuthenticatedEstoqueKardexIdRoute,
   AuthenticatedPedidosEntradaIdRoute: AuthenticatedPedidosEntradaIdRoute,
   AuthenticatedPedidosSaidaIdRoute: AuthenticatedPedidosSaidaIdRoute,
+  AuthenticatedVendasClientesIdRoute: AuthenticatedVendasClientesIdRoute,
+  AuthenticatedVendasPedidosIdRoute: AuthenticatedVendasPedidosIdRoute,
   AuthenticatedEstoqueInventarioIndexRoute:
     AuthenticatedEstoqueInventarioIndexRoute,
   AuthenticatedPedidosEntradaIndexRoute: AuthenticatedPedidosEntradaIndexRoute,
   AuthenticatedPedidosSaidaIndexRoute: AuthenticatedPedidosSaidaIndexRoute,
+  AuthenticatedVendasClientesIndexRoute: AuthenticatedVendasClientesIndexRoute,
+  AuthenticatedVendasPedidosIndexRoute: AuthenticatedVendasPedidosIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

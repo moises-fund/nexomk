@@ -36,6 +36,9 @@ export const moduleGroups = [
     modules: [
       { key: "pedidos-entrada", title: "Pedidos de entrada" },
       { key: "pedidos-saida", title: "Pedidos de saída" },
+      { key: "vendas-mobile", title: "Nexo MK Vendas (aplicativo do vendedor)" },
+      { key: "vendas-clientes", title: "Nexo MK Vendas: clientes" },
+      { key: "vendas-estoque", title: "Nexo MK Vendas: estoque" },
     ],
   },
   {
@@ -123,6 +126,9 @@ const titles = {
 const specific: Record<string, Partial<Record<Action, string>>> = {
   "pedidos-entrada": orders,
   "pedidos-saida": orders,
+  "vendas-mobile": { visualizar: "Acessar o aplicativo", criar: "Lançar pedidos pelo aplicativo" },
+  "vendas-clientes": { visualizar: "Ver todos os clientes (não só a carteira)" },
+  "vendas-estoque": { visualizar: "Ver o estoque no catálogo" },
   "estoque-atual": { criar: "Cadastrar locais de estoque", editar: "Editar locais de estoque" },
   movimentacoes: {
     visualizar: "Consultar movimentações",
@@ -222,6 +228,7 @@ export const auditTableLabels: Record<string, string> = {
   perfis: "Perfil de acesso",
   perfil_permissoes: "Permissão do perfil",
   usuario_permissoes: "Permissão individual",
+  vendedor_clientes: "Carteira de clientes do vendedor",
   empresas: "Empresa",
   configuracoes_empresa: "Configurações da empresa",
   pedido_configuracoes: "Configurações de pedidos",

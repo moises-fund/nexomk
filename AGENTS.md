@@ -69,3 +69,4 @@ use the editor.
 - Reports read only through `report_run` and the balance readers `report_balance*` (filters, ordering, paging and totals in PostgreSQL) and live in `src/modules/reports`; see its `AGENTS.md` and `docs/relatorios.md`.
 - Access management extends existing identities and permission readers in `src/modules/access`; see its `AGENTS.md` for authorization and session rules.
 - Company settings live in `src/modules/settings`; see its `AGENTS.md`.
+- The seller phone app (Nexo MK Vendas) lives in `src/modules/sales` with routes under `/vendas`; see its `AGENTS.md` and `docs/vendas.md`.

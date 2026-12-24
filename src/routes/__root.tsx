@@ -86,6 +86,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Nexo MK | Gestão empresarial" },
       { name: "description", content: "Nexo MK: seu espaço de gestão empresarial integrada." },
       { name: "author", content: "Nexo MK" },
+      { name: "theme-color", content: "#2f5fd0" },
+      { name: "apple-mobile-web-app-title", content: "Nexo Vendas" },
+      { name: "mobile-web-app-capable", content: "yes" },
       { property: "og:title", content: "Nexo MK | Gestão empresarial" },
       { property: "og:description", content: "Seu espaço de gestão empresarial integrada." },
       { property: "og:type", content: "website" },
@@ -97,6 +100,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      // Home-screen install of Nexo MK Vendas (manifest only; no offline cache of business data).
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       {
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&display=swap",

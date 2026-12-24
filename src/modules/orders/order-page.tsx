@@ -563,6 +563,12 @@ function OrderDocument({
                 {order?.parceiro_documento && (
                   <span className="order-hint">CPF / CNPJ: {order.parceiro_documento}</span>
                 )}
+                {kind === "saida" && order?.vendedor_nome && (
+                  <span className="order-hint">
+                    Vendedor: {order.vendedor_nome}
+                    {order.origem === "mobile" ? " · lançado pelo Nexo MK Vendas" : ""}
+                  </span>
+                )}
               </div>
               <div className="field">
                 <label htmlFor="order-date">Data *</label>

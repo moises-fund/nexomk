@@ -36,6 +36,7 @@ export const navigation = [
     items: [
       { title: "Pedidos de entrada", key: "pedidos-entrada", path: "/pedidos/entrada" },
       { title: "Pedidos de saída", key: "pedidos-saida", path: "/pedidos/saida" },
+      { title: "Nexo MK Vendas", key: "vendas-mobile", path: "/vendas" },
     ],
   },
   {
