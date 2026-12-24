@@ -445,6 +445,7 @@ function CatalogList({
           state={editor}
           onClose={() => setEditor(null)}
           canEdit={editAllowed}
+          canOpenPrices={can(permissions, "tabelas-precos")}
         />
       )}
       <AlertDialog

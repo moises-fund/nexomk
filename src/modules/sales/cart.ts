@@ -15,9 +15,12 @@ export type CartItem = {
   codigo: string;
   descricao: string;
   unidade: string;
-  /** Sale price from the registry at the time it was added; never edited by the seller. */
+  /** Unit price charged: the one the server resolved, unless the seller may change prices. */
   preco_venda: string;
   quantidade: string;
+  /** Price the server resolved for this customer and quantity, when it differs from the charged one. */
+  preco_tabela?: string;
+  preco_justificativa?: string;
 };
 export type CartClient = { id: string; nome: string; prazo: string };
 export type Draft = {
@@ -61,6 +64,78 @@ export const removeItem = (draft: Draft, id: string): Draft => ({
   ...draft,
   itens: draft.itens.filter((line) => line.produto_id !== id),
 });
+/** What the server answered for a line; `preco` is null when the product cannot be sold. */
+export type LineQuote = {
+  produto_id: string;
+  quantidade?: string;
+  situacao: string;
+  mensagem: string;
+  preco: string | null;
+  origem?: string;
+};
+const quoteOf = (quotes: readonly LineQuote[], line: CartItem) =>
+  quotes.find(
+    (item) =>
+      item.produto_id === line.produto_id &&
+      quantity(item.quantidade ?? "") === quantity(line.quantidade),
+  );
+/** Applies the prices the server resolved; a price typed by an authorised seller is kept. */
+export function applyQuotes(draft: Draft, quotes: readonly LineQuote[]): Draft {
+  let changed = false;
+  const itens = draft.itens.map((line) => {
+    const price = quoteOf(quotes, line)?.preco;
+    if (!price) return line;
+    if (line.preco_tabela !== undefined) {
+      if (line.preco_tabela === price) return line;
+      changed = true;
+      return { ...line, preco_tabela: price };
+    }
+    if (parseAmount(line.preco_venda, 2) === parseAmount(price, 2)) return line;
+    changed = true;
+    return { ...line, preco_venda: price };
+  });
+  return changed ? { ...draft, itens } : draft;
+}
+/** Price typed by a seller who may change prices; typing the table price goes back to it. */
+export const setPrice = (draft: Draft, id: string, value: string): Draft => ({
+  ...draft,
+  itens: draft.itens.map((line) =>
+    line.produto_id === id
+      ? { ...line, preco_tabela: line.preco_tabela ?? line.preco_venda, preco_venda: value }
+      : line,
+  ),
+});
+export const resetPrice = (draft: Draft, id: string): Draft => ({
+  ...draft,
+  itens: draft.itens.map((line) => {
+    if (line.produto_id !== id || line.preco_tabela === undefined) return line;
+    const { preco_tabela, preco_justificativa: _reason, ...rest } = line;
+    return { ...rest, preco_venda: preco_tabela };
+  }),
+});
+export const setReason = (draft: Draft, id: string, value: string): Draft => ({
+  ...draft,
+  itens: draft.itens.map((line) =>
+    line.produto_id === id ? { ...line, preco_justificativa: value } : line,
+  ),
+});
+export const isManual = (line: CartItem) =>
+  line.preco_tabela !== undefined &&
+  parseAmount(line.preco_venda, 2) !== parseAmount(line.preco_tabela, 2);
+/** Why the server's answer does not let the cart be sent; "" when every line has a valid price. */
+export function quoteIssue(draft: Draft, quotes: readonly LineQuote[]) {
+  for (const line of draft.itens) {
+    const quote = quoteOf(quotes, line);
+    if (quote && quote.situacao !== "ok") return `${line.descricao}: ${quote.mensagem}`;
+    if (
+      isManual(line) &&
+      quote?.origem !== "cadastro" &&
+      (line.preco_justificativa ?? "").trim().length < 5
+    )
+      return `Informe a justificativa do preço de "${line.descricao}".`;
+  }
+  return "";
+}
 /** Steps a quantity by whole units, never below zero. */
 export function stepQuantity(value: string, delta: number) {
   const next = (quantity(value) ?? 0n) + BigInt(delta) * 1000n;
@@ -74,7 +149,15 @@ export function draftTotals(draft: Draft) {
   });
   const total = subtotals.reduce<bigint>((sum, value) => sum + (value ?? 0n), 0n);
   const discount = parseAmount(draft.desconto || "0", 2);
-  return { subtotals, total, discount, net: total - (discount ?? 0n) };
+  // Prices below the table count as discount against the profile limit, as in the database.
+  const cut = draft.itens.reduce<bigint>((sum, line, index) => {
+    const amount = quantity(line.quantidade);
+    const table = line.preco_tabela === undefined ? null : parseAmount(line.preco_tabela, 2);
+    if (amount === null || table === null) return sum;
+    const less = itemSubtotal(amount, table, 0n, 0n) - (subtotals[index] ?? 0n);
+    return less > 0n ? sum + less : sum;
+  }, 0n);
+  return { subtotals, total, discount, cut, net: total - (discount ?? 0n) };
 }
 /** Discount as a percentage of the items total, with 2 decimal places (as text). */
 export function discountPercent(total: bigint, discount: bigint) {
@@ -82,7 +165,21 @@ export function discountPercent(total: bigint, discount: bigint) {
   const hundredths = (discount * 10000n + total / 2n) / total;
   return toCanonical(hundredths, 2).replace(/\.?0+$/, "").replace(".", ",") || "0";
 }
-export type DiscountRules = { permitir_desconto: boolean; limite_desconto: number | null };
+export type DiscountRules = {
+  permitir_desconto: boolean;
+  limite_desconto: number | null;
+  /** "autorizar" accepts a discount above the limit, which then waits for the office. */
+  acima_limite?: "bloquear" | "autorizar";
+};
+/** Whether the discount (including prices below the table) passes the seller's limit. */
+export function aboveLimit(draft: Draft, rules: DiscountRules) {
+  const { total, discount, cut } = draftTotals(draft);
+  const less = (discount ?? 0n) + cut;
+  const gross = total + cut;
+  if (rules.limite_desconto === null || less <= 0n || gross <= 0n) return false;
+  // Same comparison the database makes: percentage rounded to 2 places against the limit.
+  return (less * 10000n + gross / 2n) / gross > BigInt(Math.round(rules.limite_desconto * 100));
+}
 /** Why the cart cannot be sent, in the seller's words; "" when it can. */
 export function draftIssue(draft: Draft, rules: DiscountRules) {
   if (!draft.cliente) return "Selecione o cliente.";
@@ -90,19 +187,16 @@ export function draftIssue(draft: Draft, rules: DiscountRules) {
   for (const line of draft.itens) {
     const amount = quantity(line.quantidade);
     if (amount === null || amount <= 0n) return `Informe a quantidade de "${line.descricao}".`;
+    if (parseAmount(line.preco_venda, 2) === null) return `Informe o preço de "${line.descricao}".`;
   }
-  const { total, discount } = draftTotals(draft);
+  const { total, discount, cut } = draftTotals(draft);
   if (discount === null) return "Informe o desconto em reais, com até 2 casas decimais.";
   if (discount > 0n) {
     if (!rules.permitir_desconto) return "A empresa não permite desconto nos pedidos.";
     if (discount > total) return "O desconto não pode ser maior que o total dos itens.";
-    if (rules.limite_desconto !== null) {
-      // Same comparison the database makes: percentage rounded to 2 places against the limit.
-      const hundredths = (discount * 10000n + total / 2n) / total;
-      if (hundredths > BigInt(Math.round(rules.limite_desconto * 100)))
-        return `O desconto de ${discountPercent(total, discount)}% passa do seu limite de ${String(rules.limite_desconto).replace(".", ",")}%. Peça a um responsável para lançar este pedido.`;
-    }
   }
+  if (rules.acima_limite !== "autorizar" && aboveLimit(draft, rules))
+    return `O desconto de ${discountPercent(total + cut, discount + cut)}% passa do seu limite de ${String(rules.limite_desconto).replace(".", ",")}%. Peça a um responsável para lançar este pedido.`;
   if (draft.pagamento === "prazo" && !termDays(draft.cliente.prazo).length)
     return "Este cliente não tem prazo de pagamento cadastrado.";
   if (draft.pagamento === "parcelado" && !(draft.parcelas >= 2 && draft.parcelas <= 12))
@@ -142,6 +236,8 @@ export function draftPayload(draft: Draft, today: string) {
       preco_unitario: line.preco_venda,
       desconto: "0",
       acrescimo: "0",
+      preco_manual: isManual(line),
+      preco_justificativa: isManual(line) ? (line.preco_justificativa ?? "") : "",
     })),
     parcelas: draftInstallments(draft, today).map((parcel) => ({
       ...parcel,
@@ -175,6 +271,12 @@ export function parseDraft(raw: string | null): Draft | null {
           unidade: text(line["unidade"]),
           preco_venda: text(line["preco_venda"], "0"),
           quantidade: text(line["quantidade"], "1"),
+          ...(typeof line["preco_tabela"] === "string"
+            ? {
+                preco_tabela: line["preco_tabela"],
+                preco_justificativa: text(line["preco_justificativa"]).slice(0, 300),
+              }
+            : {}),
         })),
       desconto: text(data["desconto"]),
       pagamento: mode === "prazo" || mode === "parcelado" ? mode : "avista",

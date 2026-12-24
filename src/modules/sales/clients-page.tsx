@@ -146,6 +146,10 @@ export function SalesClientPage({ id }: { id: string }) {
           <dt>Prazo de pagamento</dt>
           <dd>{termLabel(data.prazo_pagamento) || "Não definido"}</dd>
         </div>
+        <div>
+          <dt>Tabela de preços</dt>
+          <dd>{data.tabela_preco.nome ?? data.tabela_preco.motivo}</dd>
+        </div>
       </section>
       <dl className="sv-stats">
         <div className="sv-card">

@@ -20,6 +20,11 @@ const itemSchema = z.object({
   preco_unitario: money,
   desconto: money,
   acrescimo: money,
+  // Sales lines: whether the price was typed on purpose (and why) or came from the price table.
+  preco_manual: z.boolean().optional(),
+  preco_justificativa: z.string().trim().max(300, "Use no máximo 300 caracteres na justificativa.").optional(),
+  /** Asks for today's table price instead of keeping the conditions the line was saved with. */
+  recalcular: z.boolean().optional(),
 });
 const parcelSchema = z.object({
   vencimento: z.iso.date("Informe o vencimento."),
@@ -32,6 +37,8 @@ export const orderValuesSchema = z
     parceiro_id: z.uuid("Selecione o cliente ou fornecedor."),
     // Registry the partner was picked from; the database defaults it by order type.
     parceiro_origem: z.enum(["clientes", "fornecedores"]).optional(),
+    /** Table picked by hand for the whole order; empty means automatic. */
+    tabela_preco_id: z.union([z.literal(""), z.uuid()]).optional(),
     data_pedido: z.iso.date("Informe a data do pedido."),
     previsao_entrega: optionalDate,
     condicao_pagamento: z.string().trim().max(200, "Use no máximo 200 caracteres."),

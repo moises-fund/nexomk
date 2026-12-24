@@ -11,7 +11,14 @@ export const productsSchema = z.object({
   companyId,
   q: searchText.default(""),
   categoria: z.union([z.literal(""), z.uuid()]).default(""),
+  /** Prices are the ones of this customer. */
+  cliente: z.union([z.literal(""), z.uuid()]).default(""),
   page,
+});
+export const pricesSchema = z.object({
+  companyId,
+  cliente: z.uuid(),
+  itens: z.array(z.object({ produto_id: z.uuid(), quantidade: z.string().max(20) })).max(200),
 });
 export const ordersSchema = z.object({
   companyId,

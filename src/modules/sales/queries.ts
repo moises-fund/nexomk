@@ -9,6 +9,7 @@ import {
   salesOrder,
   salesOrders,
   salesPortfolio,
+  salesPrices,
   salesProducts,
 } from "./sales.functions";
 import { SALES_MODULE } from "./config";
@@ -31,11 +32,27 @@ export const clientOptions = (companyId: string, id: string) =>
     queryKey: [...salesKey(companyId), "cliente", id],
     queryFn: () => salesClient({ data: { companyId, id } }),
   });
-export const productsOptions = (companyId: string, q: string, categoria: string, page: number) =>
+export const productsOptions = (
+  companyId: string,
+  cliente: string,
+  q: string,
+  categoria: string,
+  page: number,
+) =>
   queryOptions({
-    queryKey: [...salesKey(companyId), "produtos", q, categoria, page],
-    queryFn: () => salesProducts({ data: { companyId, q, categoria, page } }),
+    queryKey: [...salesKey(companyId), "produtos", cliente, q, categoria, page],
+    queryFn: () => salesProducts({ data: { companyId, cliente, q, categoria, page } }),
     placeholderData: keepPreviousData,
+  });
+export const pricesOptions = (
+  companyId: string,
+  cliente: string,
+  itens: { produto_id: string; quantidade: string }[],
+) =>
+  queryOptions({
+    queryKey: [...salesKey(companyId), "precos", cliente, itens],
+    queryFn: () => salesPrices({ data: { companyId, cliente, itens } }),
+    staleTime: 10_000,
   });
 export const optionsOptions = (companyId: string) =>
   queryOptions({

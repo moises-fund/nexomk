@@ -17,6 +17,7 @@ import { saveSchema } from "./validation";
 import { saveCatalog } from "./catalogs.functions";
 import { RelationPicker } from "./relation-picker";
 import { useSettings } from "@/modules/settings/appearance";
+import { ClientPriceInfo } from "@/modules/pricing/client-price";
 export type EditorState = { mode: "new" | "edit" | "view"; row: CatalogRow | null };
 export function CatalogEditor({
   kind,
@@ -24,12 +25,15 @@ export function CatalogEditor({
   state,
   onClose,
   canEdit,
+  canOpenPrices = false,
 }: {
   kind: CatalogKind;
   companyId: string;
   state: EditorState;
   onClose: () => void;
   canEdit: boolean;
+  /** The user may open the price tables from the customer. */
+  canOpenPrices?: boolean;
 }) {
   const config = catalogs[kind];
   const stock = useSettings().estoque;
@@ -206,6 +210,9 @@ export function CatalogEditor({
                 </div>
               </section>
             ))}
+            {kind === "clientes" && state.row && (
+              <ClientPriceInfo companyId={companyId} clientId={state.row.id} canOpen={canOpenPrices} />
+            )}
           </div>
           <div className="catalog-editor-footer">
             {mutation.isError && (

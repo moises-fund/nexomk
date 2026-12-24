@@ -59,6 +59,10 @@ export const companyDefaults = {
   rel_logo: true,
   rel_cabecalho: "",
   rel_rodape: "",
+  preco_item_ausente: "proxima" as "proxima" | "regra",
+  preco_sem_tabela: "cadastro" as "cadastro" | "bloquear",
+  preco_arredondamento: 0.01,
+  preco_acima_limite: "bloquear" as "bloquear" | "autorizar",
 };
 export type CompanySettings = typeof companyDefaults;
 export const orderDefaults = {
@@ -207,6 +211,7 @@ export function lateCharges(
 export const sections = [
   { key: "geral", label: "Geral", module: "configuracoes-gerais" },
   { key: "pedidos", label: "Pedidos", module: "configuracoes-pedidos" },
+  { key: "precos", label: "Preços", module: "configuracoes-pedidos" },
   { key: "estoque", label: "Estoque", module: "configuracoes-estoque" },
   { key: "financeiro", label: "Financeiro", module: "configuracoes-financeiro" },
   { key: "documentos", label: "Documentos", module: "configuracoes-gerais" },
@@ -261,6 +266,10 @@ export const fieldLabels: Record<string, string> = {
   rel_logo: "Logotipo nos relatórios",
   rel_cabecalho: "Cabeçalho dos relatórios",
   rel_rodape: "Rodapé dos relatórios",
+  preco_item_ausente: "Produto fora da tabela do cliente",
+  preco_sem_tabela: "Venda sem tabela de preços",
+  preco_arredondamento: "Arredondamento padrão dos reajustes (R$)",
+  preco_acima_limite: "Desconto acima do limite",
   prefixo: "Prefixo",
   digitos: "Quantidade de dígitos",
   numero_inicial: "Número inicial",

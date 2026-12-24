@@ -41,6 +41,12 @@ export const sectionSchemas = {
       .array(z.object({ perfil_id: z.uuid(), limite_desconto: z.union([z.literal(""), z.string().regex(/^\d{1,3}(\.\d{1,2})?$/)]) }))
       .max(200),
   }),
+  precos: z.object({
+    preco_item_ausente: z.enum(["proxima", "regra"]),
+    preco_sem_tabela: z.enum(["cadastro", "bloquear"]),
+    preco_arredondamento: z.union([z.literal(0.01), z.literal(0.05), z.literal(0.1), z.literal(0.5), z.literal(1)]),
+    preco_acima_limite: z.enum(["bloquear", "autorizar"]),
+  }),
   estoque: z
     .object({
       controle_ativo: flag,

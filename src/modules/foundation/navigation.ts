@@ -6,6 +6,7 @@ import {
   Wallet,
   ChartNoAxesCombined,
   Settings2,
+  Tags,
 } from "lucide-react";
 export const navigation = [
   {
@@ -37,6 +38,19 @@ export const navigation = [
       { title: "Pedidos de entrada", key: "pedidos-entrada", path: "/pedidos/entrada" },
       { title: "Pedidos de saída", key: "pedidos-saida", path: "/pedidos/saida" },
       { title: "Nexo MK Vendas", key: "vendas-mobile", path: "/vendas" },
+    ],
+  },
+  {
+    label: "Comercial",
+    icon: Tags,
+    items: [
+      { title: "Tabelas de preços", key: "tabelas-precos", path: "/comercial/tabelas-precos" },
+      { title: "Vinculações", key: "tabelas-precos", path: "/comercial/vinculacoes" },
+      {
+        title: "Histórico de alterações",
+        key: "historico-precos",
+        path: "/comercial/historico-precos",
+      },
     ],
   },
   {

@@ -48,6 +48,7 @@ export const eventLabels: Record<string, string> = {
   conclusao: "Pedido concluído",
   cancelamento: "Pedido cancelado",
   reabertura: "Pedido reaberto para edição",
+  autorizacao: "Desconto autorizado",
 };
 export const orderMeta = {
   entrada: {

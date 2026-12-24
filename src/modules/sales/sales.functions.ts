@@ -1,12 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { OrderStatus } from "@/modules/orders/config";
+import type { Applicable, Quote } from "@/modules/pricing/pricing.functions";
 import {
   clientsSchema,
   idSchema,
   ordersSchema,
   portfolioSchema,
   portfolioSetSchema,
+  pricesSchema,
   productsSchema,
   scopeSchema,
   submitSchema,
@@ -59,6 +61,7 @@ export type SalesClient = SalesClientRow & {
   bairro: string;
   prazo_pagamento: string;
   status: string;
+  tabela_preco: Applicable;
   resumo: { quantidade: number; total: string; ultimo: string | null };
   pedidos: SalesOrderRow[];
 };
@@ -70,6 +73,8 @@ export type SalesProduct = {
   categoria: string;
   unidade: string;
   preco_venda: string;
+  /** Price of this customer, with the table and quantity tiers it came from. */
+  preco: Quote;
   status: string;
   /** null when the seller may not see stock. */
   estoque: string | null;
@@ -79,6 +84,8 @@ export type SalesOptions = {
   formas: { id: string; nome: string }[];
   permitir_desconto: boolean;
   limite_desconto: number | null;
+  acima_limite: "bloquear" | "autorizar";
+  pode_alterar_preco: boolean;
   observacoes_padrao: string;
 };
 export type SalesOrder = {
@@ -101,6 +108,7 @@ export type SalesOrder = {
   acrescimo: string;
   valor_liquido: string;
   motivo_cancelamento: string;
+  autorizacao: "" | "pendente" | "autorizada";
   itens: {
     id: string;
     codigo: string;
@@ -166,10 +174,25 @@ export const salesProducts = createServerFn({ method: "POST" })
       // No category means every category; the generated argument type omits null.
       _categoria: (data.categoria || null) as unknown as string,
       _pagina: data.page,
+      ...(data.cliente ? { _cliente: data.cliente } : {}),
     });
     if (result.error || !result.data)
       throw new Error(failure(result.error, "Não foi possível carregar os produtos."));
     return result.data as unknown as { total: number; ver_estoque: boolean; itens: SalesProduct[] };
+  });
+/** Prices of the cart for one customer, resolved by the same database function as the ERP order. */
+export const salesPrices = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => pricesSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const result = await context.supabase.rpc("sales_prices", {
+      _empresa: data.companyId,
+      _cliente: data.cliente,
+      _itens: data.itens,
+    });
+    if (result.error || !result.data)
+      throw new Error(failure(result.error, "Não foi possível consultar os preços."));
+    return result.data as unknown as { tabela: Applicable; itens: Quote[] };
   });
 export const salesOptions = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

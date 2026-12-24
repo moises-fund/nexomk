@@ -27,6 +27,8 @@ import { Route as AuthenticatedCadastrosFormasPagamentoRouteImport } from './rou
 import { Route as AuthenticatedCadastrosFornecedoresRouteImport } from './routes/_authenticated/cadastros.fornecedores'
 import { Route as AuthenticatedCadastrosProdutosRouteImport } from './routes/_authenticated/cadastros.produtos'
 import { Route as AuthenticatedCadastrosUnidadesRouteImport } from './routes/_authenticated/cadastros.unidades'
+import { Route as AuthenticatedComercialHistoricoPrecosRouteImport } from './routes/_authenticated/comercial.historico-precos'
+import { Route as AuthenticatedComercialVinculacoesRouteImport } from './routes/_authenticated/comercial.vinculacoes'
 import { Route as AuthenticatedEstoqueAtualRouteImport } from './routes/_authenticated/estoque.atual'
 import { Route as AuthenticatedEstoqueMovimentacoesRouteImport } from './routes/_authenticated/estoque.movimentacoes'
 import { Route as AuthenticatedEstoqueTransferenciasRouteImport } from './routes/_authenticated/estoque.transferencias'
@@ -50,6 +52,8 @@ import { Route as AuthenticatedUsuariosIdRouteImport } from './routes/_authentic
 import { Route as AuthenticatedVendasIndexRouteImport } from './routes/_authenticated/vendas.index'
 import { Route as AuthenticatedVendasNovoRouteImport } from './routes/_authenticated/vendas.novo'
 import { Route as AuthenticatedVendasPerfilRouteImport } from './routes/_authenticated/vendas.perfil'
+import { Route as AuthenticatedComercialTabelasPrecosIndexRouteImport } from './routes/_authenticated/comercial.tabelas-precos.index'
+import { Route as AuthenticatedComercialTabelasPrecosIdRouteImport } from './routes/_authenticated/comercial.tabelas-precos.$id'
 import { Route as AuthenticatedEstoqueInventarioIndexRouteImport } from './routes/_authenticated/estoque.inventario.index'
 import { Route as AuthenticatedEstoqueInventarioIdRouteImport } from './routes/_authenticated/estoque.inventario.$id'
 import { Route as AuthenticatedEstoqueKardexIdRouteImport } from './routes/_authenticated/estoque.kardex.$id'
@@ -161,6 +165,18 @@ const AuthenticatedCadastrosUnidadesRoute =
   AuthenticatedCadastrosUnidadesRouteImport.update({
     id: '/cadastros/unidades',
     path: '/cadastros/unidades',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedComercialHistoricoPrecosRoute =
+  AuthenticatedComercialHistoricoPrecosRouteImport.update({
+    id: '/comercial/historico-precos',
+    path: '/comercial/historico-precos',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedComercialVinculacoesRoute =
+  AuthenticatedComercialVinculacoesRouteImport.update({
+    id: '/comercial/vinculacoes',
+    path: '/comercial/vinculacoes',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedEstoqueAtualRoute =
@@ -299,6 +315,18 @@ const AuthenticatedVendasPerfilRoute =
     path: '/vendas/perfil',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedComercialTabelasPrecosIndexRoute =
+  AuthenticatedComercialTabelasPrecosIndexRouteImport.update({
+    id: '/comercial/tabelas-precos/',
+    path: '/comercial/tabelas-precos/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedComercialTabelasPrecosIdRoute =
+  AuthenticatedComercialTabelasPrecosIdRouteImport.update({
+    id: '/comercial/tabelas-precos/$id',
+    path: '/comercial/tabelas-precos/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedEstoqueInventarioIndexRoute =
   AuthenticatedEstoqueInventarioIndexRouteImport.update({
     id: '/estoque/inventario/',
@@ -384,6 +412,8 @@ export interface FileRoutesByFullPath {
   '/cadastros/fornecedores': typeof AuthenticatedCadastrosFornecedoresRoute
   '/cadastros/produtos': typeof AuthenticatedCadastrosProdutosRoute
   '/cadastros/unidades': typeof AuthenticatedCadastrosUnidadesRoute
+  '/comercial/historico-precos': typeof AuthenticatedComercialHistoricoPrecosRoute
+  '/comercial/vinculacoes': typeof AuthenticatedComercialVinculacoesRoute
   '/estoque/atual': typeof AuthenticatedEstoqueAtualRoute
   '/estoque/movimentacoes': typeof AuthenticatedEstoqueMovimentacoesRoute
   '/estoque/transferencias': typeof AuthenticatedEstoqueTransferenciasRoute
@@ -407,12 +437,14 @@ export interface FileRoutesByFullPath {
   '/vendas/perfil': typeof AuthenticatedVendasPerfilRoute
   '/usuarios/': typeof AuthenticatedUsuariosIndexRoute
   '/vendas/': typeof AuthenticatedVendasIndexRoute
+  '/comercial/tabelas-precos/$id': typeof AuthenticatedComercialTabelasPrecosIdRoute
   '/estoque/inventario/$id': typeof AuthenticatedEstoqueInventarioIdRoute
   '/estoque/kardex/$id': typeof AuthenticatedEstoqueKardexIdRoute
   '/pedidos/entrada/$id': typeof AuthenticatedPedidosEntradaIdRoute
   '/pedidos/saida/$id': typeof AuthenticatedPedidosSaidaIdRoute
   '/vendas/clientes/$id': typeof AuthenticatedVendasClientesIdRoute
   '/vendas/pedidos/$id': typeof AuthenticatedVendasPedidosIdRoute
+  '/comercial/tabelas-precos/': typeof AuthenticatedComercialTabelasPrecosIndexRoute
   '/estoque/inventario/': typeof AuthenticatedEstoqueInventarioIndexRoute
   '/pedidos/entrada/': typeof AuthenticatedPedidosEntradaIndexRoute
   '/pedidos/saida/': typeof AuthenticatedPedidosSaidaIndexRoute
@@ -437,6 +469,8 @@ export interface FileRoutesByTo {
   '/cadastros/fornecedores': typeof AuthenticatedCadastrosFornecedoresRoute
   '/cadastros/produtos': typeof AuthenticatedCadastrosProdutosRoute
   '/cadastros/unidades': typeof AuthenticatedCadastrosUnidadesRoute
+  '/comercial/historico-precos': typeof AuthenticatedComercialHistoricoPrecosRoute
+  '/comercial/vinculacoes': typeof AuthenticatedComercialVinculacoesRoute
   '/estoque/atual': typeof AuthenticatedEstoqueAtualRoute
   '/estoque/movimentacoes': typeof AuthenticatedEstoqueMovimentacoesRoute
   '/estoque/transferencias': typeof AuthenticatedEstoqueTransferenciasRoute
@@ -460,12 +494,14 @@ export interface FileRoutesByTo {
   '/vendas/perfil': typeof AuthenticatedVendasPerfilRoute
   '/usuarios': typeof AuthenticatedUsuariosIndexRoute
   '/vendas': typeof AuthenticatedVendasIndexRoute
+  '/comercial/tabelas-precos/$id': typeof AuthenticatedComercialTabelasPrecosIdRoute
   '/estoque/inventario/$id': typeof AuthenticatedEstoqueInventarioIdRoute
   '/estoque/kardex/$id': typeof AuthenticatedEstoqueKardexIdRoute
   '/pedidos/entrada/$id': typeof AuthenticatedPedidosEntradaIdRoute
   '/pedidos/saida/$id': typeof AuthenticatedPedidosSaidaIdRoute
   '/vendas/clientes/$id': typeof AuthenticatedVendasClientesIdRoute
   '/vendas/pedidos/$id': typeof AuthenticatedVendasPedidosIdRoute
+  '/comercial/tabelas-precos': typeof AuthenticatedComercialTabelasPrecosIndexRoute
   '/estoque/inventario': typeof AuthenticatedEstoqueInventarioIndexRoute
   '/pedidos/entrada': typeof AuthenticatedPedidosEntradaIndexRoute
   '/pedidos/saida': typeof AuthenticatedPedidosSaidaIndexRoute
@@ -492,6 +528,8 @@ export interface FileRoutesById {
   '/_authenticated/cadastros/fornecedores': typeof AuthenticatedCadastrosFornecedoresRoute
   '/_authenticated/cadastros/produtos': typeof AuthenticatedCadastrosProdutosRoute
   '/_authenticated/cadastros/unidades': typeof AuthenticatedCadastrosUnidadesRoute
+  '/_authenticated/comercial/historico-precos': typeof AuthenticatedComercialHistoricoPrecosRoute
+  '/_authenticated/comercial/vinculacoes': typeof AuthenticatedComercialVinculacoesRoute
   '/_authenticated/estoque/atual': typeof AuthenticatedEstoqueAtualRoute
   '/_authenticated/estoque/movimentacoes': typeof AuthenticatedEstoqueMovimentacoesRoute
   '/_authenticated/estoque/transferencias': typeof AuthenticatedEstoqueTransferenciasRoute
@@ -515,12 +553,14 @@ export interface FileRoutesById {
   '/_authenticated/vendas/perfil': typeof AuthenticatedVendasPerfilRoute
   '/_authenticated/usuarios/': typeof AuthenticatedUsuariosIndexRoute
   '/_authenticated/vendas/': typeof AuthenticatedVendasIndexRoute
+  '/_authenticated/comercial/tabelas-precos/$id': typeof AuthenticatedComercialTabelasPrecosIdRoute
   '/_authenticated/estoque/inventario/$id': typeof AuthenticatedEstoqueInventarioIdRoute
   '/_authenticated/estoque/kardex/$id': typeof AuthenticatedEstoqueKardexIdRoute
   '/_authenticated/pedidos/entrada/$id': typeof AuthenticatedPedidosEntradaIdRoute
   '/_authenticated/pedidos/saida/$id': typeof AuthenticatedPedidosSaidaIdRoute
   '/_authenticated/vendas/clientes/$id': typeof AuthenticatedVendasClientesIdRoute
   '/_authenticated/vendas/pedidos/$id': typeof AuthenticatedVendasPedidosIdRoute
+  '/_authenticated/comercial/tabelas-precos/': typeof AuthenticatedComercialTabelasPrecosIndexRoute
   '/_authenticated/estoque/inventario/': typeof AuthenticatedEstoqueInventarioIndexRoute
   '/_authenticated/pedidos/entrada/': typeof AuthenticatedPedidosEntradaIndexRoute
   '/_authenticated/pedidos/saida/': typeof AuthenticatedPedidosSaidaIndexRoute
@@ -547,6 +587,8 @@ export interface FileRouteTypes {
     | '/cadastros/fornecedores'
     | '/cadastros/produtos'
     | '/cadastros/unidades'
+    | '/comercial/historico-precos'
+    | '/comercial/vinculacoes'
     | '/estoque/atual'
     | '/estoque/movimentacoes'
     | '/estoque/transferencias'
@@ -570,12 +612,14 @@ export interface FileRouteTypes {
     | '/vendas/perfil'
     | '/usuarios/'
     | '/vendas/'
+    | '/comercial/tabelas-precos/$id'
     | '/estoque/inventario/$id'
     | '/estoque/kardex/$id'
     | '/pedidos/entrada/$id'
     | '/pedidos/saida/$id'
     | '/vendas/clientes/$id'
     | '/vendas/pedidos/$id'
+    | '/comercial/tabelas-precos/'
     | '/estoque/inventario/'
     | '/pedidos/entrada/'
     | '/pedidos/saida/'
@@ -600,6 +644,8 @@ export interface FileRouteTypes {
     | '/cadastros/fornecedores'
     | '/cadastros/produtos'
     | '/cadastros/unidades'
+    | '/comercial/historico-precos'
+    | '/comercial/vinculacoes'
     | '/estoque/atual'
     | '/estoque/movimentacoes'
     | '/estoque/transferencias'
@@ -623,12 +669,14 @@ export interface FileRouteTypes {
     | '/vendas/perfil'
     | '/usuarios'
     | '/vendas'
+    | '/comercial/tabelas-precos/$id'
     | '/estoque/inventario/$id'
     | '/estoque/kardex/$id'
     | '/pedidos/entrada/$id'
     | '/pedidos/saida/$id'
     | '/vendas/clientes/$id'
     | '/vendas/pedidos/$id'
+    | '/comercial/tabelas-precos'
     | '/estoque/inventario'
     | '/pedidos/entrada'
     | '/pedidos/saida'
@@ -654,6 +702,8 @@ export interface FileRouteTypes {
     | '/_authenticated/cadastros/fornecedores'
     | '/_authenticated/cadastros/produtos'
     | '/_authenticated/cadastros/unidades'
+    | '/_authenticated/comercial/historico-precos'
+    | '/_authenticated/comercial/vinculacoes'
     | '/_authenticated/estoque/atual'
     | '/_authenticated/estoque/movimentacoes'
     | '/_authenticated/estoque/transferencias'
@@ -677,12 +727,14 @@ export interface FileRouteTypes {
     | '/_authenticated/vendas/perfil'
     | '/_authenticated/usuarios/'
     | '/_authenticated/vendas/'
+    | '/_authenticated/comercial/tabelas-precos/$id'
     | '/_authenticated/estoque/inventario/$id'
     | '/_authenticated/estoque/kardex/$id'
     | '/_authenticated/pedidos/entrada/$id'
     | '/_authenticated/pedidos/saida/$id'
     | '/_authenticated/vendas/clientes/$id'
     | '/_authenticated/vendas/pedidos/$id'
+    | '/_authenticated/comercial/tabelas-precos/'
     | '/_authenticated/estoque/inventario/'
     | '/_authenticated/pedidos/entrada/'
     | '/_authenticated/pedidos/saida/'
@@ -823,6 +875,20 @@ declare module '@tanstack/react-router' {
       path: '/cadastros/unidades'
       fullPath: '/cadastros/unidades'
       preLoaderRoute: typeof AuthenticatedCadastrosUnidadesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/comercial/historico-precos': {
+      id: '/_authenticated/comercial/historico-precos'
+      path: '/comercial/historico-precos'
+      fullPath: '/comercial/historico-precos'
+      preLoaderRoute: typeof AuthenticatedComercialHistoricoPrecosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/comercial/vinculacoes': {
+      id: '/_authenticated/comercial/vinculacoes'
+      path: '/comercial/vinculacoes'
+      fullPath: '/comercial/vinculacoes'
+      preLoaderRoute: typeof AuthenticatedComercialVinculacoesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/estoque/atual': {
@@ -986,6 +1052,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVendasPerfilRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/comercial/tabelas-precos/': {
+      id: '/_authenticated/comercial/tabelas-precos/'
+      path: '/comercial/tabelas-precos'
+      fullPath: '/comercial/tabelas-precos/'
+      preLoaderRoute: typeof AuthenticatedComercialTabelasPrecosIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/comercial/tabelas-precos/$id': {
+      id: '/_authenticated/comercial/tabelas-precos/$id'
+      path: '/comercial/tabelas-precos/$id'
+      fullPath: '/comercial/tabelas-precos/$id'
+      preLoaderRoute: typeof AuthenticatedComercialTabelasPrecosIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/estoque/inventario/': {
       id: '/_authenticated/estoque/inventario/'
       path: '/estoque/inventario'
@@ -1081,6 +1161,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCadastrosFornecedoresRoute: typeof AuthenticatedCadastrosFornecedoresRoute
   AuthenticatedCadastrosProdutosRoute: typeof AuthenticatedCadastrosProdutosRoute
   AuthenticatedCadastrosUnidadesRoute: typeof AuthenticatedCadastrosUnidadesRoute
+  AuthenticatedComercialHistoricoPrecosRoute: typeof AuthenticatedComercialHistoricoPrecosRoute
+  AuthenticatedComercialVinculacoesRoute: typeof AuthenticatedComercialVinculacoesRoute
   AuthenticatedEstoqueAtualRoute: typeof AuthenticatedEstoqueAtualRoute
   AuthenticatedEstoqueMovimentacoesRoute: typeof AuthenticatedEstoqueMovimentacoesRoute
   AuthenticatedEstoqueTransferenciasRoute: typeof AuthenticatedEstoqueTransferenciasRoute
@@ -1104,12 +1186,14 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedVendasPerfilRoute: typeof AuthenticatedVendasPerfilRoute
   AuthenticatedUsuariosIndexRoute: typeof AuthenticatedUsuariosIndexRoute
   AuthenticatedVendasIndexRoute: typeof AuthenticatedVendasIndexRoute
+  AuthenticatedComercialTabelasPrecosIdRoute: typeof AuthenticatedComercialTabelasPrecosIdRoute
   AuthenticatedEstoqueInventarioIdRoute: typeof AuthenticatedEstoqueInventarioIdRoute
   AuthenticatedEstoqueKardexIdRoute: typeof AuthenticatedEstoqueKardexIdRoute
   AuthenticatedPedidosEntradaIdRoute: typeof AuthenticatedPedidosEntradaIdRoute
   AuthenticatedPedidosSaidaIdRoute: typeof AuthenticatedPedidosSaidaIdRoute
   AuthenticatedVendasClientesIdRoute: typeof AuthenticatedVendasClientesIdRoute
   AuthenticatedVendasPedidosIdRoute: typeof AuthenticatedVendasPedidosIdRoute
+  AuthenticatedComercialTabelasPrecosIndexRoute: typeof AuthenticatedComercialTabelasPrecosIndexRoute
   AuthenticatedEstoqueInventarioIndexRoute: typeof AuthenticatedEstoqueInventarioIndexRoute
   AuthenticatedPedidosEntradaIndexRoute: typeof AuthenticatedPedidosEntradaIndexRoute
   AuthenticatedPedidosSaidaIndexRoute: typeof AuthenticatedPedidosSaidaIndexRoute
@@ -1139,6 +1223,10 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedCadastrosFornecedoresRoute,
   AuthenticatedCadastrosProdutosRoute: AuthenticatedCadastrosProdutosRoute,
   AuthenticatedCadastrosUnidadesRoute: AuthenticatedCadastrosUnidadesRoute,
+  AuthenticatedComercialHistoricoPrecosRoute:
+    AuthenticatedComercialHistoricoPrecosRoute,
+  AuthenticatedComercialVinculacoesRoute:
+    AuthenticatedComercialVinculacoesRoute,
   AuthenticatedEstoqueAtualRoute: AuthenticatedEstoqueAtualRoute,
   AuthenticatedEstoqueMovimentacoesRoute:
     AuthenticatedEstoqueMovimentacoesRoute,
@@ -1175,12 +1263,16 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedVendasPerfilRoute: AuthenticatedVendasPerfilRoute,
   AuthenticatedUsuariosIndexRoute: AuthenticatedUsuariosIndexRoute,
   AuthenticatedVendasIndexRoute: AuthenticatedVendasIndexRoute,
+  AuthenticatedComercialTabelasPrecosIdRoute:
+    AuthenticatedComercialTabelasPrecosIdRoute,
   AuthenticatedEstoqueInventarioIdRoute: AuthenticatedEstoqueInventarioIdRoute,
   AuthenticatedEstoqueKardexIdRoute: AuthenticatedEstoqueKardexIdRoute,
   AuthenticatedPedidosEntradaIdRoute: AuthenticatedPedidosEntradaIdRoute,
   AuthenticatedPedidosSaidaIdRoute: AuthenticatedPedidosSaidaIdRoute,
   AuthenticatedVendasClientesIdRoute: AuthenticatedVendasClientesIdRoute,
   AuthenticatedVendasPedidosIdRoute: AuthenticatedVendasPedidosIdRoute,
+  AuthenticatedComercialTabelasPrecosIndexRoute:
+    AuthenticatedComercialTabelasPrecosIndexRoute,
   AuthenticatedEstoqueInventarioIndexRoute:
     AuthenticatedEstoqueInventarioIndexRoute,
   AuthenticatedPedidosEntradaIndexRoute: AuthenticatedPedidosEntradaIndexRoute,

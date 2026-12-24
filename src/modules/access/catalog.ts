@@ -15,6 +15,12 @@ export const actionOrder = [
   "baixar",
   "estornar",
   "exportar",
+  "inativar",
+  "duplicar",
+  "precificar",
+  "reajustar",
+  "vincular",
+  "selecionar",
 ] as const;
 export type Action = (typeof actionOrder)[number];
 export const moduleGroups = [
@@ -39,6 +45,14 @@ export const moduleGroups = [
       { key: "vendas-mobile", title: "Nexo MK Vendas (aplicativo do vendedor)" },
       { key: "vendas-clientes", title: "Nexo MK Vendas: clientes" },
       { key: "vendas-estoque", title: "Nexo MK Vendas: estoque" },
+    ],
+  },
+  {
+    label: "Comercial",
+    modules: [
+      { key: "tabelas-precos", title: "Tabelas de preços" },
+      { key: "historico-precos", title: "Histórico de preços" },
+      { key: "precos-pedidos", title: "Preços nos pedidos de saída" },
     ],
   },
   {
@@ -107,6 +121,12 @@ const defaults: Record<Action, string> = {
   baixar: "Registrar baixa",
   estornar: "Estornar",
   exportar: "Exportar (Excel e PDF)",
+  inativar: "Inativar e ativar",
+  duplicar: "Duplicar",
+  precificar: "Alterar preços",
+  reajustar: "Aplicar reajustes em lote",
+  vincular: "Gerenciar vinculações",
+  selecionar: "Selecionar",
 };
 const orders = {
   criar: "Criar pedidos",
@@ -127,6 +147,13 @@ const specific: Record<string, Partial<Record<Action, string>>> = {
   "pedidos-entrada": orders,
   "pedidos-saida": orders,
   "vendas-mobile": { visualizar: "Acessar o aplicativo", criar: "Lançar pedidos pelo aplicativo" },
+  "tabelas-precos": { criar: "Criar tabelas", editar: "Editar dados e validade" },
+  "historico-precos": { visualizar: "Consultar histórico" },
+  "precos-pedidos": {
+    selecionar: "Escolher a tabela manualmente",
+    editar: "Alterar preços manualmente",
+    aprovar: "Autorizar preços ou descontos acima do limite",
+  },
   "vendas-clientes": { visualizar: "Ver todos os clientes (não só a carteira)" },
   "vendas-estoque": { visualizar: "Ver o estoque no catálogo" },
   "estoque-atual": { criar: "Cadastrar locais de estoque", editar: "Editar locais de estoque" },

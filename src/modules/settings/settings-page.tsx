@@ -41,6 +41,7 @@ import { PreferencesForm } from "./preferences-form";
 import { settingsAdminOptions, settingsHistoryOptions } from "./queries";
 import { HISTORY_PAGE, saveSettings } from "./settings.functions";
 import { sectionSchemas, type SavableSection } from "./validation";
+import { roundingOptions } from "@/modules/pricing/config";
 import { Actions, Card, Fixed, NumberField, Toggle, same } from "./settings-ui";
 type Save = (section: SavableSection, values: unknown, critical?: string[]) => void;
 type SectionProps = { settings: Settings; canEdit: boolean; busy: boolean; save: Save };
@@ -135,6 +136,9 @@ export function SettingsPage({
             ) : (
               <LoadingState />
             ))}
+          {current.key === "precos" && (
+            <Prices key={JSON.stringify(data.settings.empresa)} {...props} />
+          )}
           {current.key === "estoque" && (
             <Stock key={JSON.stringify(data.settings.estoque)} {...props} />
           )}
@@ -498,6 +502,106 @@ function Orders({ settings, canEdit, busy, save, admin }: SectionProps & { admin
         <Fixed label="Aprovação antes da confirmação" value="Indisponível" hint="Depende do fluxo de aprovações, ainda não implementado." />
       </Card>
     </>
+  );
+}
+const priceKeys = [
+  "preco_item_ausente",
+  "preco_sem_tabela",
+  "preco_arredondamento",
+  "preco_acima_limite",
+] as const;
+function Prices({ settings, canEdit, busy, save }: SectionProps) {
+  const initial = pick(settings.empresa, priceKeys);
+  const [draft, setDraft] = useState(initial);
+  const off = !canEdit || busy;
+  const field = (
+    id: string,
+    label: string,
+    hint: string,
+    value: string,
+    options: readonly { value: string; label: string }[],
+    onChange: (value: string) => void,
+  ) => (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <select id={id} value={value} disabled={off} onChange={(e) => onChange(e.target.value)}>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+      <small className="settings-hint">{hint}</small>
+    </div>
+  );
+  function submit() {
+    const critical: string[] = [];
+    if (draft.preco_sem_tabela === "bloquear" && initial.preco_sem_tabela !== "bloquear")
+      critical.push("Produtos sem preço em uma tabela vigente não poderão mais ser vendidos.");
+    if (draft.preco_acima_limite !== initial.preco_acima_limite)
+      critical.push(
+        draft.preco_acima_limite === "autorizar"
+          ? "Pedidos com desconto acima do limite serão aceitos como rascunho e só poderão ser confirmados depois de autorizados."
+          : "Descontos acima do limite do perfil voltarão a ser recusados.",
+      );
+    save("precos", draft, critical);
+  }
+  return (
+    <Card
+      title="Regras de preço"
+      description="Valem para os pedidos de saída do ERP e do Nexo MK Vendas. A prioridade é sempre: tabela do cliente, tabela do vendedor, tabela geral."
+    >
+      <div className="form-grid">
+        {field(
+          "price-missing",
+          "Produto que não está na tabela aplicada",
+          "Ex.: a tabela do cliente só tem alguns produtos.",
+          draft.preco_item_ausente,
+          [
+            { value: "proxima", label: "Procurar na próxima tabela da prioridade" },
+            { value: "regra", label: "Aplicar direto a regra de venda sem tabela" },
+          ],
+          (value) => setDraft({ ...draft, preco_item_ausente: value === "regra" ? "regra" : "proxima" }),
+        )}
+        {field(
+          "price-none",
+          "Venda sem tabela de preços",
+          "Quando nenhuma tabela vigente tem o produto.",
+          draft.preco_sem_tabela,
+          [
+            { value: "cadastro", label: "Usar o preço de venda do cadastro" },
+            { value: "bloquear", label: "Não permitir a venda" },
+          ],
+          (value) => setDraft({ ...draft, preco_sem_tabela: value === "bloquear" ? "bloquear" : "cadastro" }),
+        )}
+        {field(
+          "price-limit",
+          "Desconto acima do limite do perfil",
+          "Preço abaixo da tabela conta como desconto. Os limites ficam na seção Pedidos.",
+          draft.preco_acima_limite,
+          [
+            { value: "bloquear", label: "Recusar o pedido" },
+            { value: "autorizar", label: "Exigir autorização antes de confirmar" },
+          ],
+          (value) => setDraft({ ...draft, preco_acima_limite: value === "autorizar" ? "autorizar" : "bloquear" }),
+        )}
+        {field(
+          "price-rounding",
+          "Arredondamento padrão dos reajustes",
+          "Sugerido ao reajustar preços em lote.",
+          draft.preco_arredondamento.toFixed(2),
+          roundingOptions,
+          (value) => setDraft({ ...draft, preco_arredondamento: Number(value) }),
+        )}
+      </div>
+      <Actions
+        dirty={!same(draft, initial)}
+        busy={busy}
+        canEdit={canEdit}
+        onReset={() => setDraft(initial)}
+        onSave={submit}
+      />
+    </Card>
   );
 }
 function Stock({ settings, canEdit, busy, save }: SectionProps) {

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   keepPreviousData,
   useMutation,
@@ -73,19 +73,31 @@ import { termDays, termLabel } from "@/modules/catalogs/terms";
 import { parseSigned, qtyUnits } from "@/modules/stock/amounts";
 import { saveOrderSchema, statusSchema } from "./validation";
 import { OrderPicker } from "./order-picker";
+import {
+  isIntact,
+  needsReason,
+  OrderAuthorization,
+  OrderTableSelect,
+  PriceHint,
+  quoteFor,
+  quoteInput,
+  quoteMap,
+  repricedLines,
+  useOrderQuotes,
+  type PricedLine,
+} from "./order-prices";
+import { quoteOptions } from "@/modules/pricing/queries";
+import { ORDER_PRICE_MODULE } from "@/modules/pricing/config";
 import { OrderListLink } from "./order-links";
 import { OrderStock } from "@/modules/stock/order-stock";
 import { OrderFinance } from "@/modules/finance/order-finance";
 import { OrderTrace } from "./order-trace";
 type Detail = Awaited<ReturnType<typeof getOrder>>;
 type NextStatus = Exclude<OrderStatus, "rascunho">;
-type ItemDraft = {
+type ItemDraft = PricedLine & {
   key: string;
-  produto_id: string;
   label: string;
   unidade: string;
-  quantidade: string;
-  preco_unitario: string;
   desconto: string;
   acrescimo: string;
 };
@@ -94,6 +106,7 @@ type Draft = {
   parceiro_id: string;
   parceiro_label: string;
   parceiro_origem: "" | "clientes" | "fornecedores";
+  tabela_preco_id: string;
   data_pedido: string;
   previsao_entrega: string;
   condicao_pagamento: string;
@@ -112,6 +125,10 @@ const emptyItem = (key: string): ItemDraft => ({
   preco_unitario: "0,00",
   desconto: "0,00",
   acrescimo: "0,00",
+  preco_manual: false,
+  preco_justificativa: "",
+  recalcular: false,
+  salvo: null,
 });
 function initialDraft(order: Detail | null, notes = ""): Draft {
   if (!order)
@@ -119,6 +136,7 @@ function initialDraft(order: Detail | null, notes = ""): Draft {
       parceiro_id: "",
       parceiro_label: "",
       parceiro_origem: "",
+      tabela_preco_id: "",
       data_pedido: todayIso(),
       previsao_entrega: "",
       condicao_pagamento: "",
@@ -132,6 +150,7 @@ function initialDraft(order: Detail | null, notes = ""): Draft {
     parceiro_id: order.parceiro_id,
     parceiro_label: order.parceiro_nome,
     parceiro_origem: order.parceiro_origem,
+    tabela_preco_id: order.tabela_preco_id,
     data_pedido: order.data_pedido,
     previsao_entrega: order.previsao_entrega ?? "",
     condicao_pagamento: order.condicao_pagamento,
@@ -147,6 +166,11 @@ function initialDraft(order: Detail | null, notes = ""): Draft {
       preco_unitario: inputText(item.preco_unitario),
       desconto: inputText(item.desconto),
       acrescimo: inputText(item.acrescimo),
+      // Lines saved before price tables existed carry a typed price.
+      preco_manual: !!item.preco_alterado_por_nome || !item.preco_origem,
+      preco_justificativa: item.preco_justificativa,
+      recalcular: false,
+      salvo: item,
     })),
     parcelas: order.parcelas.map((parcel, index) => ({
       key: `p${index}`,
@@ -260,6 +284,104 @@ function OrderDocument({
     }
     return total;
   }, [draft.itens]);
+  // Sales prices come from the price tables; the database resolves and later validates each line.
+  const priced = kind === "saida" && editable;
+  const canPrice = can(permissions, ORDER_PRICE_MODULE, "editar");
+  const quoteScope = {
+    companyId,
+    orderId: order?.id ?? null,
+    parceiro_id: draft.parceiro_id,
+    parceiro_origem: draft.parceiro_origem,
+    data_pedido: draft.data_pedido,
+    tabela_preco_id: draft.tabela_preco_id,
+  };
+  const price = useOrderQuotes(quoteScope, draft.itens, priced);
+  const { quotes, ready } = price;
+  const dateChanged = useRef(false);
+  useEffect(() => {
+    if (!priced || !ready) return;
+    const changed = draft.itens.filter((item) => {
+      const next = quoteFor(quotes, item)?.preco;
+      return (
+        !!next &&
+        !item.preco_manual &&
+        !isIntact(item) &&
+        parseAmount(item.preco_unitario, 2) !== parseAmount(next, 2)
+      );
+    });
+    if (changed.length) {
+      const keys = new Set(changed.map((item) => item.key));
+      setDraft((prev) => ({
+        ...prev,
+        itens: prev.itens.map((item) =>
+          keys.has(item.key)
+            ? { ...item, preco_unitario: inputText(quoteFor(quotes, item)?.preco ?? "0") }
+            : item,
+        ),
+      }));
+      if (dateChanged.current) toast.info("Preços atualizados conforme a data do pedido.");
+    }
+    dateChanged.current = false;
+  }, [priced, ready, quotes, draft.itens]);
+  // A saved line keeps its price; the user decides whether to bring it to today's table.
+  const outdated = priced && ready
+    ? draft.itens.filter((item) => {
+        const now = quoteFor(quotes, item)?.preco;
+        return (
+          isIntact(item) &&
+          !!now &&
+          !!item.salvo?.preco_tabela &&
+          parseAmount(now, 2) !== parseAmount(item.salvo.preco_tabela, 2)
+        );
+      })
+    : [];
+  const [reprice, setReprice] = useState<{ next: Partial<Draft>; keys: string[] } | null>(null);
+  const [checking, setChecking] = useState(false);
+  /** Changes the customer or the table; prices of lines already typed only change with consent. */
+  async function moveTo(next: Partial<Draft>) {
+    if (kind !== "saida" || !draft.itens.some((item) => item.produto_id)) return set(next);
+    setChecking(true);
+    try {
+      const scope = {
+        ...quoteScope,
+        parceiro_id: next.parceiro_id ?? draft.parceiro_id,
+        parceiro_origem: next.parceiro_origem ?? draft.parceiro_origem,
+        tabela_preco_id: next.tabela_preco_id ?? draft.tabela_preco_id,
+      };
+      const result = await client.fetchQuery(quoteOptions(quoteInput(scope, draft.itens)));
+      const affected = repricedLines(draft.itens, quotes, quoteMap(result.itens));
+      if (affected.length) setReprice({ next, keys: affected.map((item) => item.key) });
+      else
+        setDraft((prev) => ({
+          ...prev,
+          ...next,
+          itens: prev.itens.map((item) => ({ ...item, recalcular: true })),
+        }));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível consultar os preços.");
+    } finally {
+      setChecking(false);
+    }
+  }
+  function applyReprice(keep: boolean) {
+    if (!reprice) return;
+    const keys = new Set(reprice.keys);
+    const moved = Object.keys(reprice.next).length > 0;
+    setDraft((prev) => ({
+      ...prev,
+      ...reprice.next,
+      itens: prev.itens.map((item) =>
+        !keys.has(item.key)
+          ? moved
+            ? { ...item, recalcular: true }
+            : item
+          : keep
+            ? { ...item, preco_manual: true, recalcular: true }
+            : { ...item, preco_manual: false, preco_justificativa: "", recalcular: true },
+      ),
+    }));
+    setReprice(null);
+  }
   const refresh = () =>
     Promise.all([
       client.invalidateQueries({ queryKey: ["orders", companyId] }),
@@ -300,7 +422,7 @@ function OrderDocument({
     onError: (error) => toast.error(error.message),
   });
   const busy = saving.isPending || changing.isPending;
-  const locked = !editable || busy;
+  const locked = !editable || busy || checking;
   const set = (values: Partial<Draft>) => setDraft((prev) => ({ ...prev, ...values }));
   const setItem = (key: string, values: Partial<ItemDraft>) =>
     setDraft((prev) => ({
@@ -321,6 +443,7 @@ function OrderDocument({
       values: {
         parceiro_id: draft.parceiro_id,
         ...(draft.parceiro_origem ? { parceiro_origem: draft.parceiro_origem } : {}),
+        ...(kind === "saida" ? { tabela_preco_id: draft.tabela_preco_id } : {}),
         data_pedido: draft.data_pedido,
         previsao_entrega: draft.previsao_entrega,
         condicao_pagamento: draft.condicao_pagamento,
@@ -333,6 +456,13 @@ function OrderDocument({
           preco_unitario: item.preco_unitario,
           desconto: item.desconto,
           acrescimo: item.acrescimo,
+          ...(kind === "saida"
+            ? {
+                preco_manual: item.preco_manual,
+                preco_justificativa: item.preco_justificativa,
+                recalcular: item.recalcular,
+              }
+            : {}),
         })),
         parcelas: draft.parcelas.map((parcel) => ({
           vencimento: parcel.vencimento,
@@ -355,6 +485,17 @@ function OrderDocument({
               : issue.message;
       }
       setErrors(next);
+      toast.error("Confira os campos destacados.");
+      return;
+    }
+    const unexplained = draft.itens.findIndex(
+      (item) =>
+        priced && needsReason(item, quoteFor(quotes, item)) && item.preco_justificativa.trim().length < 5,
+    );
+    if (unexplained >= 0) {
+      setErrors({
+        [`itens.${unexplained}.preco_unitario`]: `Item ${unexplained + 1}: informe a justificativa do preço alterado (mínimo de 5 caracteres).`,
+      });
       toast.error("Confira os campos destacados.");
       return;
     }
@@ -525,6 +666,14 @@ function OrderDocument({
             <p>Motivo: {order.motivo_cancelamento}</p>
           </div>
         )}
+        {order && order.status !== "cancelado" && (
+          <OrderAuthorization
+            companyId={companyId}
+            orderId={order.id}
+            authorization={order.autorizacao}
+            canAuthorize={status === "rascunho" && can(permissions, ORDER_PRICE_MODULE, "aprovar")}
+          />
+        )}
         <form onSubmit={submit} noValidate>
           <section className="order-section">
             <h2>Dados do pedido</h2>
@@ -545,7 +694,7 @@ function OrderDocument({
                   onSelect={(option) => {
                     if (!option || option.origem === "produtos") return;
                     setTerm(option.prazo);
-                    set({
+                    void moveTo({
                       parceiro_id: option.value,
                       parceiro_label: option.label,
                       parceiro_origem: option.origem,
@@ -563,6 +712,15 @@ function OrderDocument({
                 {order?.parceiro_documento && (
                   <span className="order-hint">CPF / CNPJ: {order.parceiro_documento}</span>
                 )}
+                {priced && draft.parceiro_id && price.table && (
+                  <span
+                    className={`order-hint ${price.table.situacao === "conflito" ? "order-bad" : ""}`}
+                    role="status"
+                  >
+                    {price.table.situacao === "ok" ? `Tabela aplicada: ${price.table.nome} — ` : ""}
+                    {price.table.motivo}
+                  </span>
+                )}
                 {kind === "saida" && order?.vendedor_nome && (
                   <span className="order-hint">
                     Vendedor: {order.vendedor_nome}
@@ -578,7 +736,10 @@ function OrderDocument({
                   value={draft.data_pedido}
                   disabled={locked}
                   aria-invalid={!!errors["data_pedido"]}
-                  onChange={(e) => set({ data_pedido: e.target.value })}
+                  onChange={(e) => {
+                    dateChanged.current = true;
+                    set({ data_pedido: e.target.value });
+                  }}
                 />
               </div>
               <div className="field">
@@ -593,6 +754,16 @@ function OrderDocument({
                   onChange={(e) => set({ previsao_entrega: e.target.value })}
                 />
               </div>
+              {priced && can(permissions, ORDER_PRICE_MODULE, "selecionar") && (
+                <OrderTableSelect
+                  companyId={companyId}
+                  date={draft.data_pedido}
+                  value={draft.tabela_preco_id}
+                  fallback=""
+                  disabled={locked}
+                  onChange={(tabela_preco_id) => void moveTo({ tabela_preco_id })}
+                />
+              )}
               <div className="field order-span-2">
                 <label htmlFor="order-terms">Condição de pagamento</label>
                 <input
@@ -619,6 +790,29 @@ function OrderDocument({
           </section>
           <section className="order-section">
             <h2>Itens</h2>
+            {price.error && (
+              <p className="error-message" role="alert">
+                {price.error.message}
+              </p>
+            )}
+            {outdated.length > 0 && (
+              <div className="order-notice" role="status">
+                <strong>As tabelas de preços mudaram depois que este pedido foi salvo</strong>
+                <p>
+                  {outdated.length === 1 ? "Um item mantém" : `${outdated.length} itens mantêm`} o preço
+                  da época. Atualize somente se quiser usar os preços atuais.
+                </p>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={locked}
+                  onClick={() => setReprice({ next: {}, keys: outdated.map((item) => item.key) })}
+                >
+                  Atualizar preços
+                </Button>
+              </div>
+            )}
             <div className="order-scroll">
               <table className="order-lines">
                 <thead>
@@ -640,23 +834,34 @@ function OrderDocument({
                     const amount = (
                       field: "quantidade" | "preco_unitario" | "desconto" | "acrescimo",
                       label: string,
-                    ) =>
-                      editable ? (
+                    ) => {
+                      const off =
+                        blocked(field, item[field]) ??
+                        (field === "preco_unitario" && kind === "saida" && !canPrice
+                          ? "Você não tem permissão para alterar preços"
+                          : undefined);
+                      return editable ? (
                         <input
                           className="order-input order-num"
                           inputMode="decimal"
                           aria-label={`${label} do item ${number}`}
                           value={item[field]}
-                          title={blocked(field, item[field])}
-                          disabled={locked || !!blocked(field, item[field])}
+                          title={off}
+                          disabled={locked || !!off}
                           aria-invalid={!!errors[`itens.${index}.${field}`]}
-                          onChange={(e) => setItem(item.key, { [field]: e.target.value })}
+                          onChange={(e) =>
+                            setItem(item.key, {
+                              [field]: e.target.value,
+                              ...(field === "preco_unitario" ? { preco_manual: true } : {}),
+                            })
+                          }
                         />
                       ) : field === "quantidade" ? (
                         item.quantidade
                       ) : (
                         moneyText(item[field].replace(",", "."))
                       );
+                    };
                     return (
                       <tr key={item.key}>
                         <td className="order-col-product">
@@ -679,11 +884,23 @@ function OrderDocument({
                                   preco_unitario: inputText(
                                     kind === "entrada" ? option.preco_custo : option.preco_venda,
                                   ),
+                                  preco_manual: false,
+                                  preco_justificativa: "",
                                 })
                               }
                             />
                           ) : (
                             item.label
+                          )}
+                          {kind === "saida" && (
+                            <PriceHint
+                              line={item}
+                              quote={ready ? quoteFor(quotes, item) : undefined}
+                              editable={editable}
+                              canEdit={canPrice}
+                              number={number}
+                              onChange={(values) => setItem(item.key, values)}
+                            />
                           )}
                           {editable &&
                             item.produto_id &&
@@ -1022,7 +1239,7 @@ function OrderDocument({
               </Button>
             )}
             {editable && (
-              <Button type="submit" variant={order ? "outline" : "default"} disabled={busy}>
+              <Button type="submit" variant={order ? "outline" : "default"} disabled={busy || checking || price.loading}>
                 {saving.isPending ? <LoaderCircle className="animate-spin" /> : <Save />}
                 Salvar rascunho
               </Button>
@@ -1033,7 +1250,11 @@ function OrderDocument({
                 <Button
                   key={next}
                   type="button"
-                  disabled={busy || (editable && dirty)}
+                  disabled={
+                    busy ||
+                    (editable && dirty) ||
+                    (next === "confirmado" && order?.autorizacao.status === "pendente")
+                  }
                   onClick={() => setPending(next)}
                 >
                   <Check />
@@ -1097,6 +1318,28 @@ function OrderDocument({
             </ol>
           </section>
         )}
+        <AlertDialog open={!!reprice} onOpenChange={(open) => !open && setReprice(null)}>
+          <AlertDialogContent className="max-w-[calc(100vw-32px)] sm:max-w-lg">
+            <AlertDialogHeader>
+              <AlertDialogTitle>Recalcular os preços dos itens?</AlertDialogTitle>
+              <AlertDialogDescription>
+                {reprice?.keys.length === 1 ? "Um item tem" : `${reprice?.keys.length ?? 0} itens têm`}{" "}
+                preço diferente na tabela aplicável agora. Nada muda sem a sua confirmação.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancelar</AlertDialogCancel>
+              {canPrice && reprice && Object.keys(reprice.next).length > 0 && (
+                <Button type="button" variant="outline" onClick={() => applyReprice(true)}>
+                  Trocar e manter preços
+                </Button>
+              )}
+              <Button type="button" onClick={() => applyReprice(false)}>
+                Recalcular
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
         <AlertDialog
           open={!!pending}
           onOpenChange={(open) => {

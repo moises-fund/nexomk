@@ -160,7 +160,9 @@ export function SalesOrderPage({ id }: { id: string }) {
       </p>
       {data.status === "rascunho" && (
         <p className="sv-note sv-no-print">
-          O pedido foi recebido e aguarda a conferência do escritório.
+          {data.autorizacao === "pendente"
+            ? "O pedido foi recebido e o desconto acima do seu limite aguarda autorização."
+            : "O pedido foi recebido e aguarda a conferência do escritório."}
         </p>
       )}
       {data.status === "cancelado" && data.motivo_cancelamento && (

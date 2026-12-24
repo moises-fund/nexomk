@@ -27,6 +27,8 @@ export function PortfolioSection({
       setError("");
       await queryClient.invalidateQueries({ queryKey: ["access", companyId] });
       await queryClient.invalidateQueries({ queryKey: ["sales", companyId] });
+      // The seller's price table follows the portfolio.
+      await queryClient.invalidateQueries({ queryKey: ["pricing", companyId] });
       toast.success("Carteira de clientes atualizada.");
     },
     onError: (failure) => setError(failure.message),

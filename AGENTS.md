@@ -65,4 +65,4 @@ use the editor.
 - A concluded order can only be cancelled; `change_order_status` then reverses stock and cancels the financial document in the same transaction, and refuses while settlements are active (the user rejected automatic settlement reversal).
 - Dashboard indicators and the order's related-documents panel come from the permission-aware read functions `dashboard_summary` and `order_trace`; never compute them in the client or from static values. Integration rules are in `docs/integracao.md`.
 
-- Module rules live beside the code: see the `AGENTS.md` in `src/modules/orders`, `reports` (reads only through `report_run` and `report_balance*`), `access`, `settings` and `sales` (seller phone app, routes under `/vendas`), plus `docs/`.
+- Module rules live beside the code: see the `AGENTS.md` in `src/modules/orders`, `reports` (reads only through `report_run` and `report_balance*`), `access`, `settings`, `pricing` (price tables, one resolver `price_resolve`) and `sales` (seller phone app, routes under `/vendas`), plus `docs/`.

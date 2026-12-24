@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { orderMeta, type OrderStatus } from "./config";
+import type { PriceOrigin } from "@/modules/pricing/config";
 import {
   detailSchema,
   orderListSchema,
@@ -114,6 +115,11 @@ export const getOrder = createServerFn({ method: "POST" })
       "updated_at",
       "vendedor_nome",
       "origem",
+      "tabela_preco_id",
+      "autorizacao_status",
+      "autorizacao_percentual::text",
+      "autorizado_por_nome",
+      "autorizado_em",
     ].join(",");
     const itemColumns = [
       "id",
@@ -126,6 +132,12 @@ export const getOrder = createServerFn({ method: "POST" })
       "desconto::text",
       "acrescimo::text",
       "subtotal::text",
+      "tabela_preco_nome",
+      "preco_origem",
+      "preco_tabela::text",
+      "faixa_quantidade::text",
+      "preco_justificativa",
+      "preco_alterado_por_nome",
     ].join(",");
     const parcelColumns =
       "id,numero,vencimento,valor::text,forma_pagamento_id,forma_pagamento_nome";
@@ -199,6 +211,13 @@ export const getOrder = createServerFn({ method: "POST" })
       id: text(row, "id"),
       vendedor_nome: text(row, "vendedor_nome"),
       origem: text(row, "origem") as "erp" | "mobile",
+      tabela_preco_id: text(row, "tabela_preco_id"),
+      autorizacao: {
+        status: text(row, "autorizacao_status") as "" | "pendente" | "autorizada",
+        percentual: text(row, "autorizacao_percentual"),
+        por: text(row, "autorizado_por_nome"),
+        em: nullable(row, "autorizado_em"),
+      },
       numero: text(row, "numero"),
       status: text(row, "status") as OrderStatus,
       parceiro_id: clientId ?? supplierId ?? "",
@@ -230,6 +249,12 @@ export const getOrder = createServerFn({ method: "POST" })
         desconto: text(item, "desconto"),
         acrescimo: text(item, "acrescimo"),
         subtotal: text(item, "subtotal"),
+        tabela_preco_nome: text(item, "tabela_preco_nome"),
+        preco_origem: text(item, "preco_origem") as "" | PriceOrigin,
+        preco_tabela: nullable(item, "preco_tabela"),
+        faixa_quantidade: nullable(item, "faixa_quantidade"),
+        preco_justificativa: text(item, "preco_justificativa"),
+        preco_alterado_por_nome: text(item, "preco_alterado_por_nome"),
       })),
       parcelas: rows(parcels.data).map((parcel) => ({
         id: text(parcel, "id"),

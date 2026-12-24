@@ -28,7 +28,8 @@ Uma experiência para celular dentro do próprio Nexo MK, em `/vendas`, com nave
 ## Regras
 
 - O vendedor vê somente os clientes da sua carteira (ou todos, com a permissão "Ver todos os clientes") e somente os próprios pedidos.
-- O preço é o preço de venda do cadastro. Se o preço mudar entre montar e enviar, o envio é recusado.
+- O preço vem da Gestão de Preços (`docs/precos.md`), pela mesma função usada no ERP. Se a tabela mudar entre montar e enviar, o preço é atualizado com aviso e o envio com preço antigo é recusado.
+- O vendedor só altera preço com a permissão "Alterar preços manualmente", com justificativa e dentro do limite do perfil.
 - Desconto só no total do pedido, dentro do limite do perfil e se a empresa permitir. Acima do limite o envio é recusado; um responsável lança o pedido pelo ERP.
 - O servidor define data, vendedor, empresa, número e origem. O aplicativo não escolhe nenhum deles.
 - O pedido chega ao ERP como rascunho ("Aguardando aprovação" no celular) e segue o fluxo normal. Estoque e contas só são gerados na conclusão, como em qualquer pedido.
@@ -41,4 +42,4 @@ O aplicativo funciona online. O pedido em montagem fica salvo no aparelho; sem i
 
 ## Limites desta versão
 
-Sem foto de produto, tabela de preços por cliente, metas e solicitação de novo cliente — o ERP ainda não tem essas estruturas. Autorização de desconto acima do limite depende do fluxo de aprovações, ainda não definido.
+Sem foto de produto, metas e solicitação de novo cliente — o ERP ainda não tem essas estruturas. Desconto acima do limite segue a regra da empresa em Configurações → Preços: recusar ou enviar aguardando autorização.
